@@ -161,13 +161,16 @@ jobs:
               "https://api.github.com/repos/corretto/corretto-${major}/releases/tags/${JDK_VERSION}" \
             | jq -r .body | grep -F "/${zip})" | grep -oE '[0-9a-f]{64}' | head -1)
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "No SHA-256 for $zip in corretto/corretto-${major} release ${JDK_VERSION}." >&2; exit 1; }
-          curl -fsSL -o "$RUNNER_TEMP/$zip" "https://corretto.aws/downloads/resources/${JDK_VERSION}/${zip}"
-          actual=$(sha256sum "$RUNNER_TEMP/$zip" | cut -d' ' -f1)
+          # POSIX form of the runner temp dir: Git Bash's sha256sum prefixes a backslash to its output when a
+          # path contains backslashes (D:\a\_temp), and find needs a POSIX path.
+          tmp=$(cygpath -u "$RUNNER_TEMP")
+          curl -fsSL -o "$tmp/$zip" "https://corretto.aws/downloads/resources/${JDK_VERSION}/${zip}"
+          actual=$(sha256sum < "$tmp/$zip" | cut -c1-64)
           echo "expected=$expected actual=$actual"
           [[ "$actual" == "$expected" ]] || { echo "Corretto zip checksum mismatch." >&2; exit 1; }
-          mkdir -p "$RUNNER_TEMP/corretto"
-          7z x -y -bd -o"$RUNNER_TEMP/corretto" "$RUNNER_TEMP/$zip" > /dev/null
-          javaexe=$(find "$RUNNER_TEMP/corretto" -path '*/bin/java.exe' | head -1)
+          mkdir -p "$tmp/corretto"
+          7z x -y -bd -o"$(cygpath -w "$tmp/corretto")" "$(cygpath -w "$tmp/$zip")" > /dev/null
+          javaexe=$(find "$tmp/corretto" -path '*/bin/java.exe' | head -1)
           [[ -n "$javaexe" ]] || { echo "java.exe not found in $zip." >&2; exit 1; }
           home=$(cygpath -w "$(dirname "$(dirname "$javaexe")")")
           echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
