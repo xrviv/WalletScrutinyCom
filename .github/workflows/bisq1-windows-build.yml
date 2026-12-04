@@ -12,10 +12,13 @@ name: Bisq1 Reproducible Build (Windows)
 # Findings: ws-notes/build-notes/desktop/bisq/bisq1_v1.10.0-exe-findings-2026-06-22.md
 #
 # PINS (NOT dispatch inputs, to avoid free-form injection and lock the environment):
-#   JDK  = read from the TAG's gradle.properties (releaseBuild.javaRuntimeVersion, e.g. 21.0.13+9-LTS,
-#          else releaseBuild.javaVersion, e.g. 21.0.6). The tag's :verifyReleaseEnvironment fails the
-#          build on any other JDK, so a hard-coded pin breaks whenever upstream bumps it (v1.10.11 did).
-#          setup-java is pinned to the same commit as upstream's installer-evidence.yml (v6.1.0).
+#   JDK  = read from the TAG, never hard-coded (the tag's :verifyReleaseEnvironment rejects any other JDK).
+#          Corretto tags (gradle.properties releaseBuild.javaVendor=Amazon.com Inc., v1.10.12+): the exact
+#          build the tag's docker/release-builder/linux/Dockerfile ADDs (e.g. 21.0.13.1.2), downloaded from
+#          corretto.aws and checked against the SHA-256 in corretto/corretto-<major>'s GitHub release.
+#          (Upstream's installer-evidence.yml uses setup-java 'corretto' with check-latest, which floats.)
+#          Zulu tags (up to v1.10.11): releaseBuild.javaRuntimeVersion (e.g. 21.0.13+9-LTS), else
+#          releaseBuild.javaVersion (e.g. 21.0.6), via setup-java 'zulu' pinned to v6.1.0.
 #   WiX  = 3.14.1       (WiX v3 required by jpackage; installer layout depends on this version)
 #
 # EXPECTED DIFFERENCE: the OFFICIAL v1.10.0 EXE bundles Azul OpenJDK **21.0.11**, but the repo pins
@@ -105,27 +108,75 @@ jobs:
           echo "A=$a B=$b"
           [ "$a" = "$b" ] || { echo "A and B resolved to different commits" >&2; exit 1; }
 
-      - name: Read release JDK pin from the tag (gradle.properties)
+      - name: Read release JDK pin from the tag (gradle.properties, release-builder Dockerfile)
         id: jdkpin
         shell: bash
         run: |
           props=bisq-a/gradle.properties
-          rt=$(sed -n 's/^releaseBuild\.javaRuntimeVersion=//p' "$props" | tr -d '\r' | head -1)
-          if [[ -n "$rt" ]]; then
-            jv="${rt%-LTS}"   # 21.0.13+9-LTS -> 21.0.13+9 (setup-java version syntax)
-          else
-            jv=$(sed -n 's/^releaseBuild\.javaVersion=//p' "$props" | tr -d '\r' | head -1)
-          fi
-          if [[ ! "$jv" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]]; then
-            echo "Could not read a valid release JDK version from $props (got '$jv')." >&2
-            exit 1
-          fi
-          echo "Release JDK pin from the tag: $jv"
           grep -E '^releaseBuild\.java' "$props" || true
+          vendor=$(sed -n 's/^releaseBuild\.javaVendor=//p' "$props" | tr -d '\r' | head -1)
+          minv=$(sed -n 's/^releaseBuild\.javaVersion=//p' "$props" | tr -d '\r' | head -1)
+          if [[ "$vendor" == "Amazon.com Inc." ]]; then
+            dockerfile=bisq-a/docker/release-builder/linux/Dockerfile
+            jv=$(sed -nE 's#^ADD .*/amazon-corretto-([0-9.]+)-linux.*#\1#p' "$dockerfile" | head -1)
+            if [[ ! "$jv" =~ ^[0-9]+(\.[0-9]+){3,5}$ ]]; then
+              echo "Could not read the pinned Corretto build from $dockerfile (got '$jv')." >&2
+              exit 1
+            fi
+            if [[ ! "$minv" =~ ^[0-9]+(\.[0-9]+)+$ ]] || [[ "$(printf '%s\n%s\n' "$minv" "$jv" | sort -V | head -1)" != "$minv" ]]; then
+              echo "Pinned Corretto $jv is below the tag's minimum releaseBuild.javaVersion '$minv'." >&2
+              exit 1
+            fi
+            dist=corretto
+          else
+            rt=$(sed -n 's/^releaseBuild\.javaRuntimeVersion=//p' "$props" | tr -d '\r' | head -1)
+            if [[ -n "$rt" ]]; then
+              jv="${rt%-LTS}"   # 21.0.13+9-LTS -> 21.0.13+9 (setup-java version syntax)
+            else
+              jv="$minv"
+            fi
+            if [[ ! "$jv" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]]; then
+              echo "Could not read a valid release JDK version from $props (got '$jv')." >&2
+              exit 1
+            fi
+            dist=zulu
+          fi
+          echo "Release JDK pin from the tag: $dist $jv"
+          echo "distribution=$dist" >> "$GITHUB_OUTPUT"
           echo "java_version=$jv" >> "$GITHUB_OUTPUT"
+          echo "JDK_DISTRIBUTION=$dist" >> "$GITHUB_ENV"
           echo "JDK_VERSION=$jv" >> "$GITHUB_ENV"
 
+      - name: Set up the tag's Corretto JDK (${{ steps.jdkpin.outputs.java_version }}, checksum-verified)
+        if: steps.jdkpin.outputs.distribution == 'corretto'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          major="${JDK_VERSION%%.*}"
+          zip="amazon-corretto-${JDK_VERSION}-windows-x64-jdk.zip"
+          # Expected SHA-256 from Amazon's own GitHub release notes for this exact build.
+          expected=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/corretto/corretto-${major}/releases/tags/${JDK_VERSION}" \
+            | jq -r .body | grep -F "/${zip})" | grep -oE '[0-9a-f]{64}' | head -1)
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "No SHA-256 for $zip in corretto/corretto-${major} release ${JDK_VERSION}." >&2; exit 1; }
+          curl -fsSL -o "$RUNNER_TEMP/$zip" "https://corretto.aws/downloads/resources/${JDK_VERSION}/${zip}"
+          actual=$(sha256sum "$RUNNER_TEMP/$zip" | cut -d' ' -f1)
+          echo "expected=$expected actual=$actual"
+          [[ "$actual" == "$expected" ]] || { echo "Corretto zip checksum mismatch." >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/corretto"
+          7z x -y -bd -o"$RUNNER_TEMP/corretto" "$RUNNER_TEMP/$zip" > /dev/null
+          javaexe=$(find "$RUNNER_TEMP/corretto" -path '*/bin/java.exe' | head -1)
+          [[ -n "$javaexe" ]] || { echo "java.exe not found in $zip." >&2; exit 1; }
+          home=$(cygpath -w "$(dirname "$(dirname "$javaexe")")")
+          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+          echo "${home}\bin" >> "$GITHUB_PATH"
+          echo "JDK_ZIP_SHA256=$actual" >> "$GITHUB_ENV"
+          "$javaexe" -version
+
       - name: Set up the tag's Zulu JDK (${{ steps.jdkpin.outputs.java_version }})
+        if: steps.jdkpin.outputs.distribution == 'zulu'
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0 (same pin as upstream installer-evidence.yml)
         with:
           java-version: ${{ steps.jdkpin.outputs.java_version }}
@@ -213,7 +264,8 @@ jobs:
             echo "upstream_commit: $(git -C bisq-a rev-parse HEAD)"
             echo "runner_image_os: ${ImageOS:-unknown}"
             echo "runner_image_version: ${ImageVersion:-unknown}"
-            echo "jdk_pinned: ${JDK_VERSION}"
+            echo "jdk_pinned: ${JDK_DISTRIBUTION} ${JDK_VERSION}"
+            echo "jdk_zip_sha256: ${JDK_ZIP_SHA256:-n/a (setup-java)}"
             echo "jdk_actual: $(java -version 2>&1 | head -1)"
             echo "wix_choco_version_pinned: ${WIX_CHOCO_VERSION}"
             echo "wix_choco_version_actual: $(choco list wixtoolset --exact -r 2>/dev/null | head -1)"
