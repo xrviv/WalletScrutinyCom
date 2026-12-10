@@ -1,10 +1,9 @@
 ---
-wsId: litefinance
 title: LiteFinance mobile trading
-date: 2023-02-10
+date: 2026-10-30
 authors:
 - danny
-website: https://www.liteforex.eu
+website: https://www.litefinance.org
 twitter: litefinanceeng
 redirect_from:
 - /android/com.litefinance.cabinet/
@@ -14,10 +13,9 @@ android:
   users: 500000
   appCountry: us
   released: 2022-02-09
-  updated: 2026-06-03
-  version: v2.1.2032-cabinet-release
-  reviews: 84
-  icon: com.litefinance.cabinet.png
+  updated: 2026-09-17
+  version: v2.1.2038-cabinet-release
+  reviews: 95
   meta: ok
   verdict: custodial
   developerName: LITEFOREX (EUROPE) LTD
@@ -26,10 +24,9 @@ iphone:
   idd: '1661254805'
   appCountry: us
   released: 2023-01-11
-  updated: 2026-06-15
-  version: 3.1.13
-  reviews: 89
-  icon: com.litefinance.cabinet.jpg
+  updated: 2026-08-26
+  version: 3.1.16
+  reviews: 153
   meta: ok
   verdict: custodial
   developerName: Liteforex (Europe) Limited
@@ -66,4 +63,4 @@ This is a **custodial provider**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

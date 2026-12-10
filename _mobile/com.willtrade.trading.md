@@ -1,19 +1,18 @@
 ---
 title: WillTrade - Trading For All
-date: 2021-11-10
+date: 2026-10-30
 authors:
 - danny
 redirect_from:
 - /android/com.willtrade.trading/
 android:
   appId: com.willtrade.trading
-  users: 1000000
+  users: 5000000
   appCountry: us
   released: 2021-08-19
-  updated: 2026-06-01
-  version: 1.3.49
-  reviews: 21
-  icon: com.willtrade.trading.png
+  updated: 2026-09-10
+  version: 1.3.53
+  reviews: 22
   meta: ok
   verdict: custodial
   developerName: TradeWill Global

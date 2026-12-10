@@ -1,6 +1,6 @@
 ---
 title: Copper Unlimited
-date: 2023-12-14
+date: 2026-10-30
 authors:
 - danny
 website: https://copper.co
@@ -12,10 +12,9 @@ iphone:
   idd: '1521814069'
   appCountry: us
   released: 2020-07-21
-  updated: 2026-05-06
-  version: 2.6.597
+  updated: 2026-09-24
+  version: 2.6.609
   reviews: 4
-  icon: co.copper.custody.jpg
   meta: ok
   verdict: custodial
   developerName: COPPER TECHNOLOGIES (UK)

@@ -1,7 +1,6 @@
 ---
-wsId: uniSat
 title: UniSat Wallet
-date: 2025-10-23
+date: 2026-10-30
 authors:
 - danny
 website: https://unisat.io/
@@ -18,10 +17,9 @@ android:
   users: 100000
   appCountry: us
   released: 2024-03-16
-  updated: 2026-06-02
-  version: 1.7.16
+  updated: 2026-08-16
+  version: 1.7.20
   reviews: 19
-  icon: io.unisat.png
   meta: ok
   verdict: nosource
   developerName: UniSat
@@ -33,8 +31,7 @@ iphone:
   updated: 2026-06-04
   version: 1.7.16
   reviews: 31
-  icon: io.unisat.mobile.jpg
-  meta: ok
+  meta: removed
   verdict: nosource
   developerName: UniPro Technology Limited
 
@@ -68,6 +65,6 @@ Despite claims, this app is **NOT source available**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="foss" quote="Fully Open Source Built with transparency in mind. Review our code anytime at https://github.com/unisat-wallet/extension" source="Store" %}

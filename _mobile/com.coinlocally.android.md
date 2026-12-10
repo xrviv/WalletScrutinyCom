@@ -1,7 +1,6 @@
 ---
-wsId: coinlocally
 title: Coinlocally
-date: 2023-02-21
+date: 2026-10-30
 authors:
 - danny
 website: https://coinlocally.com
@@ -19,8 +18,7 @@ android:
   released: 2022-04-21
   updated: 2026-05-21
   version: 5.1.1
-  reviews: 83
-  icon: com.coinlocally.android.png
+  reviews: 78
   meta: ok
   verdict: custodial
   developerName: Coinlocally Official
@@ -31,8 +29,7 @@ iphone:
   released: 2020-01-28
   updated: 2025-12-12
   version: 3.1.6
-  reviews: 132
-  icon: com.coinlocally.app.jpg
+  reviews: 135
   meta: ok
   verdict: custodial
   developerName: Coinlocally
@@ -55,7 +52,7 @@ It is evident in their [Terms and Conditions](https://coinlocally.com/terms) pag
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="tradeAlts" quote="there are more than 600 cryptocurrencies to buy and sell on Coinlocally." source="Store description" %}
 

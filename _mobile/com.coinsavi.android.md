@@ -1,7 +1,6 @@
 ---
-wsId: coinsavi
 title: 'CoinSavi: Buy Bitcoin & Crypto'
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://coinsavi.com
@@ -17,8 +16,7 @@ android:
   updated: 2025-11-17
   version: 0.70.8
   reviews: 39
-  icon: com.coinsavi.android.jpg
-  meta: ok
+  meta: defunct
   verdict: custodial
   developerName: Coin Savi
 iphone:
@@ -28,13 +26,14 @@ iphone:
   released: 2023-09-07
   updated: 2025-11-17
   version: 0.70.8
-  reviews: 544
-  icon: com.coinsavi.app.jpg
+  reviews: 545
   meta: ok
   verdict: custodial
   developerName: SAVILABS PTE. LTD.
 
 ---
+
+**⚠️ Warning:** CoinSavi has shut down. Its [closure notice](https://coinsavi.com/announcement/) closed all orders on 2026-09-23 and ended all services on 2026-09-26; users had to withdraw before then. The iPhone app is gone from the App Store.
 
 ## Android
 
@@ -52,4 +51,4 @@ The service requires user registration and operates entirely as a **custodial** 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

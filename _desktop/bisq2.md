@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2024-03-27
 discontinued: 
-updated: 2026-05-24
-version: 2.1.11
+updated: 2026-09-15
+version: 2.1.13
 binaries: https://bisq.network/downloads/
 provider: Bisq Network
 providerWebsite: 
 website: https://bisq.network
 repository: https://github.com/bisq-network/bisq2
-icon: bisq2.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-08-25
+date: 2026-10-30
 twitter: bisq_network
 social: 
 builds:

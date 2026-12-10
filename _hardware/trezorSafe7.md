@@ -1,12 +1,13 @@
 ---
 title: Trezor Safe 7
 appId: trezorSafe7
+bitcoinOrgId: trezorsafe7
 authors:
 - danny
 released: 2025-10-14
 discontinued: 
-updated: 2026-06-17
-version: 2.12.1
+updated: 2026-09-15
+version: 2.12.5
 binaries: 
 dimensions:
 - 75
@@ -20,11 +21,10 @@ shop: https://trezor.io/trezor-safe-7
 country: CZ
 price: 249USD
 repository: https://github.com/trezor/trezor-firmware
-icon: trezorSafe7.png
 bugbounty: https://trezor.io/learn/a/how-to-report-an-issue
 meta: ok
 verdict: sourceavailable
-date: 2025-10-22
+date: 2026-10-30
 signer: 
 twitter: trezor
 social:

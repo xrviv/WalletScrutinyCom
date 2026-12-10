@@ -7,18 +7,17 @@ authors:
 - danny
 released: 2009-01-04
 discontinued: 
-updated: 2026-04-20
-version: 31
+updated: 2026-07-08
+version: 31.1
 binaries: https://bitcoincore.org/en/download
 provider: Bitcoin Core Developers
 providerWebsite: 
 website: https://bitcoincore.org
 repository: https://github.com/bitcoin/bitcoin
-icon: bitcoincore.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-05
+date: 2026-10-30
 twitter: bitcoincoreorg
 social: 
 builds:

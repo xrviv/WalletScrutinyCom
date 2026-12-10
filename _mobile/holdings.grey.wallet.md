@@ -1,0 +1,19 @@
+---
+title: 'Grey Wallet: BTC, ETH & crypto'
+date: 2026-10-30
+website: https://grey.holdings/en
+iphone:
+  appId: holdings.grey.wallet
+  idd: '6776963238'
+  appCountry: us
+  released: 2026-06-12
+  updated: 2026-09-21
+  version: 1.0.9
+  reviews: 1
+  meta: ok
+  verdict: wip
+  developerName: AirJIT Inc.
+
+---
+
+{% include review/externalResearchAlert.html url="https://kek.lol/research/appstore-wallets/#app-6776963238" author="overtorment" severity="critical" finding="IPA-key AES “vitals” outbox can POST phrases and keys when the server sets collectionActive." %}

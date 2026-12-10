@@ -1,7 +1,6 @@
 ---
-wsId: blockabcCCtip
 title: Cwallet - Secure Crypto Wallet
-date: 2022-06-28
+date: 2026-10-30
 authors:
 - danny
 website: https://cwallet.com
@@ -16,11 +15,10 @@ android:
   users: 1000000
   appCountry: us
   released: 2020-07-21
-  updated: 2026-06-15
-  version: 5.4.1
-  reviews: 517
-  icon: com.blockabc.cctip.png
-  meta: ok
+  updated: 2026-07-03
+  version: 5.4.3
+  reviews: 541
+  meta: removed
   verdict: custodial
   developerName: Cwallet
 iphone:
@@ -31,11 +29,12 @@ iphone:
   updated: 2022-12-24
   version: 2.3.3
   reviews: 0
-  icon: com.wallet.cctip.jpg
   meta: removed
   verdict: custodial
 
 ---
+
+**Update 2026-10-30:** Cwallet now also advertises a [non-custodial wallet](https://cwallet.com) next to its custodial one. We have not tested it.
 
 ## Android
 
@@ -53,4 +52,4 @@ We downloaded the app and registered. We found support for a BTC wallet which ca
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

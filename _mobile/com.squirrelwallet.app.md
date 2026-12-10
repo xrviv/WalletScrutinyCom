@@ -1,7 +1,6 @@
 ---
-wsId: squirrelWallet
 title: Squirrel Wallet
-date: 2025-09-24
+date: 2026-10-30
 authors:
 - danny
 website: https://squirrel-wallet.gitbook.io
@@ -16,9 +15,8 @@ android:
   users: 1000
   appCountry: us
   released: 2025-06-26
-  updated: 2026-02-09
-  version: 1.0.6
-  icon: com.squirrelwallet.app.png
+  updated: 2026-07-01
+  version: 1.0.8
   meta: ok
   verdict: nosource
   developerName: Squirrel Wallet
@@ -27,10 +25,9 @@ iphone:
   idd: '6739630128'
   appCountry: ca
   released: 2025-06-07
-  updated: 2026-02-16
-  version: 1.0.6
+  updated: 2026-07-02
+  version: 1.0.8
   reviews: 2
-  icon: com.squirrelwallet.onekey.jpg
   meta: ok
   verdict: nosource
   developerName: Squirrel Wallet Inc
@@ -53,4 +50,4 @@ However, its code is **not source-available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

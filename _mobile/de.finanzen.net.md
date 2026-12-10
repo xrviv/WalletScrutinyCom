@@ -1,7 +1,6 @@
 ---
-wsId: börseFinanzen
 title: Börse & Aktien - finanzen.net
-date: 2022-06-23
+date: 2026-10-30
 authors:
 - danny
 website: http://www.finanzen.net/apps
@@ -17,10 +16,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2012-03-26
-  updated: 2026-06-01
-  version: 5.9.2
+  updated: 2026-09-18
+  version: 5.9.9
   reviews: 64
-  icon: de.finanzen.net.png
   meta: ok
   verdict: nosendreceive
   developerName: finanzen.net GmbH
@@ -29,10 +27,9 @@ iphone:
   idd: '291973577'
   appCountry: us
   released: 2008-11-21
-  updated: 2026-06-17
-  version: 8.3.0
-  reviews: 287
-  icon: de.smarthouse.finanzen.jpg
+  updated: 2026-08-03
+  version: 8.3.4
+  reviews: 288
   meta: ok
   verdict: nosendreceive
   developerName: finanzen.net GmbH
@@ -58,4 +55,4 @@ As this is a trading platform, and as there is no indication otherwise, it is mo
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

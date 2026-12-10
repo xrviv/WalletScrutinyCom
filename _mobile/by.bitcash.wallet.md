@@ -1,7 +1,6 @@
 ---
-wsId: bybitCashWallet
 title: Bitcash Сrypto Bitcoin Wallet
-date: 2025-11-11
+date: 2026-10-30
 authors:
 - danny
 website: https://wbitcash.com/
@@ -12,9 +11,8 @@ android:
   appId: by.bitcash.wallet
   users: 10000
   appCountry: us
-  updated: 2026-05-21
-  version: 1.1.1
-  icon: by.bitcash.wallet.png
+  updated: 2026-08-19
+  version: 1.1.3
   meta: ok
   verdict: custodial
   developerName: LLC BITCASH
@@ -23,10 +21,9 @@ iphone:
   idd: '1602652484'
   appCountry: by
   released: 2022-01-12
-  updated: 2026-05-22
-  version: 1.1.1
-  reviews: 21
-  icon: by.bitcash.cryptowallet.jpg
+  updated: 2026-08-24
+  version: 1.1.3
+  reviews: 20
   meta: ok
   verdict: custodial
   developerName: BITCASH Inc.
@@ -93,4 +90,4 @@ This is a **custodial** service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

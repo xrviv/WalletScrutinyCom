@@ -1,6 +1,6 @@
 ---
 title: XTB Online Investing
-date: 2021-08-21
+date: 2026-10-30
 authors:
 - danny
 website: http://www.xtb.com
@@ -15,10 +15,9 @@ android:
   users: 10000000
   appCountry: us
   released: 2014-12-17
-  updated: 2026-06-15
-  version: 2.172.0
-  reviews: 216
-  icon: com.xtb.xmobile2.png
+  updated: 2026-10-09
+  version: 2.189.0
+  reviews: 219
   meta: ok
   verdict: nosendreceive
   developerName: XTB S.A.

@@ -1,7 +1,6 @@
 ---
-wsId: pandar
 title: 'Pandar: Coins, Giftcard & Bill'
-date: 2024-09-02
+date: 2026-10-30
 authors:
 - danny
 website: https://pandar.ng
@@ -14,10 +13,9 @@ android:
   users: 100000
   appCountry: us
   released: 2020-06-14
-  updated: 2026-06-17
+  updated: 2026-07-19
   version: 3.1.7
-  reviews: 275
-  icon: i.brains.pandax.png
+  reviews: 277
   meta: ok
   verdict: nosendreceive
   developerName: Pandar Resources
@@ -26,10 +24,9 @@ iphone:
   idd: '1563046132'
   appCountry: us
   released: 2021-04-20
-  updated: 2026-04-29
-  version: 1.9.10
-  reviews: 4729
-  icon: ng.pandar.resource.jpg
+  updated: 2026-07-25
+  version: 1.9.12
+  reviews: 4727
   meta: ok
   verdict: nosendreceive
   developerName: PANDAR RESOURCES LIMITED
@@ -73,4 +70,4 @@ Based on official documentation from their help center, Pandar offers:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

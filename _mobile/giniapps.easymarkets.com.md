@@ -1,10 +1,9 @@
 ---
-wsId: easyMarkets
 title: easyMarkets Online Trading
-date: 2021-09-10
+date: 2026-10-30
 authors:
 - danny
-website: https://www.easymarkets.com/
+website: https://www.easy-markets.com/
 twitter: easymarkets
 social:
 - https://www.linkedin.com/company/easymarkets
@@ -17,10 +16,9 @@ android:
   users: 500000
   appCountry: us
   released: 2017-04-05
-  updated: 2026-06-05
-  version: 3.4.0
-  reviews: 39
-  icon: giniapps.easymarkets.com.png
+  updated: 2026-09-23
+  version: 3.4.3
+  reviews: 41
   meta: ok
   verdict: custodial
   developerName: easyMarkets
@@ -29,10 +27,9 @@ iphone:
   idd: 348823316
   appCountry: cn
   released: 2010-01-05
-  updated: 2026-05-23
-  version: 6.4.2
-  reviews: 224
-  icon: com.easyforex.trading.jpg
+  updated: 2026-08-27
+  version: 6.4.6
+  reviews: 228
   meta: ok
   verdict: custodial
   developerName: Blue Capital Markets Limited
@@ -40,6 +37,8 @@ iphone:
 ---
 
 ## Android
+
+**Update 2026-10-30:** The easymarkets.com website is gone; the broker now runs at [easy-markets.com](https://www.easy-markets.com/). The links below to the Bitcoin account page and the 2021 client agreement are dead.
 
 At the onset, it would appear that it is a general investment site which trades shares, indices, metals, forex, commodities and cryptocurrencies.
 
@@ -57,4 +56,4 @@ The platform is proprietary, **custodial** and therefore **not verifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

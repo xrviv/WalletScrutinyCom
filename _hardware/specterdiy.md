@@ -5,8 +5,8 @@ authors:
 - danny
 released: 2020-02-27
 discontinued: 
-updated: 2026-05-01
-version: 1.10.3
+updated: 2026-09-06
+version: 1.10.5
 binaries: 
 dimensions:
 - 170
@@ -20,11 +20,10 @@ shop:
 country: DE
 price: 
 repository: https://github.com/cryptoadvance/specter-diy
-icon: specterdiy.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: SpecterWallet
 social: 

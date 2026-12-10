@@ -1,4 +1,4 @@
-const webpack = require("webpack");
+const path = require("path");
 const TerserPlugin = require('terser-webpack-plugin');
 const WebpackShellPluginNext = require('webpack-shell-plugin-next');
 const HtmlWebpackPlugin = require("html-webpack-plugin");
@@ -18,11 +18,11 @@ module.exports = (env, argv) => {
     devtool: argv.mode === 'production' ? false : 'source-map',
     entry: {
       // Do not change the order of the entries
-      jquery: [
+      site_main: [
         './assets/js/_main.js',
-        './assets/js/plugins/jquery.fitvids.js',
-        './assets/js/plugins/jquery.greedy-navigation.js'
+        './assets/js/ui-components.js',
       ],
+      loader: ['./src/loader.js'],
       dom_sanitization: ['dompurify'],
       verifications_data: {
         import: [
@@ -38,50 +38,70 @@ module.exports = (env, argv) => {
       },
       verifications_ui: {
         import: [
-          './src/drag-and-drop-utils.js',
-          './src/blossom.js',
-          './src/blossom-utils.js',
+          './src/drag-and-drop-utils.mjs',
+          './src/blossom.mjs',
+          './src/blossom-utils.mjs',
+          './src/build-lock-upload.mjs',
           './src/drag-and-drop.js',
-          './src/assets-table-utils.js',
-          './src/assets-table-comments.js',
-          './src/assets-table-state.js',
-          './src/assets-table-filters.js',
-          './src/assets-table-paint.js',
+          './src/assets-table-utils.mjs',
+          './src/assets-table-comments.mjs',
+          './src/assets-table-state.mjs',
+          './src/assets-table-filters.mjs',
+          './src/assets-table-paint.mjs',
           './src/assets-table-profiles.js',
-          './src/assets-table-endorsements.js',
-          './src/assets-table-attachments.js',
-          './src/assets-table-modal.js',
-          './src/assets-table-hash.js',
+          './src/assets-table-endorsements.mjs',
+          './src/assets-table-attachments.mjs',
+          './src/assets-table-modal.mjs',
+          './src/assets-table-hash.mjs',
+          './src/build-verifications.mjs',
+          './src/reproduced-wallets.mjs',
+          './src/source-analysis-export.mjs',
           './src/assets-table.js',
           './src/preview-button.js',
           './src/renderShareButton.js',
           './src/renderNostrButton.js',
-          './src/zapModal.js'
+          './src/zapModal.mjs'
         ],
         dependOn: ['dom_sanitization', 'verifications_data'],
       },
-      font_awesome: [
-        './src/font-awesome.js'
-      ]
+      // Community opinions widget on review pages (src/opinions/). Shares the
+      // Nostr pool, DOMPurify, marked and the profile cache with the entries
+      // above instead of bundling its own copies.
+      opinions_ui: {
+        import: ['./src/opinions/index.mjs'],
+        dependOn: ['dom_sanitization', 'verifications_data', 'verifications_ui'],
+      },
+      opinions_moderation: {
+        import: ['./src/opinions/moderation-page-boot.mjs'],
+        dependOn: ['dom_sanitization', 'verifications_data'],
+      },
     },
     output: {
       filename: argv.mode === 'production' ? '[name].[contenthash].bundle.min.js' : '[name].bundle.min.js',
     },
     resolve: {
+      alias: {
+        debug: path.resolve(__dirname, 'src/debug-stub.js'),
+      },
       fallback: {
-        path: require.resolve('path-browserify'),
+        // app-info-parser's zip.js has a `require('path')` call, but only in its
+        // Node-only branch (guarded by isBrowser()) — dead code in this bundle,
+        // so we don't need a real polyfill, just tell webpack not to error on it.
+        path: false,
         fs: false, // 'fs' is not supported in browsers, disable it
         zlib: false,
-        util: require.resolve('util/'),
-        stream: require.resolve('stream-browserify'),
-        assert: require.resolve('assert'),
-        process: require.resolve('process/browser'),
       },
     },
     module: {
       rules: [
         {
-          test: /\.js$/,
+          // Widget stylesheets are imported as strings and injected by the
+          // module that owns them (see src/opinions/index.mjs).
+          test: /\.css$/,
+          type: 'asset/source',
+        },
+        {
+          test: /\.m?js$/,
           exclude: /node_modules/,
           use: {
             loader: 'babel-loader',
@@ -92,6 +112,12 @@ module.exports = (env, argv) => {
         }
       ]
     },
+    performance: {
+      // The opinions editor (ToastUI + ProseMirror, ~550 KiB minified) is a
+      // lazy chunk fetched only when someone opens "Add your opinion", so it
+      // is allowed over the 244 KiB hint. Everything else still warns.
+      assetFilter: (assetFilename) => !assetFilename.startsWith('opinions-editor'),
+    },
     optimization: {
       minimize: true,
       minimizer: [new TerserPlugin({
@@ -100,17 +126,17 @@ module.exports = (env, argv) => {
       usedExports: true
     },
     plugins: [
-      new webpack.ProvidePlugin({
-        $: 'jquery',
-        jQuery: 'jquery',
-        'window.jQuery': 'jquery',
-        'window.$': 'jquery',
-        process: 'process/browser',
-      }),
       new HtmlWebpackPlugin(
         {
           template: 'src/templates/scripts.html',
           filename: 'scripts.html',
+          inject: false
+        }
+      ),
+      new HtmlWebpackPlugin(
+        {
+          template: 'src/templates/homepage-preloads.html',
+          filename: 'homepage-preloads.html',
           inject: false
         }
       ),
@@ -126,6 +152,7 @@ module.exports = (env, argv) => {
         onAfterDone:  {
           scripts: [
             'mv dist/scripts.html _includes/scripts.html 2>/dev/null || true',
+            'mv dist/homepage-preloads.html _includes/homepage-preloads.html 2>/dev/null || true',
           ],
           blocking: false,
           parallel: false
@@ -146,6 +173,11 @@ module.exports = (env, argv) => {
             if (argv.mode === 'development') {
               console.log("Launching Jekyll server...");
 
+              // JEKYLL_EXTRA_CONFIG=_config.fast.yml (npm run dev:fast) renders a sample of the wallets.
+              const jekyllConfigs = ["_config.yml", "_config.dev.yml", process.env.JEKYLL_EXTRA_CONFIG]
+                .filter(Boolean)
+                .join(",");
+
               spawn("bundle", [
                 "exec",
                 "jekyll",
@@ -154,7 +186,7 @@ module.exports = (env, argv) => {
                 "--trace",
                 "--host=localhost",
                 "--config",
-                "_config.yml,_config.dev.yml",
+                jekyllConfigs,
                 "--incremental",
               ], {
                 stdio: "inherit",

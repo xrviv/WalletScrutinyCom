@@ -1,7 +1,6 @@
 ---
-wsId: digitalShield
 title: 'Digital Shield: Crypto Wallet'
-date: 2026-05-01
+date: 2026-10-30
 authors:
 - danny
 website: https://ds.pro
@@ -16,12 +15,12 @@ redirect_from:
 - /iphone/com.digitalshield.walletapp/
 android:
   appId: com.dswallet.app
-  users: 5000
+  users: 10000
   appCountry: us
   released: 2025-03-19
-  updated: 2026-06-12
-  version: 2.1.9
-  icon: com.dswallet.app.png
+  updated: 2026-09-17
+  version: 2.2.5
+  reviews: 222
   meta: ok
   verdict: nosource
   developerName: Yoime Technologie
@@ -30,10 +29,9 @@ iphone:
   idd: '6740052686'
   appCountry: at
   released: 2025-01-16
-  updated: 2026-06-13
-  version: 2.1.9
+  updated: 2026-09-18
+  version: 2.2.5
   reviews: 0
-  icon: com.digitalshield.walletapp.jpg
   meta: ok
   verdict: nosource
   developerName: HONG KONG YUHENG NETWORK TECHNOLOGY CO., LIMITED
@@ -64,4 +62,4 @@ This app is **not source-available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

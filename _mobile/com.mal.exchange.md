@@ -1,7 +1,6 @@
 ---
-wsId: malFinance
 title: 'Mal.io: Bitcoin,Trade Crypto'
-date: 2023-07-11
+date: 2026-10-30
 authors:
 - danny
 website: https://mal.io/
@@ -18,11 +17,10 @@ android:
   users: 100000
   appCountry: us
   released: 2021-11-11
-  updated: 2025-12-22
+  updated: 2026-07-21
   version: 1.0.57
   reviews: 34
-  icon: com.mal.exchange.jpg
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: MAL finance مال
 iphone:
@@ -30,10 +28,9 @@ iphone:
   idd: '6443828002'
   appCountry: us
   released: 2023-02-13
-  updated: 2025-09-23
-  version: 1.8.0
+  updated: 2026-07-23
+  version: 1.9.0
   reviews: 4
-  icon: io.mal.exchange.jpg
   meta: ok
   verdict: custodial
   developerName: Mal Network Limited
@@ -64,4 +61,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

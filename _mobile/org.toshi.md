@@ -1,7 +1,6 @@
 ---
-wsId: CoinbaseWallet
-title: 'Base: Built to Trade & Earn'
-date: 2021-01-04
+title: 'Coinbase Wallet: Trade to Win'
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -19,10 +18,9 @@ android:
   users: 10000000
   appCountry: us
   released: 2017-09-20
-  updated: 2026-06-12
-  version: 29.99.1
-  reviews: 14091
-  icon: org.toshi.png
+  updated: 2026-10-09
+  version: 30.16.0
+  reviews: 14174
   meta: ok
   verdict: nosource
   developerName: Coinbase Wallet
@@ -31,10 +29,9 @@ iphone:
   idd: 1278383455
   appCountry: us
   released: 2017-09-27
-  updated: 2026-06-15
-  version: 29.99.1
-  reviews: 161427
-  icon: org.toshi.distribution.jpg
+  updated: 2026-10-12
+  version: '30.16'
+  reviews: 161387
   meta: ok
   verdict: nosource
   developerName: Coinbase Wallet

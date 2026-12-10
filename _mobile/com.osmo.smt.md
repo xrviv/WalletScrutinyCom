@@ -1,7 +1,6 @@
 ---
-wsId: osmoWallet
 title: Osmo Money
-date: 2023-08-24
+date: 2026-10-30
 authors:
 - danny
 website: https://www.osmowallet.com/
@@ -24,11 +23,10 @@ android:
   users: 100000
   appCountry: us
   released: 2022-07-01
-  updated: 2026-06-18
-  version: 4.9.18
-  reviews: 44
-  icon: com.osmo.smt.jpg
-  meta: ok
+  updated: 2026-07-03
+  version: 4.9.19
+  reviews: 45
+  meta: removed
   verdict: custodial
   developerName: osmo
 iphone:
@@ -36,10 +34,9 @@ iphone:
   idd: '1610776134'
   appCountry: us
   released: 2022-06-14
-  updated: 2026-06-15
-  version: 4.9.17
-  reviews: 143
-  icon: com.osmowallet.app.jpg
+  updated: 2026-10-12
+  version: 4.9.22
+  reviews: 185
   meta: ok
   verdict: custodial
   developerName: Hodl Group Inc.
@@ -80,7 +77,7 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="buyWithCC" quote="Tarjeta de Crédito o Débito" source="Website" comment="Website lists credit/debit card as a way to top up the account, implying buying crypto with a credit card." %}
 

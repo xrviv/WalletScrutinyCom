@@ -1,7 +1,6 @@
 ---
-wsId: ammerWallet
 title: Ammer Wallet
-date: 2023-07-20
+date: 2026-10-30
 authors:
 - danny
 website: https://ammer.cards/
@@ -17,10 +16,9 @@ android:
   users: 10000
   appCountry: us
   released: 2022-12-05
-  updated: 2026-06-03
-  version: 1.8.8
+  updated: 2026-09-17
+  version: 1.9.2
   reviews: 1
-  icon: ammer.wallet.png
   meta: ok
   verdict: nosource
   developerName: Ammer Technologies AG
@@ -29,10 +27,9 @@ iphone:
   idd: '1599698329'
   appCountry: nz
   released: 2022-03-04
-  updated: 2026-01-11
-  version: '9.0'
+  updated: 2026-08-29
+  version: '9.1'
   reviews: 0
-  icon: io.trustody.wallet.jpg
   meta: ok
   verdict: nosource
   developerName: Ammer Technologies AG
@@ -77,7 +74,7 @@ We did not find any evidence that the source code for this app is publicly avail
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="nfc" quote="Ammer Card has the traditional shape of a credit card and can be used for payment with Ammer Pay due to its NFC capability." source="Store description" %}
 

@@ -1,7 +1,6 @@
 ---
-wsId: phemex
 title: 'Phemex: Buy Bitcoin & Crypto'
-date: 2021-04-13
+date: 2026-10-30
 authors:
 - kiwilamb
 - leo
@@ -22,11 +21,10 @@ android:
   users: 1000000
   appCountry: us
   released: 2020-02-19
-  updated: 2026-06-18
-  version: 5.20.0
-  reviews: 1471
-  icon: com.phemex.app.png
-  meta: ok
+  updated: 2026-07-23
+  version: 5.22.0
+  reviews: 1467
+  meta: removed
   verdict: custodial
   developerName: Leading Magic Limited
 iphone:
@@ -34,13 +32,12 @@ iphone:
   idd: 1499601684
   appCountry: us
   released: 2020-02-20
-  updated: 2026-06-05
-  version: 5.20.0
-  reviews: 2745
-  icon: com.phemex.submit.jpg
+  updated: 2026-09-28
+  version: 5.28.0
+  reviews: 2772
   meta: ok
   verdict: custodial
-  developerName: JOIN MAGICP PTE. LTD.
+  developerName: Leading Magic Limited
 
 ---
 

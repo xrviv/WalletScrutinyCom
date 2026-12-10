@@ -1,7 +1,6 @@
 ---
-wsId: braavosWallet
 title: 'Braavos: BTC & Starknet Wallet'
-date: 2025-11-03
+date: 2026-10-30
 authors:
 - danny
 website: https://braavos.app/
@@ -22,7 +21,6 @@ android:
   updated: 2026-02-04
   version: 4.19.6
   reviews: 36
-  icon: app.braavos.wallet.png
   meta: ok
   verdict: nosource
   developerName: FreeBraavos
@@ -33,8 +31,7 @@ iphone:
   released: 2022-08-02
   updated: 2026-02-07
   version: 4.19.6
-  reviews: 121
-  icon: app.braavos.wallet.jpg
+  reviews: 119
   meta: ok
   verdict: nosource
   developerName: Braavos LTD.
@@ -57,7 +54,7 @@ A search on GitHub shows their [organization](https://github.com/orgs/myBraavos)
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="seamless Lightning payments" source="Store description" %}
 

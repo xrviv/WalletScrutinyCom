@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2015-03-04
 discontinued: 
-updated: 2026-02-13
-version: 0.16.18
+updated: 2026-06-24
+version: 0.18.0
 binaries: 
 provider: 
 providerWebsite: 
 website: 
 repository: https://github.com/btcsuite/btcwallet
-icon: 
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-16
+date: 2026-11-13
 twitter: 
 social: 
 builds: 
@@ -28,6 +27,10 @@ features:
 - ownFullNode
 
 ---
+
+## Update 2026-11-13
+
+This app builds from source, and has not released binaries since 2015-11-23.
 
 {% include featureEvidence.html feature="hd" quote="Public and private keys are derived using the hierarchical deterministic format described by BIP0032." source="GitHub README" %}
 

@@ -1,7 +1,6 @@
 ---
-wsId: mathWallet5
 title: MathWallet
-date: 2024-01-05
+date: 2026-10-30
 authors:
 - danny
 website: https://www.mathwallet.org/
@@ -21,10 +20,9 @@ android:
   users: 100000
   appCountry: us
   released: 2021-10-26
-  updated: 2026-04-17
-  version: 5.7.8
-  reviews: 62
-  icon: com.mathwallet.android.png
+  updated: 2026-09-23
+  version: 5.7.82
+  reviews: 63
   meta: ok
   verdict: nosource
   developerName: Math Global
@@ -33,10 +31,9 @@ iphone:
   idd: '1582612388'
   appCountry: us
   released: 2021-08-30
-  updated: 2026-05-29
-  version: 5.5.4
-  reviews: 46
-  icon: com.mathglobal.mathwallet5.jpg
+  updated: 2026-09-28
+  version: 5.5.5
+  reviews: 45
   meta: ok
   verdict: nosource
   developerName: MATH GLOBAL FOUNDATION LTD.
@@ -77,4 +74,4 @@ MathWallet's profile houses a different repository called ["MathChain"](https://
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,6 @@
 ---
-wsId: webullPay
 title: 'Webull Pay: Crypto Buy & Sell'
-date: 2025-12-26
+date: 2026-10-30
 authors:
 - danny
 website: http://www.webullpay.com
@@ -17,22 +16,20 @@ android:
   users: 100000
   appCountry: us
   released: 2023-05-26
-  updated: 2026-05-06
-  version: 2.2.2.15
-  reviews: 1168
-  icon: com.webull.pay.us.png
+  updated: 2026-09-10
+  version: 2.2.8.10
+  reviews: 1184
   meta: ok
   verdict: custodial
-  developerName: Webull Pay LLC
+  developerName: Webull Pay Holdings Inc
 iphone:
   appId: com.webull.pay.us
   idd: '6449486592'
   appCountry: us
   released: 2023-06-27
-  updated: 2026-04-29
-  version: 2.2.2
-  reviews: 25936
-  icon: com.webull.pay.us.jpg
+  updated: 2026-09-13
+  version: 2.2.8
+  reviews: 26335
   meta: ok
   verdict: custodial
   developerName: WEBULL PAY PTE. LTD.
@@ -67,4 +64,4 @@ This is a **custodial** service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

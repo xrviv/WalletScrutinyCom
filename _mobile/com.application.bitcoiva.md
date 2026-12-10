@@ -1,6 +1,6 @@
 ---
 title: 'Bitcoiva : Buy Bitcoin &Crypto'
-date: 2021-07-29
+date: 2026-10-30
 authors:
 - leo
 website: https://bitcoiva.com
@@ -14,13 +14,12 @@ android:
   users: 100000
   appCountry: us
   released: 2020-11-02
-  updated: 2026-05-15
-  version: 1.65.2
+  updated: 2026-09-25
+  version: 1.68.3
   reviews: 5
-  icon: com.application.bitcoiva.png
   meta: ok
   verdict: custodial
-  developerName: Hyperux Developers
+  developerName: Bitcoiva
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: FINTOKEN :Web3 & Crypto Wallet
-date: 2026-05-01
+date: 2026-10-30
 authors:
 - danny
 website: https://www.fintoken.pro/
@@ -10,6 +10,7 @@ social:
 - https://www.youtube.com/watch?v=5PuaSsLbt2U
 redirect_from:
 - /android/com.digitalasset.fintoken/
+- /iphone/com.digitalasset.fintoken/
 android:
   appId: com.digitalasset.fintoken
   users: 5000
@@ -17,12 +18,24 @@ android:
   released: 2023-05-24
   updated: 2026-03-24
   version: 2.0.1
-  icon: com.digitalasset.fintoken.png
   meta: ok
   verdict: nosource
   developerName: WEBX SDN BHD
+iphone:
+  appId: com.digitalasset.fintoken
+  idd: '6447503215'
+  appCountry: us
+  released: 2023-06-30
+  updated: 2025-11-20
+  version: 2.2.6
+  reviews: 0
+  meta: ok
+  verdict: wip
+  developerName: webxsdnbhd
 
 ---
+
+{% include review/externalResearchAlert.html url="https://kek.lol/research/appstore-wallets/#app-6447503215" author="overtorment" severity="high" finding="Create/import interpolates the mnemonic into a hidden ethers CDN WebView. DApps get the plaintext key. At rest, AES uses a hardcoded password." %}
 
 ## App Description
 

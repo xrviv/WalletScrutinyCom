@@ -1,7 +1,6 @@
 ---
-wsId: HitBTCWallet
 title: HitBTC altcoin crypto wallet
-date: 2021-11-15
+date: 2026-10-30
 authors:
 - danny
 website: https://hitbtc.com/wallet
@@ -18,9 +17,8 @@ android:
   users: 10000
   appCountry: au
   released: 2021-08-31
-  updated: 2026-05-09
-  version: 1.43.0
-  icon: com.hitbtc.wallet.jpg
+  updated: 2026-09-08
+  version: 1.45.0
   meta: ok
   verdict: custodial
   developerName: HitBTC Exchange
@@ -32,7 +30,6 @@ iphone:
   updated: 2022-12-20
   version: 1.3.8
   reviews: 1
-  icon: com.hitbtc.wallet.jpg
   meta: obsolete
   verdict: custodial
   developerName: HitBTC
@@ -70,4 +67,4 @@ HitBTC is primarily a cryptocurrency exchange. They may have their own reasons f
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,6 +1,6 @@
 ---
 title: Bold Bitcoin Wallet
-date: 2026-01-14
+date: 2026-10-30
 website: https://boldbitcoinwallet.com
 redirect_from:
 - /android/com.boldwallet/
@@ -9,9 +9,10 @@ android:
   users: 100
   appCountry: us
   released: 2025-07-15
-  updated: 2026-06-13
-  version: 4.0.1
-  icon: com.boldwallet.png
+  updated: 2026-09-28
+  version: 4.1.0
+  alternativeStores:
+  - zapstore
   meta: fewusers
   verdict: wip
   developerName: BoldBitcoinWallet

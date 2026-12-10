@@ -20,11 +20,10 @@ shop:
 country: 
 price: 
 repository: 
-icon: hardbit.png
 bugbounty: 
 meta: defunct
 verdict: wip
-date: 2022-02-17
+date: 2026-10-30
 signer: 
 twitter: 
 social:

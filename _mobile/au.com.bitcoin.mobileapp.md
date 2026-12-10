@@ -1,7 +1,6 @@
 ---
-wsId: bitcoinComAu
 title: Bitcoin.com.au Buy Bitcoin BTC
-date: 2025-11-11
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bitcoin.com.au
@@ -17,9 +16,8 @@ android:
   appId: au.com.bitcoin.mobileapp
   users: 50000
   appCountry: us
-  updated: 2026-06-10
-  version: 15.0.0
-  icon: au.com.bitcoin.mobileapp.png
+  updated: 2026-09-27
+  version: 17.0.1
   meta: ok
   verdict: custodial
   developerName: bitcoin.com.au
@@ -28,10 +26,9 @@ iphone:
   idd: '6444394282'
   appCountry: au
   released: 2022-11-28
-  updated: 2026-06-11
-  version: 15.0.0
-  reviews: 1428
-  icon: au.com.bitcoin.mobileapp.jpg
+  updated: 2026-09-27
+  version: 17.0.1
+  reviews: 1422
   meta: ok
   verdict: custodial
   developerName: Bitcoin.com.au
@@ -56,4 +53,4 @@ This app is **custodial**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

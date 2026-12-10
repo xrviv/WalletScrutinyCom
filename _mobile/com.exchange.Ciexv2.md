@@ -1,7 +1,6 @@
 ---
-wsId: ciexExchange
 title: CIEx
-date: 2025-05-30
+date: 2026-10-30
 authors:
 - danny
 website: https://centurioninvest.com/
@@ -12,7 +11,6 @@ social:
 - https://www.facebook.com/CenturionInvest
 - https://www.linkedin.com/company/centurioninvest
 - https://www.instagram.com/centurioninvest
-- https://centurioninvest.com
 redirect_from:
 - /android/com.exchange.Ciexv2/
 - /iphone/com.centurion.exchange/
@@ -23,8 +21,8 @@ android:
   released: 2022-07-20
   updated: 2025-09-09
   version: 6.5.4
-  icon: com.exchange.Ciexv2.png
-  meta: ok
+  reviews: 4
+  meta: stale
   verdict: custodial
   developerName: Centurion Exchange
 iphone:
@@ -35,7 +33,6 @@ iphone:
   updated: 2024-06-11
   version: '6'
   reviews: 0
-  icon: com.centurion.exchange.jpg
   meta: obsolete
   verdict: custodial
   developerName: Centurioninvest OU
@@ -61,4 +58,4 @@ This provider is explicit in its claims and thus the app is **non-verifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

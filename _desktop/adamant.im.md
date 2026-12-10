@@ -5,21 +5,24 @@ authors:
 - danny
 released: 2017-11-22
 discontinued: 
-updated: 2026-03-22
-version: 4.11.1
+updated: 2026-08-11
+version: 4.12.0
 binaries: 
 provider: Adamant
 providerWebsite: 
 website: https://adamant.im/
 repository: https://github.com/Adamant-im/adamant-im
-icon: adamant.im.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-08-02
+date: 2026-10-30
 twitter: adamant_im
 social: 
-builds: 
+builds:
+- arch: x86_64-linux-gnu
+  types:
+    appimage:
+    - ADAMANT-Messenger-*.AppImage
 features:
 - tradeAlts
 

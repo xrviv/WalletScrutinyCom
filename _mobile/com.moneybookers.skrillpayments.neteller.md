@@ -1,7 +1,6 @@
 ---
-wsId: neteller
 title: Neteller – Fast Payments
-date: 2024-09-07
+date: 2026-10-30
 authors:
 - danny
 website: https://www.neteller.com
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/com.skrill.NETELLER/
 android:
   appId: com.moneybookers.skrillpayments.neteller
-  users: 1000000
+  users: 5000000
   appCountry: us
   released: 2016-03-30
-  updated: 2026-06-16
-  version: 3.186.0-2026060115
-  reviews: 280
-  icon: com.moneybookers.skrillpayments.neteller.png
+  updated: 2026-10-13
+  version: 3.195.0-2026100515
+  reviews: 281
   meta: ok
   verdict: custodial
   developerName: Paysafe Holdings UK Limited
@@ -29,10 +27,9 @@ iphone:
   idd: '1095647938'
   appCountry: gb
   released: 2016-05-02
-  updated: 2026-06-17
-  version: 3.187.0
-  reviews: 1144
-  icon: com.skrill.NETELLER.jpg
+  updated: 2026-10-07
+  version: 3.195.0
+  reviews: 1176
   meta: ok
   verdict: custodial
   developerName: Skrill Ltd.
@@ -63,4 +60,4 @@ Although, no mention of cold storage, private keys or seeds are found in the app
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

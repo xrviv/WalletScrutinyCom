@@ -1,7 +1,6 @@
 ---
-wsId: bynexExchange
 title: 'BYNEX: Buy&Trade Сrypto, Fiat'
-date: 2023-08-09
+date: 2026-10-30
 authors:
 - danny
 website: https://bynex.io/
@@ -17,12 +16,11 @@ redirect_from:
 - /iphone/by.erpbel.hermes/
 android:
   appId: by.erpbel.hermes
-  users: 10000
+  users: 50000
   appCountry: us
   released: 2022-10-06
-  updated: 2026-06-11
-  version: 2.13.1
-  icon: by.erpbel.hermes.png
+  updated: 2026-10-09
+  version: 2.15.17
   meta: ok
   verdict: custodial
   developerName: Bynex
@@ -31,10 +29,9 @@ iphone:
   idd: '1629900361'
   appCountry: by
   released: 2023-04-17
-  updated: 2026-06-12
-  version: 2.13.1
-  reviews: 92
-  icon: by.erpbel.hermes.jpg
+  updated: 2026-09-04
+  version: 2.15.8
+  reviews: 107
   meta: ok
   verdict: custodial
   developerName: LLC ERPBEL
@@ -68,4 +65,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

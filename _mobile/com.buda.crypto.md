@@ -1,7 +1,6 @@
 ---
-wsId: buda
 title: Buda.com
-date: 2022-01-07
+date: 2026-10-30
 authors:
 - leo
 website: https://buda.com
@@ -21,10 +20,9 @@ android:
   users: 100000
   appCountry: us
   released: 2018-01-04
-  updated: 2026-06-17
-  version: 2026.4.2
+  updated: 2026-09-03
+  version: 2026.8.14
   reviews: 18
-  icon: com.buda.crypto.jpg
   meta: ok
   verdict: custodial
   developerName: Buda.com
@@ -33,10 +31,9 @@ iphone:
   idd: 1321460860
   appCountry: ar
   released: 2018-01-04
-  updated: 2026-06-18
-  version: 2026.6.5
+  updated: 2026-09-04
+  version: 2026.9.4
   reviews: 1
-  icon: com.buda.crypto.jpg
   meta: ok
   verdict: custodial
   developerName: Buda.com

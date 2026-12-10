@@ -1,6 +1,6 @@
 ---
 title: 'BITmarkets: Crypto made simple'
-date: 2023-08-09
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bitmarkets.com/
@@ -15,9 +15,8 @@ android:
   users: 10000
   appCountry: us
   released: 2022-10-04
-  updated: 2026-06-12
-  version: 3.9.2
-  icon: com.bitmarkets.android.app.png
+  updated: 2026-07-27
+  version: 3.9.3
   meta: ok
   verdict: custodial
   developerName: Unicorn Technologies Limited

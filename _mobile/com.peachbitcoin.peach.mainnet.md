@@ -1,6 +1,6 @@
 ---
 title: Peach Bitcoin
-date: 2025-11-26
+date: 2026-10-30
 authors:
 - danny
 website: https://peachbitcoin.com
@@ -22,9 +22,10 @@ android:
   appId: com.peachbitcoin.peach.mainnet
   users: 10000
   appCountry: us
-  updated: 2026-06-11
+  updated: 2026-09-17
   version: 0.69.0
-  icon: com.peachbitcoin.peach.mainnet.png
+  alternativeStores:
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Peach Bitcoin

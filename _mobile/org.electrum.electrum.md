@@ -1,6 +1,7 @@
 ---
 title: Electrum Bitcoin Wallet
-date: 2025-08-11
+bitcoinOrgId: electrum
+date: 2026-10-30
 authors:
 - leo
 - Mohammad Rafigh
@@ -22,12 +23,12 @@ android:
   users: 1000000
   appCountry: us
   released: 2016-03-02
-  updated: 2026-04-09
-  version: 4.7.2
-  reviews: 367
-  icon: org.electrum.electrum.png
+  updated: 2026-09-13
+  version: 4.8.2
+  reviews: 368
   alternativeStores:
   - fdroid
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Electrum Technologies GmbH

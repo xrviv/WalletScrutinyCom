@@ -1,7 +1,6 @@
 ---
-wsId: anycoinCZ
 title: 'Anycoin: crypto exchange'
-date: 2023-05-03
+date: 2026-10-30
 authors:
 - danny
 website: https://www.anycoin.cz
@@ -20,10 +19,9 @@ android:
   users: 10000
   appCountry: us
   released: 2022-05-07
-  updated: 2026-06-07
-  version: 1.32.34
+  updated: 2026-09-22
+  version: 1.32.52
   reviews: 1
-  icon: cz.anycoin.mobile.png
   meta: ok
   verdict: custodial
   developerName: MP Developers s.r.o.
@@ -32,10 +30,9 @@ iphone:
   idd: '1616670336'
   appCountry: cz
   released: 2022-04-25
-  updated: 2026-06-06
-  version: 1.32.34
-  reviews: 92
-  icon: cz.anycoin.mobile.jpg
+  updated: 2026-10-12
+  version: 1.32.57
+  reviews: 97
   meta: ok
   verdict: custodial
   developerName: MP Developers s.r.o.
@@ -88,7 +85,7 @@ This is a **custodial** provider.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="Receive and send BTC payments using the Lightning Network quickly and from anywhere. Take advantage of advanced functionality like LNURL, LN ALIAS, Donate page or Streamlabs integration." source="Store" %}
 

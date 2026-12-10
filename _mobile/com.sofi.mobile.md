@@ -1,7 +1,6 @@
 ---
-wsId: sofiBank
-title: 'SoFi: Bank, Investing & Crypto'
-date: 2026-01-23
+title: 'SoFi: Bank, Invest & Crypto'
+date: 2026-10-30
 authors:
 - danny
 website: https://www.sofi.com
@@ -14,27 +13,27 @@ android:
   users: 5000000
   appCountry: us
   released: 2017-04-10
-  updated: 2026-06-12
-  version: 3.100.0
-  reviews: 21047
-  icon: com.sofi.mobile.png
+  updated: 2026-10-09
+  version: 3.116.0
+  reviews: 21519
   meta: ok
-  verdict: nosendreceive
+  verdict: custodial
   developerName: Social Finance, LLC
 iphone:
   appId: com.sofi.mobile
   idd: '1191985736'
   appCountry: us
   released: 2017-04-10
-  updated: 2026-06-12
-  version: 3.100.0
-  reviews: 385581
-  icon: com.sofi.mobile.jpg
+  updated: 2026-10-09
+  version: 3.117.0
+  reviews: 385429
   meta: ok
-  verdict: nosendreceive
+  verdict: custodial
   developerName: Social Finance, LLC
 
 ---
+
+**Update 2026-10-30:** SoFi now lets users [send their crypto, including Bitcoin, to external wallets](https://support.sofi.com/hc/en-us/articles/am-i-able-to-transfer-my-crypto-to-an-external-wallet) ([how to send](https://support.sofi.com/hc/en-us/articles/how-do-i-send-crypto-from-my-sofi-account)). The app can now send and receive, but SoFi still holds the coins, so it is {% include verdictBadge.html verdict="custodial" type='short' %}.
 
 ## Android
 
@@ -62,4 +61,4 @@ So, not only is this app a custodial one, but **can only receive, and not send**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

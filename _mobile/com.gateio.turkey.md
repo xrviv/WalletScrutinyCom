@@ -1,7 +1,6 @@
 ---
-wsId: gateTRBitcoin
 title: 'Gate.TR: Bitcoin ve Kripto'
-date: 2026-01-23
+date: 2026-10-30
 authors:
 - danny
 website: https://gate.com.tr/
@@ -15,9 +14,8 @@ android:
   appId: com.gateio.turkey
   users: 100000
   appCountry: us
-  updated: 2026-06-09
-  version: 6.15.44
-  icon: com.gateio.turkey.png
+  updated: 2026-09-23
+  version: 7.28.0
   meta: ok
   verdict: custodial
   developerName: Gate.com
@@ -28,9 +26,8 @@ iphone:
   released: 2022-08-25
   updated: 2025-09-04
   version: 6.15.28
-  reviews: 630
-  icon: com.gateio.GateTR.jpg
-  meta: ok
+  reviews: 628
+  meta: stale
   verdict: custodial
   developerName: Gate Teknoloji Anonim Sirketi
 
@@ -59,4 +56,4 @@ This is a **custodial** platform.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

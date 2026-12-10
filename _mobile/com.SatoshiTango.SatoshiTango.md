@@ -1,7 +1,6 @@
 ---
-wsId: SatoshiTango
 title: 'Satoshi Tango: Buy Crypto'
-date: 2021-09-03
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -18,10 +17,9 @@ android:
   users: 100000
   appCountry: us
   released: 2015-06-24
-  updated: 2026-01-28
-  version: 5.11.0
+  updated: 2026-08-28
+  version: 5.14.0
   reviews: 45
-  icon: com.SatoshiTango.SatoshiTango.png
   meta: ok
   verdict: custodial
   developerName: Satoshi Tango
@@ -30,10 +28,9 @@ iphone:
   idd: '1002555958'
   appCountry: jp
   released: 2015-07-08
-  updated: 2026-01-29
-  version: 5.11.0
+  updated: 2026-08-28
+  version: 5.14.0
   reviews: 2
-  icon: com.SatoshiTango.SatoshiTango.jpg
   meta: ok
   verdict: custodial
   developerName: Satoshi Tango

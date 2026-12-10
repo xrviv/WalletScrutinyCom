@@ -1,6 +1,6 @@
 ---
 title: Fully Noded
-date: 2023-11-17
+date: 2026-10-30
 authors:
 - danny
 website: https://fullynoded.app
@@ -22,10 +22,9 @@ iphone:
   idd: 1436425586
   appCountry: us
   released: 2018-10-03
-  updated: 2026-01-06
-  version: 2.3.1
-  reviews: 48
-  icon: com.fontaine.FullyNoded.jpg
+  updated: 2026-09-03
+  version: 2.3.4
+  reviews: 50
   meta: ok
   verdict: sourceavailable
   developerName: Denton LLC

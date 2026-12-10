@@ -6,22 +6,21 @@ authors:
 - danny
 released: 2025-02-20
 discontinued: 
-updated: 2026-04-05
-version: 1.8.1
+updated: 2026-08-05
+version: 2.1.3
 binaries: https://github.com/andreasgriffin/bitcoin-safe/releases
 provider: Andreas Griffin
 providerWebsite: 
 website: https://bitcoin-safe.org
 repository: https://github.com/andreasgriffin/bitcoin-safe
-icon: bitcoin.safe.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-01
+date: 2026-10-30
 twitter: BitcoinSafeOrg
 social:
 - https://www.youtube.com/@BitcoinSafeOrg
-- https://web.archive.org/web/20250515053639/https://yakihonne.com/users/npub1g9uhysae68vhvwwqel8v9enr9mg43rn4tpurs6a9g4jsrw6nl7lsplhs9v
+- https://substr.network/s/bitcoin-safe
 builds:
 - arch: x86_64-linux
   types:

@@ -20,11 +20,10 @@ shop: https://www.coldlar.com/en/product/10072
 country: CN
 price: 680USD
 repository: 
-icon: coldlar.ultra.png
 bugbounty: 
 meta: ok
 verdict: nosource
-date: 2024-12-16
+date: 2026-10-30
 signer: 
 twitter: Coldlar
 social: 
@@ -53,7 +52,7 @@ features:
 ### Companion App
 
 - The device requires a companion app. The Android app could be [downloaded](https://www.coldlar.com/en/download) from the website since it is not available on Google Play. We installed this app on an Android emulator, and it is named "Coinbag-1.2.0.apk"
-- The iPhone companion app redirects to {% include walletLink.html wallet='iphone/com.coinlinksec' verdict='true' %}, which seems to have a different name from ColdLar. Like the Android app, it is named Coinbag.
+- The iPhone companion app redirects to {% include walletLinkArchived.html wallet='mobile/com.coinlinksec' %}, which at the time of this review had a different name from ColdLar: like the Android app, it was named Coinbag. The App Store listing has since been renamed to Coldlar and our review of it is archived.
 - We could not find a desktop app.
 
 ### This is a recording of the companion app running on an Android emulator.

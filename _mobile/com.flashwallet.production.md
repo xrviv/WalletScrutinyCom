@@ -1,10 +1,9 @@
 ---
-wsId: flashWallet
 title: Flash Wallet
-date: 2025-11-14
+date: 2026-10-30
 authors:
 - danny
-website: https://flash-wallet.com/
+website: https://flash-wallet.app/
 twitter: Flash_Techno_Of
 features:
 - fingerprint
@@ -20,10 +19,9 @@ android:
   released: 2023-10-23
   updated: 2026-01-29
   version: '32.0'
-  icon: com.flashwallet.production.jpg
   meta: ok
   verdict: nosource
-  developerName: Flash Wallet
+  developerName: Flash Technologies LLC
 iphone:
   appId: flashwallet.org.production
   idd: '6461013442'
@@ -32,12 +30,13 @@ iphone:
   updated: 2026-01-31
   version: '29'
   reviews: 5
-  icon: flashwallet.org.production.jpg
   meta: removed
   verdict: nosource
   developerName: Flash Technologies LLC FZ
 
 ---
+
+{% include review/externalResearchAlert.html url="https://kek.lol/research/appstore-wallets/#app-6461013442" author="overtorment" severity="high" finding="Automatic shard POSTs go to Flash backends that can reconstruct the seed. The Drive backup file includes the decryption key." %}
 
 ## Android
 
@@ -75,4 +74,4 @@ The project does not make a claim regarding source-availability and offers **[no
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

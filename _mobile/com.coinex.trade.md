@@ -1,6 +1,6 @@
 ---
 title: 'CoinEx: Buy Bitcoin & Crypto'
-date: 2026-01-14
+date: 2026-10-30
 website: https://www.coinex.com/
 appCountry: us
 redirect_from:
@@ -10,11 +10,10 @@ iphone:
   idd: '1626447428'
   appCountry: us
   released: 2022-10-25
-  updated: 2026-06-09
-  version: 4.14.2
-  reviews: 5742
-  icon: com.coinex.trade.jpg
-  meta: ok
+  updated: 2026-06-19
+  version: 4.15.0
+  reviews: 5743
+  meta: removed
   verdict: wip
   developerName: Coinex Global Limited
 

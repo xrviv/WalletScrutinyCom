@@ -10,8 +10,8 @@ authors:
 - keraliss
 released: 2019-09-25
 discontinued: 
-updated: 2026-04-19
-version: 9.26.1
+updated: 2026-08-31
+version: 9.27.1
 binaries: https://github.com/BitBoxSwiss/bitbox02-firmware/releases
 dimensions:
 - 55
@@ -25,11 +25,10 @@ shop: https://shiftcrypto.shop/en/products/bitbox02-bitcoin-only-4/
 country: CH
 price: 149EUR
 repository: https://github.com/BitBoxSwiss/bitbox02-firmware
-icon: bitBox2.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-07-18
+date: 2026-10-30
 signer: 
 twitter: ShiftCryptoHQ
 social:

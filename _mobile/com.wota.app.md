@@ -1,7 +1,6 @@
 ---
-wsId: wota
 title: 'Wota: Amplify Your Crypto'
-date: 2026-05-05
+date: 2026-10-30
 authors:
 - danny
 website: https://enterwota.com
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/com.enterwota.app/
 android:
   appId: com.wota.app
-  users: 500
+  users: 1000
   appCountry: us
   released: 2021-01-11
   updated: 2025-08-31
   version: 1.5.0
-  icon: com.wota.app.png
-  meta: fewusers
+  meta: stale
   verdict: custodial
   developerName: WOTA LTD
 iphone:
@@ -31,12 +29,13 @@ iphone:
   updated: 2023-05-01
   version: 1.3.1
   reviews: 0
-  icon: com.enterwota.app.jpg
   meta: obsolete
   verdict: custodial
   developerName: WOTA LTD
 
 ---
+
+**Update 2026-10-30:** The [WOTA website](https://enterwota.com) now shows only a maintenance notice ("We're upgrading WOTA") and no longer describes the investment service.
 
 ## Android
 
@@ -63,4 +62,4 @@ This app may support Bitcoin deposits, but it is a centralized finance account s
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

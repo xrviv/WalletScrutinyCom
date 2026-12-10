@@ -5,8 +5,8 @@ authors:
 - danny
 released: 
 discontinued: 
-updated: 
-version: 
+updated: 2026-08-29
+version: 0.0.1
 binaries: 
 dimensions: 
 weight: 
@@ -17,11 +17,10 @@ shop:
 country: IT
 price: 
 repository: https://github.com/valerio-vaccaro/SFYL-Wallet
-icon: sfyl.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: tulipan81
 social:

@@ -6,8 +6,8 @@ authors:
 - keraliss
 released: 2024-03-05
 discontinued: 
-updated: 2026-04-20
-version: 4.20.0-btc
+updated: 2026-06-26
+version: 4.21.0-btc
 binaries: 
 dimensions:
 - 90
@@ -21,11 +21,10 @@ shop: https://shop.onekey.so/products/onekey-pro
 country: CN
 price: 270USD
 repository: https://github.com/OneKeyHQ/firmware-pro
-icon: onekey.pro.png
 bugbounty: https://github.com/OneKeyHQ/app-monorepo/blob/onekey/docs/BUG_RULES.md
 meta: ok
 verdict: sourceavailable
-date: 2025-09-10
+date: 2026-10-30
 signer: 
 twitter: OneKeyHQ
 social:

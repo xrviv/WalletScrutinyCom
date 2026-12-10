@@ -1,7 +1,6 @@
 ---
-wsId: afridax
 title: 'AFRIDAX: Buy Bitcoin & Crypto'
-date: 2025-11-12
+date: 2026-10-30
 authors:
 - danny
 website: https://afridax.com
@@ -13,9 +12,8 @@ android:
   appId: com.afridax.exchange
   users: 10000
   appCountry: us
-  updated: 2026-06-18
-  version: 1.2.3
-  icon: com.afridax.exchange.png
+  updated: 2026-07-13
+  version: 1.3.2
   meta: ok
   verdict: custodial
   developerName: ExoGroup
@@ -24,10 +22,9 @@ iphone:
   idd: '6739197253'
   appCountry: za
   released: 2025-02-06
-  updated: 2026-06-13
-  version: 1.2.2
+  updated: 2026-07-16
+  version: 1.3.2
   reviews: 8
-  icon: com.afridax.exchange.jpg
   meta: ok
   verdict: custodial
   developerName: AFRIDAX
@@ -54,4 +51,4 @@ This is a **custodial service.**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,6 @@
 ---
-wsId: bitmart
 title: 'BitMart: Buy Crypto & Stocks'
-date: 2021-05-20
+date: 2026-10-30
 authors:
 - leo
 website: http://www.bitmart.com
@@ -23,10 +22,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2018-05-09
-  updated: 2026-06-05
-  version: 4.6.0
-  reviews: 3768
-  icon: com.bitmart.bitmarket.png
+  updated: 2026-07-17
+  version: 4.9.0
+  reviews: 3795
   meta: ok
   verdict: custodial
   developerName: GBM Foundation Company
@@ -35,15 +33,19 @@ iphone:
   idd: 1396382871
   appCountry: us
   released: 2018-08-02
-  updated: 2026-06-14
-  version: 4.6.1
-  reviews: 3383
-  icon: com.bitmart.exchange.jpg
+  updated: 2026-07-14
+  version: 4.8.1
+  reviews: 3514
   meta: ok
   verdict: custodial
   developerName: GBM Foundation Company Ltd
 
 ---
+
+**⚠️ Warning:** BitMart is shutting down. It
+[stopped new registrations and deposits on 2026-07-26](https://www.financemagnates.com/cryptocurrency/exchange/bitmart-winds-down-trading-as-exchange-closures-pile-up/),
+ended all trading on 2026-08-26 and keeps withdrawals open only until
+2027-01-31. If you still hold coins there, withdraw them.
 
 ## Android
 

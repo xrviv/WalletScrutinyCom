@@ -6,18 +6,17 @@ authors:
 - danny
 released: 2024-06-06
 discontinued: 
-updated: 2026-05-07
-version: 2.0.25
+updated: 2026-07-31
+version: 2.0.26
 binaries: https://github.com/GingerPrivacy/GingerWallet/releases
 provider: GingerPrivacy
 providerWebsite: https://gingerwallet.io
 website: https://gingerwallet.io
 repository: https://github.com/GingerPrivacy/GingerWallet
-icon: gingerwallet.jpg
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-17
+date: 2026-10-30
 twitter: 
 social:
 - https://t.me/gingerwallet

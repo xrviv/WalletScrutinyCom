@@ -1,7 +1,6 @@
 ---
-wsId: tetherWallet
-title: Tether Wallet
-date: 2026-04-20
+title: 'Tether Wallet: USDT & Bitcoin'
+date: 2026-10-30
 authors:
 - danny
 website: https://wallet.tether.io/support/
@@ -17,13 +16,12 @@ redirect_from:
 - /iphone/io.tether.wallet.official/
 android:
   appId: io.tether.wallet
-  users: 10000
+  users: 100000
   appCountry: us
   released: 2026-03-19
-  updated: 2026-06-15
-  version: 1.4.0
-  reviews: 8
-  icon: io.tether.wallet.png
+  updated: 2026-10-07
+  version: 1.12.0
+  reviews: 10
   meta: ok
   verdict: nosource
   developerName: Tether Data
@@ -33,10 +31,9 @@ iphone:
   idd: '6759002210'
   appCountry: us
   released: 2026-04-14
-  updated: 2026-06-17
-  version: 1.4.0
-  reviews: 9
-  icon: io.tether.wallet.official.jpg
+  updated: 2026-10-08
+  version: 1.12.0
+  reviews: 15
   meta: ok
   verdict: nosource
   developerName: Tether Data
@@ -68,4 +65,4 @@ The underlying WDK framework is open source, but the **application code for `io.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

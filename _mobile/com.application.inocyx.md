@@ -1,7 +1,6 @@
 ---
-wsId: inocyx
 title: 'Inocyx: Buy & Trade Crypto'
-date: 2023-11-01
+date: 2026-10-30
 authors:
 - danny
 website: https://inocyx.com/
@@ -12,7 +11,6 @@ social:
 - https://www.instagram.com/inocyx
 - https://www.youtube.com/channel/UCv9OPOSaJqQAe7ljg2d5lBg
 - https://t.me/inocyxiyx
-- https://inocyx.com
 features:
 - buyWithCC
 - tradeAlts
@@ -24,9 +22,8 @@ android:
   users: 50000
   appCountry: us
   released: 2022-11-16
-  updated: 2026-05-14
-  version: 1.80.58
-  icon: com.application.inocyx.png
+  updated: 2026-08-24
+  version: 1.80.84
   meta: ok
   verdict: custodial
   developerName: INOCYX
@@ -35,10 +32,9 @@ iphone:
   idd: '6444437433'
   appCountry: in
   released: 2022-12-05
-  updated: 2026-05-15
-  version: '5.7'
-  reviews: 15
-  icon: com.app.Inocyx.jpg
+  updated: 2026-08-25
+  version: '6.0'
+  reviews: 17
   meta: ok
   verdict: custodial
   developerName: Inocyx technologies private limited
@@ -72,7 +68,7 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="tradeAlts" quote="Discover and trade over 120 coins." source="Store" %}
 

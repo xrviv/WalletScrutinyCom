@@ -1,6 +1,6 @@
 ---
 title: FRWT Secure DeFi Crypto Wallet
-date: 2025-11-11
+date: 2026-10-30
 authors:
 - danny
 website: https://www.frwt.app/
@@ -23,8 +23,7 @@ android:
   released: 2024-01-03
   updated: 2026-02-12
   version: 1.15.0
-  reviews: 220
-  icon: app.frwt.wallet.png
+  reviews: 213
   meta: ok
   verdict: nosource
   developerName: FRWLT LLC - Non-Custodial Wallet

@@ -1,7 +1,6 @@
 ---
-wsId: cash2bitcoinWallet
 title: Cash2Bitcoin Wallet
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://cash2bitcoin.com/
@@ -16,7 +15,6 @@ android:
   released: 2024-07-25
   updated: 2025-12-25
   version: 1.5.0
-  icon: org.c2bwallet.app.png
   meta: ok
   verdict: nosource
   developerName: Cash2Bitcoin
@@ -27,8 +25,7 @@ iphone:
   released: 2024-06-26
   updated: 2026-01-14
   version: 1.6.0
-  reviews: 14
-  icon: org.c2bwallet.app.jpg
+  reviews: 13
   meta: ok
   verdict: nosource
   developerName: Cash2Bitcoin
@@ -51,4 +48,4 @@ The Play Store listing states that the wallet integrates with Cash2Bitcoin’s b
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

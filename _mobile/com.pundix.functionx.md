@@ -1,7 +1,6 @@
 ---
-wsId: functionX
 title: Pundi Wallet
-date: 2021-10-26
+date: 2026-10-30
 authors:
 - danny
 website: https://functionx.io
@@ -26,8 +25,7 @@ android:
   released: 2021-03-25
   updated: 2026-03-26
   version: 5.10.1
-  reviews: 42
-  icon: com.pundix.functionx.png
+  reviews: 43
   meta: ok
   verdict: nosource
   developerName: Pundi X Labs
@@ -39,8 +37,7 @@ iphone:
   released: 2021-03-25
   updated: 2026-01-23
   version: 5.9.0
-  reviews: 64
-  icon: com.pundix.fx.connect.jpg
+  reviews: 65
   meta: ok
   verdict: nosource
   developerName: PUNDI X LABS
@@ -107,7 +104,7 @@ The source code for this app is **not verifiable.**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="foss" quote="Apache License Version 2.0, January 2004 http://www.apache.org/licenses/" source="License" %}
 

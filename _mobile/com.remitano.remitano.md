@@ -1,7 +1,6 @@
 ---
-wsId: Remitano
-title: 'Remitano: BTC & Crypto Wallet'
-date: 2020-05-29
+title: 'Remitano: Buy & Sell Crypto'
+date: 2026-10-30
 authors:
 - leo
 website: https://remitano.com
@@ -21,10 +20,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2016-07-24
-  updated: 2026-01-17
-  version: 8.8.6
-  reviews: 514
-  icon: com.remitano.remitano.jpg
+  updated: 2026-10-04
+  version: 9.5.0
+  reviews: 515
   meta: ok
   verdict: custodial
   developerName: Remitano
@@ -33,10 +31,9 @@ iphone:
   idd: 1116327021
   appCountry: za
   released: 2016-05-28
-  updated: 2026-06-06
-  version: 8.18.0
-  reviews: 378
-  icon: com.remitano.remitano.jpg
+  updated: 2026-10-05
+  version: 9.5.0
+  reviews: 379
   meta: ok
   verdict: custodial
   developerName: REMITANO PTY. LTD.

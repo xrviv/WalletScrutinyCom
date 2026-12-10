@@ -1,10 +1,9 @@
 ---
-wsId: coinCRED
 title: CoinCRED IN
-date: 2025-05-30
+date: 2026-10-30
 authors:
 - danny
-website: https://coincred.org/
+website: https://coincredin.com/
 twitter: CoinCRED_
 social:
 - https://www.facebook.com/CoinCRED.Official/
@@ -17,11 +16,10 @@ android:
   users: 100000
   appCountry: us
   released: 2021-09-01
-  updated: 2025-04-16
-  version: 2.5.5
+  updated: 2026-08-03
+  version: 2.5.6
   reviews: 26
-  icon: com.coincred.android.png
-  meta: stale
+  meta: ok
   verdict: custodial
   developerName: CoinCRED
 iphone:
@@ -32,12 +30,13 @@ iphone:
   updated: 2023-12-11
   version: '3.4'
   reviews: 118
-  icon: com.coincred.jpg
   meta: removed
   verdict: custodial
   developerName: CoinCRED
 
 ---
+
+**Update 2026-10-30:** CoinCRED's old website coincred.org no longer loads. The exchange now runs at [coincredin.com](https://coincredin.com/), which is also the address the Android app's privacy policy points to.
 
 ## Android
 
@@ -75,4 +74,4 @@ This app is **custodial** and as such, **not verifiable.**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

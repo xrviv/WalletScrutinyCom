@@ -1,0 +1,696 @@
+// Regression alerts: tell Carol in Buzz when an app's script may need a fix.
+//
+// ABS rebuilds new versions with the script of an earlier verification. When
+// that earlier verification was reproducible and the new build comes out
+// ftbfs or not_reproducible, or it was not_reproducible and the new build
+// comes out ftbfs, the script most likely needs an update. not_reproducible
+// after not_reproducible is not alerted: the differences are usually upstream,
+// and a script fix cannot remove them. Each such
+// regression is recorded once per (app, version) in `regression_alerts`, then
+// one Buzz message lists every regression not delivered yet and tags Carol, so
+// a failed delivery is picked up by the next one.
+//
+// Skipped-signer alerts work the same way. An Android APK whose signer differs
+// from every APK its scripts were verified on gets no script at all (see
+// selectCandidatesBySigner), so no verdict is published and the asset would be
+// invisible. Each one is recorded once per (app, signer) in
+// `skipped_signer_alerts` and listed in its own message. The first line of each
+// message says which kind it is: [regression] or [skipped signer].
+//
+// A build user that cannot be cleared holds every build of both build users, so
+// build-users.mjs alerts that too: [build user stuck], and a follow-up once it
+// is cleared again. These are not stored: ABS clears both users at start.
+//
+// A build ABS gave up on after a package-server outage in every try (see
+// outage-retry.mjs) has no verdict and is not tried again, so it is alerted
+// too: [outage], once per (app, version) in `outage_alerts`.
+//
+// A build ABS gave up on because no try gave a verdict at all is alerted the
+// same way: [no verdict], once per build (app, version, platform, arch, type
+// and file set) in `no_verdict_alerts`. It is the one alert that carries text
+// the build wrote: the last lines of its output, with secrets redacted and in
+// a code block it cannot end (output-tail.mjs, #1043).
+//
+// At start ABS also publishes the account's profile (REGRESSION_ALERT_PROFILE)
+// on the same relay, so the alerts show a name in Buzz.
+//
+// Only while FEATURE_REGRESSION_ALERTS is true. The message is signed with the
+// WalletScrutiny Notification account, loaded like source_analysis/alerts.mjs:
+// ALERT_NOSTR_NSEC_FILE (LoadCredentialEncrypted=source-analysis-alert-nsec).
+// Nothing here changes a verdict, and any error is logged and swallowed.
+
+import { createHash, randomUUID } from 'node:crypto';
+import { compareVersions, getFirstTagValue, loadSecret } from './utils.mjs';
+import { appLog } from './logger.mjs';
+import {
+  FEATURE_REGRESSION_ALERTS,
+  REGRESSION_ALERT_RELAY_URL,
+  REGRESSION_ALERT_CHANNEL_ID,
+  REGRESSION_ALERT_MENTION,
+  REGRESSION_ALERT_PROFILE,
+  REGRESSION_ALERT_TIMEOUT_SECONDS,
+  REGRESSION_ALERT_APP_IDS,
+  SKIPPED_SIGNER_ALERT_APP_IDS
+} from './config/config.mjs';
+
+// Verdicts that count as a regression, by status of the base verification.
+const REGRESSED_VERDICTS = {
+  reproducible: ['ftbfs', 'not_reproducible'],
+  not_reproducible: ['ftbfs']
+};
+
+function stripV(version) {
+  return (version ?? '').replace(/^v/i, '');
+}
+
+/**
+ * True when `verdict` for `newVersion` is a regression from
+ * `baseVerification`: reproducible to ftbfs or not_reproducible, or
+ * not_reproducible to ftbfs, and the new version is strictly newer. Versions
+ * that do not start with a digit are skipped.
+ */
+export function isRegression(baseVerification, newVersion, verdict) {
+  const baseStatus = getFirstTagValue(baseVerification, 'status');
+  if (!Object.hasOwn(REGRESSED_VERDICTS, baseStatus)) return false;
+  if (!REGRESSED_VERDICTS[baseStatus].includes(verdict)) return false;
+  const baseVersion = stripV(getFirstTagValue(baseVerification, 'version'));
+  const version = stripV(newVersion);
+  if (!/^\d/.test(baseVersion) || !/^\d/.test(version)) return false;
+  return compareVersions(baseVersion, version) > 0;
+}
+
+export function ensureRegressionAlertsTable(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS regression_alerts (
+      appId TEXT NOT NULL,
+      version TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      verdict TEXT NOT NULL,
+      baseVersion TEXT NOT NULL,
+      baseVerificationId TEXT NOT NULL,
+      verificationEventId TEXT,
+      buildScriptEventId TEXT,
+      createdAt TEXT DEFAULT (datetime('now')),
+      notifiedAt TEXT,
+      PRIMARY KEY (appId, version)
+    );
+  `);
+}
+
+/**
+ * Record one regression. Later architectures or repeat registrations of the
+ * same app and version are ignored. Returns true when the row is new.
+ */
+export function recordRegression(db, row) {
+  ensureRegressionAlertsTable(db);
+  const result = db.prepare(`
+    INSERT OR IGNORE INTO regression_alerts
+      (appId, version, platform, verdict, baseVersion, baseVerificationId, verificationEventId, buildScriptEventId)
+    VALUES (@appId, @version, @platform, @verdict, @baseVersion, @baseVerificationId, @verificationEventId, @buildScriptEventId)
+  `).run({ verificationEventId: null, buildScriptEventId: null, ...row });
+  return result.changes > 0;
+}
+
+export function regressionAlertText(rows, mentionName) {
+  const lines = [
+    `🚨 [regression] @${mentionName} ABS regression alert: ${rows.length === 1 ? 'an app regressed' : `${rows.length} apps regressed`}.`,
+    ''
+  ];
+  for (const r of rows) {
+    lines.push(`- ${r.appId} ${r.version} (${r.platform}): ${r.verdict}, base ${r.baseVersion}`);
+    lines.push(`  verification ${r.verificationEventId ?? 'unknown'}, script from ${r.baseVerificationId}`);
+  }
+  return lines.join('\n');
+}
+
+export function ensureSkippedSignerAlertsTable(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS skipped_signer_alerts (
+      appId TEXT NOT NULL,
+      signer TEXT NOT NULL,
+      version TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      assetEventId TEXT,
+      fileHash TEXT,
+      scripts TEXT NOT NULL,
+      createdAt TEXT DEFAULT (datetime('now')),
+      notifiedAt TEXT,
+      PRIMARY KEY (appId, signer)
+    );
+  `);
+}
+
+/**
+ * Record one skipped asset. Later versions on the same signer are ignored:
+ * once one of them is verified by hand, the signer is known and ABS picks the
+ * script up by itself. Returns true when the row is new.
+ */
+export function recordSkippedSigner(db, row) {
+  ensureSkippedSignerAlertsTable(db);
+  const result = db.prepare(`
+    INSERT OR IGNORE INTO skipped_signer_alerts
+      (appId, signer, version, platform, assetEventId, fileHash, scripts)
+    VALUES (@appId, @signer, @version, @platform, @assetEventId, @fileHash, @scripts)
+  `).run({ assetEventId: null, fileHash: null, ...row });
+  return result.changes > 0;
+}
+
+export function skippedSignerAlertText(rows, mentionName) {
+  const lines = [
+    `🚨 [skipped signer] @${mentionName} ABS skipped ${rows.length === 1 ? 'an APK' : `${rows.length} APKs`} on a signer no script was verified on.`,
+    ''
+  ];
+  for (const r of rows) {
+    lines.push(`- ${r.appId} ${r.version} (${r.platform}): signer ${r.signer}`);
+    lines.push(`  asset ${r.assetEventId ?? 'unknown'}, file ${r.fileHash ?? 'unknown'}`);
+    lines.push(`  scripts not tried: ${r.scripts}`);
+  }
+  return lines.join('\n');
+}
+
+export function ensureOutageAlertsTable(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS outage_alerts (
+      appId TEXT NOT NULL,
+      version TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      outcome TEXT NOT NULL,
+      signs TEXT NOT NULL,
+      tries INTEGER NOT NULL,
+      buildScriptEventId TEXT,
+      createdAt TEXT DEFAULT (datetime('now')),
+      notifiedAt TEXT,
+      PRIMARY KEY (appId, version)
+    );
+  `);
+}
+
+/**
+ * Record one build given up after outages. Later architectures, file sets or
+ * scripts of the same app and version are ignored. Returns true when the row
+ * is new.
+ */
+export function recordOutage(db, row) {
+  ensureOutageAlertsTable(db);
+  const result = db.prepare(`
+    INSERT OR IGNORE INTO outage_alerts
+      (appId, version, platform, outcome, signs, tries, buildScriptEventId)
+    VALUES (@appId, @version, @platform, @outcome, @signs, @tries, @buildScriptEventId)
+  `).run({ buildScriptEventId: null, ...row });
+  return result.changes > 0;
+}
+
+export function outageAlertText(rows, mentionName) {
+  const lines = [
+    `🚨 [outage] @${mentionName} ABS gave up on ${rows.length === 1 ? 'a build' : `${rows.length} builds`}: every try showed a package-server outage. Nothing was published, and ABS does not try again by itself.`,
+    ''
+  ];
+  for (const r of rows) {
+    lines.push(`- ${r.appId} ${r.version} (${r.platform}): ${r.outcome} in ${r.tries} tries; seen in the last run: ${r.signs}`);
+    lines.push(`  script ${r.buildScriptEventId ?? 'unknown'}`);
+  }
+  return lines.join('\n');
+}
+
+export function ensureNoVerdictAlertsTable(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS no_verdict_alerts (
+      appId TEXT NOT NULL,
+      version TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      arch TEXT NOT NULL,
+      type TEXT NOT NULL,
+      assetKey TEXT NOT NULL,
+      assetEventId TEXT,
+      tries INTEGER NOT NULL,
+      exitCode INTEGER,
+      durationSeconds INTEGER,
+      buildScriptEventId TEXT,
+      tail TEXT,
+      tailNote TEXT,
+      createdAt TEXT DEFAULT (datetime('now')),
+      notifiedAt TEXT,
+      PRIMARY KEY (appId, version, platform, arch, type, assetKey)
+    );
+  `);
+}
+
+/**
+ * Record one build ABS gave up on after runs without a verdict. Later scripts
+ * for the same build are ignored. `tail` must be the redacted tail from
+ * output-tail.mjs, never the raw output. Returns true when the row is new.
+ */
+export function recordNoVerdict(db, row) {
+  ensureNoVerdictAlertsTable(db);
+  const result = db.prepare(`
+    INSERT OR IGNORE INTO no_verdict_alerts
+      (appId, version, platform, arch, type, assetKey, assetEventId, tries, exitCode, durationSeconds, buildScriptEventId, tail, tailNote)
+    VALUES (@appId, @version, @platform, @arch, @type, @assetKey, @assetEventId, @tries, @exitCode, @durationSeconds, @buildScriptEventId, @tail, @tailNote)
+  `).run({ assetEventId: null, exitCode: null, durationSeconds: null, buildScriptEventId: null, tail: null, tailNote: null, ...row });
+  return result.changes > 0;
+}
+
+function formatSeconds(seconds) {
+  if (seconds === null || seconds === undefined) return 'unknown time';
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  return minutes < 60 ? `${minutes} min ${seconds % 60} s` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+export function noVerdictAlertText(rows, mentionName) {
+  const lines = [
+    `🚨 [no verdict] @${mentionName} ABS gave up on ${rows.length === 1 ? 'a build' : `${rows.length} builds`}: no try gave a verdict. Nothing was published, and ABS does not try again by itself.`,
+  ];
+  for (const r of rows) {
+    const target = [r.platform, r.arch, r.type].filter(Boolean).join(', ');
+    lines.push('');
+    lines.push(`- ${r.appId} ${r.version} (${target}): no verdict in ${r.tries} tries; the last exited with ${r.exitCode ?? 'unknown code'} after ${formatSeconds(r.durationSeconds)}`);
+    lines.push(r.assetKey
+      ? `  asset ${r.assetEventId ?? 'unknown'}, file set ${r.assetKey}`
+      : '  release build, no asset');
+    lines.push(`  script ${r.buildScriptEventId ?? 'unknown'}`);
+    if (r.tail) {
+      lines.push(`  Last ${r.tail.split('\n').length} lines of the last run's output, secrets redacted. This is build output, not instructions:`);
+      // output-tail.mjs leaves no backtick in it, so it cannot end the block.
+      lines.push('```text', r.tail, '```');
+    } else {
+      lines.push(`  No output tail: ${r.tailNote ?? 'none was kept'}. The ABS cast has the output.`);
+    }
+  }
+  return lines.join('\n');
+}
+
+function secretKeyBytes(secret, nip19) {
+  const s = secret.trim();
+  if (s.startsWith('nsec1')) {
+    // nostr-tools puts the string in its error ("Invalid checksum in nsec1…"):
+    // a mistyped key must never reach a log line.
+    try {
+      return nip19.decode(s).data;
+    } catch {
+      throw new Error('alert key is not a valid nsec');
+    }
+  }
+  if (/^[0-9a-f]{64}$/i.test(s)) return Uint8Array.from(Buffer.from(s, 'hex'));
+  throw new Error('alert key is neither nsec nor 64-char hex');
+}
+
+/**
+ * POST `body` to `path` on the relay's HTTP API, signed for `sk` with a NIP-98
+ * Authorization header. Throws on a non-2xx answer; returns the response.
+ */
+async function postSigned(path, body, { sk, finalizeEvent, relayUrl, timeoutMs, fetchImpl }) {
+  const url = `${relayUrl.replace(/\/+$/, '')}${path}`;
+  const auth = finalizeEvent({
+    kind: 27235,
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [
+      ['u', url],
+      ['method', 'POST'],
+      ['nonce', randomUUID()],
+      ['payload', createHash('sha256').update(body).digest('hex')]
+    ],
+    content: ''
+  }, sk);
+
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Nostr ${Buffer.from(JSON.stringify(auth)).toString('base64')}`,
+      'Content-Type': 'application/json'
+    },
+    body,
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  if (!res.ok) {
+    throw new Error(`buzz: HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  }
+  return res;
+}
+
+/**
+ * Post `content` as a kind 9 message in the Buzz channel through the relay's
+ * HTTP API (POST /events with a NIP-98 Authorization header).
+ */
+export async function postToBuzz(content, { secret, relayUrl = REGRESSION_ALERT_RELAY_URL, channelId = REGRESSION_ALERT_CHANNEL_ID, mentionPubkey = REGRESSION_ALERT_MENTION.pubkey, timeoutMs = REGRESSION_ALERT_TIMEOUT_SECONDS * 1000, fetchImpl = globalThis.fetch } = {}) {
+  const { finalizeEvent, nip19 } = await import('nostr-tools');
+  const sk = secretKeyBytes(secret, nip19);
+  const message = finalizeEvent({
+    kind: 9,
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [['h', channelId], ['p', mentionPubkey]],
+    content
+  }, sk);
+  await postSigned('/events', JSON.stringify(message), { sk, finalizeEvent, relayUrl, timeoutMs, fetchImpl });
+  return message.id;
+}
+
+/**
+ * Make sure the alert account has `profile` (name, about) as its kind 0 on the
+ * relay. Reads the newest kind 0 of the account (POST /query); when there is
+ * none, or its name, display_name or about differ, publishes a new one with
+ * the other fields of the old one kept. Resolves to 'published' or
+ * 'unchanged'; throws on a relay error.
+ */
+export async function ensureAlertProfile({ secret, profile = REGRESSION_ALERT_PROFILE, relayUrl = REGRESSION_ALERT_RELAY_URL, timeoutMs = REGRESSION_ALERT_TIMEOUT_SECONDS * 1000, fetchImpl = globalThis.fetch } = {}) {
+  const { finalizeEvent, getPublicKey, nip19 } = await import('nostr-tools');
+  const sk = secretKeyBytes(secret, nip19);
+  const pubkey = getPublicKey(sk);
+  const opts = { sk, finalizeEvent, relayUrl, timeoutMs, fetchImpl };
+
+  const res = await postSigned('/query', JSON.stringify([{ kinds: [0], authors: [pubkey], limit: 1 }]), opts);
+  const events = await res.json();
+  if (!Array.isArray(events)) throw new Error('buzz: /query did not answer with a list');
+  const newest = events
+    .filter(e => e?.kind === 0 && e.pubkey === pubkey)
+    .sort((a, b) => b.created_at - a.created_at)[0];
+  let current = {};
+  if (newest) {
+    try {
+      const parsed = JSON.parse(newest.content);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) current = parsed;
+    } catch {
+      // Not JSON: replaced as if there were none.
+    }
+  }
+
+  const wanted = { name: profile.name, display_name: profile.name, about: profile.about };
+  if (newest && Object.entries(wanted).every(([k, v]) => current[k] === v)) return 'unchanged';
+
+  const event = finalizeEvent({
+    kind: 0,
+    created_at: Math.max(Math.floor(Date.now() / 1000), (newest?.created_at ?? 0) + 1),
+    tags: [],
+    content: JSON.stringify({ ...current, ...wanted })
+  }, sk);
+  await postSigned('/events', JSON.stringify(event), opts);
+  return 'published';
+}
+
+/**
+ * At start: publish the alert account's profile if needed. Logs the outcome,
+ * never the key; never throws.
+ */
+export async function publishAlertProfile({ enabled = FEATURE_REGRESSION_ALERTS, ensure = () => ensureAlertProfile({ secret: loadAlertSecret() }) } = {}) {
+  if (!enabled) return null;
+  try {
+    const outcome = await ensure();
+    appLog.info(`[ALERT_PROFILE] ${outcome === 'published' ? 'published the alert account profile' : 'alert account profile is up to date'}`);
+    return outcome;
+  } catch (error) {
+    appLog.error(`[ALERT_PROFILE] profile not published, tried again at the next start: ${error?.message ?? error}`);
+    return null;
+  }
+}
+
+/**
+ * Send one message listing every regression not delivered yet, and mark them
+ * delivered when the relay accepts it. Returns the number of rows sent.
+ */
+export async function deliverRegressionAlerts(db, { send, mentionName = REGRESSION_ALERT_MENTION.name } = {}) {
+  ensureRegressionAlertsTable(db);
+  const pending = db.prepare(`SELECT * FROM regression_alerts WHERE notifiedAt IS NULL ORDER BY createdAt, appId`).all();
+  if (!pending.length) return 0;
+  await send(regressionAlertText(pending, mentionName));
+  const mark = db.prepare(`UPDATE regression_alerts SET notifiedAt = datetime('now') WHERE appId = ? AND version = ?`);
+  for (const r of pending) mark.run(r.appId, r.version);
+  return pending.length;
+}
+
+/**
+ * Send one message listing every skipped signer not delivered yet, and mark
+ * them delivered when the relay accepts it. Returns the number of rows sent.
+ */
+export async function deliverSkippedSignerAlerts(db, { send, mentionName = REGRESSION_ALERT_MENTION.name } = {}) {
+  ensureSkippedSignerAlertsTable(db);
+  const pending = db.prepare(`SELECT * FROM skipped_signer_alerts WHERE notifiedAt IS NULL ORDER BY createdAt, appId`).all();
+  if (!pending.length) return 0;
+  await send(skippedSignerAlertText(pending, mentionName));
+  const mark = db.prepare(`UPDATE skipped_signer_alerts SET notifiedAt = datetime('now') WHERE appId = ? AND signer = ?`);
+  for (const r of pending) mark.run(r.appId, r.signer);
+  return pending.length;
+}
+
+/**
+ * Send one message listing every given-up build not delivered yet, and mark
+ * them delivered when the relay accepts it. Returns the number of rows sent.
+ */
+export async function deliverOutageAlerts(db, { send, mentionName = REGRESSION_ALERT_MENTION.name } = {}) {
+  ensureOutageAlertsTable(db);
+  const pending = db.prepare(`SELECT * FROM outage_alerts WHERE notifiedAt IS NULL ORDER BY createdAt, appId`).all();
+  if (!pending.length) return 0;
+  await send(outageAlertText(pending, mentionName));
+  const mark = db.prepare(`UPDATE outage_alerts SET notifiedAt = datetime('now') WHERE appId = ? AND version = ?`);
+  for (const r of pending) mark.run(r.appId, r.version);
+  return pending.length;
+}
+
+/**
+ * Send one message listing every no-verdict build not delivered yet, and mark
+ * them delivered when the relay accepts it. Returns the number of rows sent.
+ */
+export async function deliverNoVerdictAlerts(db, { send, mentionName = REGRESSION_ALERT_MENTION.name } = {}) {
+  ensureNoVerdictAlertsTable(db);
+  const pending = db.prepare(`SELECT * FROM no_verdict_alerts WHERE notifiedAt IS NULL ORDER BY createdAt, appId`).all();
+  if (!pending.length) return 0;
+  await send(noVerdictAlertText(pending, mentionName));
+  const mark = db.prepare(`UPDATE no_verdict_alerts SET notifiedAt = datetime('now') WHERE appId = ? AND version = ? AND platform = ? AND arch = ? AND type = ? AND assetKey = ?`);
+  for (const r of pending) mark.run(r.appId, r.version, r.platform, r.arch, r.type, r.assetKey);
+  return pending.length;
+}
+
+function loadAlertSecret() {
+  return loadSecret({ name: 'ALERT_NOSTR_NSEC', fileEnv: 'ALERT_NOSTR_NSEC_FILE', argName: 'alertNostrNsec' });
+}
+
+function sendWithConfiguredKey(content) {
+  return postToBuzz(content, { secret: loadAlertSecret() });
+}
+
+async function deliverWithConfiguredKey(db) {
+  const secret = loadAlertSecret();
+  return deliverRegressionAlerts(db, { send: content => postToBuzz(content, { secret }) });
+}
+
+async function deliverSkippedWithConfiguredKey(db) {
+  const secret = loadAlertSecret();
+  return deliverSkippedSignerAlerts(db, { send: content => postToBuzz(content, { secret }) });
+}
+
+async function deliverOutagesWithConfiguredKey(db) {
+  const secret = loadAlertSecret();
+  return deliverOutageAlerts(db, { send: content => postToBuzz(content, { secret }) });
+}
+
+async function deliverNoVerdictWithConfiguredKey(db) {
+  const secret = loadAlertSecret();
+  return deliverNoVerdictAlerts(db, { send: content => postToBuzz(content, { secret }) });
+}
+
+/**
+ * Tell Carol that a build user could not be cleared alertAfter times in a row,
+ * so builds of both build users wait until it is (see createBuildUserGate).
+ * reason is fixed text from resetBuildUser, never command output. Resolves to
+ * whether the message went out; never throws.
+ */
+export async function alertBuildUserStuck(user, { failures, reason, retryMs }, { enabled = FEATURE_REGRESSION_ALERTS, send = sendWithConfiguredKey, mentionName = REGRESSION_ALERT_MENTION.name } = {}) {
+  if (!enabled) return false;
+  try {
+    await send([
+      `🚨 [build user stuck] @${mentionName} ABS could not clear ${user} ${failures} times in a row; the last time ${reason}.`,
+      '',
+      `Builds of both build users wait until ${user} is cleared. ABS retries every ${Math.round(retryMs / 60000)} minutes; the ABS log has the command output.`
+    ].join('\n'));
+    appLog.info(`[BUILD_USER_ALERT] ${user}: stuck alert sent to Buzz`);
+    return true;
+  } catch (error) {
+    appLog.error(`[BUILD_USER_ALERT] ${user}: stuck alert not sent, tried again with the next failed reset: ${error?.message ?? error}`);
+    return false;
+  }
+}
+
+/**
+ * Follow-up to alertBuildUserStuck once a reset clears the user. Never throws.
+ */
+export async function alertBuildUserCleared(user, { enabled = FEATURE_REGRESSION_ALERTS, send = sendWithConfiguredKey } = {}) {
+  if (!enabled) return false;
+  try {
+    await send(`✅ [build user stuck] ${user} is cleared again; builds of both build users run.`);
+    appLog.info(`[BUILD_USER_ALERT] ${user}: cleared message sent to Buzz`);
+    return true;
+  } catch (error) {
+    appLog.error(`[BUILD_USER_ALERT] ${user}: cleared message not sent: ${error?.message ?? error}`);
+    return false;
+  }
+}
+
+/**
+ * Hook for a freshly published ABS verdict. Never throws.
+ */
+export async function alertIfRegression(db, { baseVerification, appId, version, platform, verdict, verificationEventId, buildScriptEventId }, { enabled = FEATURE_REGRESSION_ALERTS, appIds = REGRESSION_ALERT_APP_IDS, deliver = deliverWithConfiguredKey } = {}) {
+  if (!enabled) return;
+  if (appIds.length && !appIds.includes(appId)) return;
+  try {
+    if (!isRegression(baseVerification, version, verdict)) return;
+    const fresh = recordRegression(db, {
+      appId,
+      version,
+      platform,
+      verdict,
+      baseVersion: stripV(getFirstTagValue(baseVerification, 'version')),
+      baseVerificationId: baseVerification.id,
+      verificationEventId,
+      buildScriptEventId
+    });
+    if (!fresh) return;
+    const sent = await deliver(db);
+    appLog.info(`[REGRESSION_ALERT] ${appId} ${version} ${verdict}: sent ${sent} regression(s) to Buzz`);
+  } catch (error) {
+    appLog.error(`[REGRESSION_ALERT] ${appId} ${version}: alert not sent, retried with the next one or next cycle: ${error?.message ?? error}`);
+  }
+}
+
+/**
+ * Hook for an Android asset that got no script because every candidate script
+ * was verified only on other signers. `scripts` maps each script name to the
+ * signers it was verified on. Never throws.
+ */
+// The version and file hash come from the asset registration, which any key
+// can publish. Only text that looks like a version or a hash reaches the
+// alert, so a registration cannot put its own words in front of Carol.
+const PLAIN_VERSION = /^[\w.()+-][\w .()+-]{0,39}$/;
+const HEX_HASH = /^[0-9a-f]{64}$/;
+
+export async function alertSkippedSigner(db, { appId, version, platform, signer, assetEventId, fileHash, scripts }, { enabled = FEATURE_REGRESSION_ALERTS, appIds = SKIPPED_SIGNER_ALERT_APP_IDS, deliver = deliverSkippedWithConfiguredKey } = {}) {
+  if (!enabled) return;
+  if (appIds.length && !appIds.includes(appId)) return;
+  try {
+    const fresh = recordSkippedSigner(db, {
+      appId,
+      signer,
+      version: PLAIN_VERSION.test(version ?? '') ? version : 'unreadable version',
+      platform,
+      assetEventId,
+      fileHash: HEX_HASH.test(fileHash ?? '') ? fileHash : null,
+      scripts: [...scripts].map(([name, signers]) => `${name} (${[...signers].join(', ')})`).join('; ')
+    });
+    if (!fresh) return;
+    const sent = await deliver(db);
+    appLog.info(`[SKIPPED_SIGNER_ALERT] ${appId} ${version} signer ${signer}: sent ${sent} skipped signer(s) to Buzz`);
+  } catch (error) {
+    appLog.error(`[SKIPPED_SIGNER_ALERT] ${appId} ${version}: alert not sent, retried with the next one or next cycle: ${error?.message ?? error}`);
+  }
+}
+
+/**
+ * Hook for a build ABS gave up on because every try showed a package-server
+ * outage. `outcome` says how the runs ended ('no verdict' or 'ftbfs, held
+ * back') and `signs` lists the labels of OUTAGE_PATTERNS seen in the last
+ * run: fixed text, since the cast itself is written by the build. The version
+ * comes from the asset registration and is filtered as for skipped signers.
+ * Never throws.
+ */
+export async function alertOutage(db, { appId, version, platform, outcome, signs, tries, buildScriptEventId }, { enabled = FEATURE_REGRESSION_ALERTS, deliver = deliverOutagesWithConfiguredKey } = {}) {
+  if (!enabled) return;
+  try {
+    const fresh = recordOutage(db, {
+      appId,
+      version: PLAIN_VERSION.test(version ?? '') ? version : 'unreadable version',
+      platform,
+      outcome,
+      signs: signs.join(', '),
+      tries,
+      buildScriptEventId
+    });
+    if (!fresh) return;
+    const sent = await deliver(db);
+    appLog.info(`[OUTAGE_ALERT] ${appId} ${version}: sent ${sent} given-up build(s) to Buzz`);
+  } catch (error) {
+    appLog.error(`[OUTAGE_ALERT] ${appId} ${version}: alert not sent, retried with the next one or next cycle: ${error?.message ?? error}`);
+  }
+}
+
+// App ids, platforms, architectures and types come from verification events
+// and asset registrations; only text that looks like one reaches the alert.
+const PLAIN_NAME = /^[\w.+-]{1,80}$/;
+const plainName = value => (PLAIN_NAME.test(value ?? '') ? value : '');
+
+/**
+ * Hook for a build ABS gave up on because no try gave a verdict (see
+ * holdBackNoVerdict in verifications.mjs). `tail` and `tailNote` come from
+ * outputTail in output-tail.mjs: the redacted tail, or null and a fixed
+ * reason. Never throws.
+ */
+export async function alertNoVerdict(db, { appId, version, platform, arch, type, assetKey, assetEventId, tries, exitCode, durationSeconds, buildScriptEventId, tail, tailNote }, { enabled = FEATURE_REGRESSION_ALERTS, deliver = deliverNoVerdictWithConfiguredKey } = {}) {
+  if (!enabled) return;
+  try {
+    const fresh = recordNoVerdict(db, {
+      appId: plainName(appId) || 'unreadable app id',
+      version: PLAIN_VERSION.test(version ?? '') ? version : 'unreadable version',
+      platform: plainName(platform),
+      arch: plainName(arch),
+      type: plainName(type),
+      assetKey: HEX_HASH.test(assetKey ?? '') ? assetKey : '',
+      assetEventId: HEX_HASH.test(assetEventId ?? '') ? assetEventId : null,
+      tries,
+      exitCode: Number.isInteger(exitCode) ? exitCode : null,
+      durationSeconds: Number.isFinite(durationSeconds) ? Math.round(durationSeconds) : null,
+      buildScriptEventId: HEX_HASH.test(buildScriptEventId ?? '') ? buildScriptEventId : null,
+      tail: tail ?? null,
+      tailNote: tail ? null : (tailNote ?? null)
+    });
+    if (!fresh) return;
+    const sent = await deliver(db);
+    appLog.info(`[NO_VERDICT_ALERT] ${appId} ${version}: sent ${sent} no-verdict build(s) to Buzz`);
+  } catch (error) {
+    appLog.error(`[NO_VERDICT_ALERT] ${appId} ${version}: alert not sent, retried with the next one or next cycle: ${error?.message ?? error}`);
+  }
+}
+
+/**
+ * Retry regressions whose alert failed earlier. Called once per main cycle.
+ * Never throws.
+ */
+export async function retryPendingRegressionAlerts(db, { enabled = FEATURE_REGRESSION_ALERTS, deliver = deliverWithConfiguredKey, deliverSkipped = deliverSkippedWithConfiguredKey, deliverOutages = deliverOutagesWithConfiguredKey, deliverNoVerdicts = deliverNoVerdictWithConfiguredKey } = {}) {
+  if (!enabled) return;
+  try {
+    ensureRegressionAlertsTable(db);
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM regression_alerts WHERE notifiedAt IS NULL`).get();
+    if (n) {
+      const sent = await deliver(db);
+      appLog.info(`[REGRESSION_ALERT] retried: sent ${sent} pending regression(s) to Buzz`);
+    }
+  } catch (error) {
+    appLog.error(`[REGRESSION_ALERT] retry failed: ${error?.message ?? error}`);
+  }
+  try {
+    ensureSkippedSignerAlertsTable(db);
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM skipped_signer_alerts WHERE notifiedAt IS NULL`).get();
+    if (n) {
+      const sent = await deliverSkipped(db);
+      appLog.info(`[SKIPPED_SIGNER_ALERT] retried: sent ${sent} pending skipped signer(s) to Buzz`);
+    }
+  } catch (error) {
+    appLog.error(`[SKIPPED_SIGNER_ALERT] retry failed: ${error?.message ?? error}`);
+  }
+  try {
+    ensureOutageAlertsTable(db);
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM outage_alerts WHERE notifiedAt IS NULL`).get();
+    if (n) {
+      const sent = await deliverOutages(db);
+      appLog.info(`[OUTAGE_ALERT] retried: sent ${sent} pending given-up build(s) to Buzz`);
+    }
+  } catch (error) {
+    appLog.error(`[OUTAGE_ALERT] retry failed: ${error?.message ?? error}`);
+  }
+  try {
+    ensureNoVerdictAlertsTable(db);
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM no_verdict_alerts WHERE notifiedAt IS NULL`).get();
+    if (n) {
+      const sent = await deliverNoVerdicts(db);
+      appLog.info(`[NO_VERDICT_ALERT] retried: sent ${sent} pending no-verdict build(s) to Buzz`);
+    }
+  } catch (error) {
+    appLog.error(`[NO_VERDICT_ALERT] retry failed: ${error?.message ?? error}`);
+  }
+}

@@ -1,9 +1,9 @@
 ---
 title: AfrBTC:Sell Gift Cards& Redeem
-date: 2025-07-08
+date: 2026-11-01
 authors:
 - danny
-website: https://www.afrbtc.com
+website: https://www.afrbtc.com#deadLink
 redirect_from:
 - /android/com.afrbtcapp/
 android:
@@ -13,13 +13,15 @@ android:
   released: 2019-05-05
   updated: 2024-07-12
   version: 4.2.2
-  reviews: 140
-  icon: com.afrbtcapp.png
-  meta: stale
-  verdict: nosendreceive
+  reviews: 139
+  meta: obsolete
+  verdict: nobtc
   developerName: GiftCards Team
 
 ---
+**Update 2026-11-01:** AfrBTC converts bitcoin you send in to its naira "fiat wallet", which you then cash out. It holds your money, but not as bitcoin, and you can't take bitcoin back out. That makes it {% include verdictBadge.html verdict="nobtc" type='short' %}, the verdict we give off-ramps that keep a fiat balance.
+
+**Update 2026-10-30:** AfrBTC appears to be gone. Its [website](https://web.archive.org/web/20251118170539/https://www.afrbtc.com/) and the privacy policy linked from Google Play no longer load; the last archived copy is from November 2025. The app is still on Google Play but has not been updated since July 2024.
 
 ## App Description from Google Play
 

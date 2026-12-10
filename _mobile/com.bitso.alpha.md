@@ -1,6 +1,6 @@
 ---
 title: Bitso Alpha Pro
-date: 2023-02-08
+date: 2026-10-30
 authors:
 - danny
 website: https://bitso.com/alpha/landing
@@ -15,10 +15,9 @@ android:
   users: 100000
   appCountry: GI
   released: 2021-09-28
-  updated: 2026-06-04
-  version: 1.50.4
-  reviews: 601
-  icon: com.bitso.alpha.png
+  updated: 2026-09-25
+  version: 1.55.0
+  reviews: 609
   meta: ok
   verdict: custodial
   developerName: Bitso

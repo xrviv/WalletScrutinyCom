@@ -1,7 +1,6 @@
 ---
-wsId: bydfiExchange
 title: 'BYDFi: Buy BTC, XRP & SOL'
-date: 2023-07-21
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bydfi.com/
@@ -22,10 +21,9 @@ android:
   users: 100000
   appCountry: us
   released: 2023-01-20
-  updated: 2026-06-09
-  version: 3.9.7
-  reviews: 432
-  icon: com.bydfi.app.png
+  updated: 2026-09-28
+  version: 4.0.2
+  reviews: 440
   meta: ok
   verdict: custodial
   developerName: BYDFi Fintech LTD
@@ -34,10 +32,9 @@ iphone:
   idd: '6444251506'
   appCountry: us
   released: 2023-02-09
-  updated: 2026-06-06
-  version: 3.9.6
-  reviews: 1193
-  icon: com.bydfi.app.jpg
+  updated: 2026-09-29
+  version: 4.0.2
+  reviews: 1220
   meta: ok
   verdict: custodial
   developerName: BYDFi Fintech LTD
@@ -60,4 +57,4 @@ Most centralized and "regulated" cryptocurrency exchanges use cold-wallet storag
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

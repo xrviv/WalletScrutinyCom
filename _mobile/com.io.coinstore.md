@@ -1,7 +1,6 @@
 ---
-wsId: coinStore
 title: Coinstore:Trade Crypto&Futures
-date: 2022-06-24
+date: 2026-10-30
 authors:
 - danny
 website: https://www.coinstore.com
@@ -21,7 +20,6 @@ android:
   updated: 2026-03-27
   version: 4.4.0
   reviews: 71
-  icon: com.io.coinstore.png
   meta: removed
   verdict: custodial
   developerName: CS- Coinstore
@@ -30,11 +28,10 @@ iphone:
   idd: '1567160644'
   appCountry: us
   released: 2021-05-12
-  updated: 2026-06-17
-  version: 4.6.1
-  reviews: 100
-  icon: com.coinstore.sg.jpg
-  meta: ok
+  updated: 2026-09-19
+  version: 5.2.0
+  reviews: 101
+  meta: removed
   verdict: custodial
   developerName: COINSTORE PTE. LTD.
 
@@ -60,4 +57,4 @@ All of these are indications that this is a **custodial** service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

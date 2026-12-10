@@ -1,7 +1,6 @@
 ---
-wsId: gemWallet
 title: 'Gem Wallet: Bitcoin, USDT, BNB'
-date: 2024-06-12
+date: 2026-10-30
 authors:
 - danny
 website: https://gemwallet.com
@@ -27,10 +26,12 @@ android:
   users: 100000
   appCountry: ae
   released: 2023-06-26
-  updated: 2026-06-18
-  version: '2.90'
-  reviews: 5
-  icon: com.gemwallet.android.png
+  updated: 2026-10-13
+  version: 2.114.71
+  reviews: 6
+  alternativeStores:
+  - fdroid
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Gem Wallet LLC
@@ -40,14 +41,13 @@ iphone:
   idd: '6448712670'
   appCountry: us
   released: 2023-07-17
-  updated: 2026-06-15
-  version: '2.89'
-  reviews: 357
-  icon: com.gemwallet.ios.jpg
+  updated: 2026-10-13
+  version: 2.114.71
+  reviews: 360
   meta: ok
-  verdict: wip
+  verdict: sourceavailable
   developerName: Gem Wallet LLC
-  repository: https://github.com/gemwalletcom/gem-android
+  repository: https://github.com/gemwalletcom/wallet
 
 ---
 
@@ -104,4 +104,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

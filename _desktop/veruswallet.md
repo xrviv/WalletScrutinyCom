@@ -5,21 +5,30 @@ authors:
 - danny
 released: 2019-12-16
 discontinued: 
-updated: 2026-05-11
-version: 1.2.16-1
+updated: 2026-09-17
+version: 1.2.18
 binaries: 
 provider: 
 providerWebsite: 
 website: https://verus.io
 repository: https://github.com/VerusCoin/Verus-Desktop
-icon: veruswallet.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-25
+date: 2026-12-07
 twitter: veruscoin
 social: 
-builds: 
+builds:
+- arch: x86_64-linux-gnu
+  types:
+    appimage:
+    - Verus-Desktop-Linux-v*-x86_64.tgz
+    verusd:
+    - Verus-CLI-Linux-v*-x86_64.tgz
+    komodod:
+    - komodo-*-linux.tar.gz
+    pirated:
+    - pirate-cli-x86_64-linux-v*.zip
 features:
 - foss
 

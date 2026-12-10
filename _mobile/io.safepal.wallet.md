@@ -1,7 +1,6 @@
 ---
-wsId: safepal
 title: 'SafePal: Crypto Wallet BTC NFT'
-date: 2021-04-26
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -15,10 +14,9 @@ android:
   users: 5000000
   appCountry: us
   released: 2019-05-26
-  updated: 2026-05-22
-  version: 4.11.3
-  reviews: 1101
-  icon: io.safepal.wallet.png
+  updated: 2026-10-11
+  version: 4.11.11
+  reviews: 1171
   meta: ok
   verdict: nosource
   developerName: SafePal Wallet
@@ -27,10 +25,9 @@ iphone:
   idd: 1548297139
   appCountry: us
   released: 2021-01-11
-  updated: 2026-06-08
-  version: 4.11.4
-  reviews: 16255
-  icon: walletapp.safepal.io.jpg
+  updated: 2026-10-12
+  version: 4.11.12
+  reviews: 17292
   meta: ok
   verdict: nosource
   developerName: SAFEPAL LTD.

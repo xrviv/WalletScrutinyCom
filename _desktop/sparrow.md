@@ -6,18 +6,17 @@ authors:
 - danny
 released: 2020-09-02
 discontinued: 
-updated: 2026-05-31
-version: 2.5.2
+updated: 2026-09-17
+version: 2.5.5
 binaries: 
 provider: Craig Raw
 providerWebsite: 
 website: https://www.sparrowwallet.com
 repository: https://github.com/sparrowwallet/sparrow
-icon: sparrow.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-06-10
+date: 2026-10-30
 twitter: SparrowWallet
 social: 
 builds:

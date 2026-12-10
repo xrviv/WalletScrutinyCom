@@ -1,7 +1,6 @@
 ---
-wsId: btccWallet
 title: 'BTCC Wallet: Crypto & Bitcoin'
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://www.btcc.com/wallet
@@ -14,10 +13,9 @@ android:
   users: 100000
   appCountry: us
   released: 2023-11-16
-  updated: 2026-03-24
-  version: 3.5.42
-  reviews: 15
-  icon: com.btcc.wallets.png
+  updated: 2026-08-20
+  version: 3.5.45
+  reviews: 19
   meta: ok
   verdict: custodial
   developerName: BTCC WALLET
@@ -26,10 +24,9 @@ iphone:
   idd: '6470782742'
   appCountry: us
   released: 2023-11-20
-  updated: 2026-01-29
-  version: 3.5.40
-  reviews: 32
-  icon: com.btcc.wallets.jpg
+  updated: 2026-08-24
+  version: 3.5.45
+  reviews: 33
   meta: ok
   verdict: custodial
   developerName: BTCC UK Limited
@@ -56,4 +53,4 @@ This is a **custodial** service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

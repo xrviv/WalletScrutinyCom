@@ -1,6 +1,6 @@
 ---
 title: ArzPaya
-date: 2025-11-12
+date: 2026-10-30
 authors:
 - danny
 website: https://arzpaya.com
@@ -11,10 +11,9 @@ android:
   users: 5000
   appCountry: us
   released: 2022-02-06
-  updated: 2025-11-10
-  version: 4.08.17.02
+  updated: 2026-09-22
+  version: 5.06.09.03
   reviews: 5
-  icon: com.arzpaya.arzpaya.png
   meta: ok
   verdict: custodial
   developerName: ArzPaya

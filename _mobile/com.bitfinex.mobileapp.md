@@ -1,7 +1,6 @@
 ---
-wsId: Bitfinex
 title: 'Bitfinex: Trade Digital Assets'
-date: 2021-05-31
+date: 2026-10-30
 authors:
 - leo
 website: https://www.bitfinex.com
@@ -23,7 +22,6 @@ android:
   updated: 2026-02-04
   version: 7.20.1
   reviews: 76
-  icon: com.bitfinex.mobileapp.png
   meta: ok
   verdict: custodial
   developerName: Bitfinex
@@ -32,10 +30,9 @@ iphone:
   idd: 1436383182
   appCountry: us
   released: 2019-01-25
-  updated: 2026-02-06
-  version: 7.20.1
-  reviews: 174
-  icon: com.bitfinex.bfxprod.jpg
+  updated: 2026-07-16
+  version: 7.23.1
+  reviews: 173
   meta: ok
   verdict: custodial
   developerName: Bitfinex

@@ -1,6 +1,6 @@
 ---
 title: 'Conio: Wallet Bitcoin & Crypto'
-date: 2020-04-09
+date: 2026-10-30
 authors:
 - leo
 website: https://www.conio.com
@@ -20,9 +20,8 @@ android:
   appId: com.conio.wallet
   users: 100000
   appCountry: us
-  updated: 2026-06-17
-  version: 10.5.1
-  icon: com.conio.wallet.png
+  updated: 2026-09-25
+  version: 11.1.1
   meta: ok
   verdict: custodial
   developerName: Conio Srl

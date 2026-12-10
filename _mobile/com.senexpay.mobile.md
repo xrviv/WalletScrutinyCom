@@ -1,7 +1,6 @@
 ---
-wsId: senexPayBitcoin
 title: 'SenexPay: Buy & Store Bitcoin'
-date: 2023-09-07
+date: 2026-10-30
 authors:
 - danny
 website: https://senexpay.com
@@ -18,9 +17,8 @@ android:
   users: 1000
   appCountry: us
   released: 2022-08-16
-  updated: 2026-05-13
+  updated: 2026-09-15
   version: 1.8.7
-  icon: com.senexpay.mobile.png
   meta: ok
   verdict: custodial
   developerName: Senex Payment Services Limited
@@ -29,11 +27,10 @@ iphone:
   idd: '1627864145'
   appCountry: us
   released: 2022-08-18
-  updated: 2026-06-10
-  version: 1.5.4
+  updated: 2026-07-07
+  version: 1.5.6
   reviews: 9
-  icon: com.senexpay.mobile.jpg
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: Senex Payment Services Limited
 
@@ -63,4 +60,4 @@ In other terminologies, it is a **custodial** provider, with a **non-verifiable*
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

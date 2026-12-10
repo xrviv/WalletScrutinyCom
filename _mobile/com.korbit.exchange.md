@@ -1,10 +1,9 @@
 ---
-wsId: korbit
-title: 코빗 - 가상자산 거래소 (비트코인, 이더리움)
-date: 2021-09-10
+title: 디지털엑스 - 디지털자산 거래소
+date: 2026-10-30
 authors:
 - danny
-website: https://www.korbit.co.kr
+website: https://digitalx.miraeasset.com/
 redirect_from:
 - /android/com.korbit.exchange/
 - /iphone/com.korbit.exchange/
@@ -13,27 +12,27 @@ android:
   users: 500000
   appCountry: us
   released: 2018-07-22
-  updated: 2026-06-04
-  version: 11.15.2
+  updated: 2026-10-07
+  version: 12.0.2
   reviews: 9
-  icon: com.korbit.exchange.png
   meta: ok
   verdict: custodial
-  developerName: Korbit
+  developerName: 디지털엑스
 iphone:
   appId: com.korbit.exchange
   idd: 1434511619
   appCountry: kr
   released: 2018-10-18
-  updated: 2026-06-04
-  version: 11.15.2
-  reviews: 632
-  icon: com.korbit.exchange.jpg
+  updated: 2026-10-07
+  version: 12.0.2
+  reviews: 642
   meta: ok
   verdict: custodial
-  developerName: Korbit
+  developerName: Digital X Co., Ltd.
 
 ---
+
+**Update 2026-10-30:** Korbit is now called Digital X, and both apps carry the new name. Mirae Asset took a 97.15% stake and [renamed the exchange in July 2026](https://crypto.news/south-koreas-korbit-becomes-digital-x-under-mirae-asset-ownership/), and korbit.co.kr now redirects to [digitalx.miraeasset.com](https://digitalx.miraeasset.com/).
 
 ## Android
 
@@ -47,4 +46,4 @@ Verdict is **custodial** and **not verifiable**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

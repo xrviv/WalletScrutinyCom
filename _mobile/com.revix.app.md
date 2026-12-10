@@ -1,7 +1,6 @@
 ---
-wsId: revixBuyBitcoin
 title: Altify - Invest in Alts
-date: 2023-07-09
+date: 2026-10-30
 authors:
 - danny
 website: https://altify.app
@@ -25,9 +24,8 @@ android:
   users: 10000
   appCountry: us
   released: 2022-08-08
-  updated: 2026-06-04
-  version: 3.1.0
-  icon: com.revix.app.png
+  updated: 2026-08-27
+  version: 3.3.1
   meta: ok
   verdict: custodial
   developerName: ALTIFY GROUP LIMITED
@@ -36,15 +34,16 @@ iphone:
   idd: '1590491829'
   appCountry: za
   released: 2022-08-01
-  updated: 2026-05-22
-  version: 3.0.0
-  reviews: 67
-  icon: com.revix.mobile.jpg
+  updated: 2026-08-03
+  version: 3.3.0
+  reviews: 72
   meta: ok
   verdict: custodial
   developerName: ALTIFY GROUP LIMITED
 
 ---
+
+**Update 2026-10-30:** Revix [merged with Coinpanion and BitFund](https://www.altify.app/revix) and the app is now called Altify; the old Revix terms link now leads to that merger page, so we link an archived copy below. Altify's [Terms](https://www.altify.app/legal/terms) and [website](https://www.altify.app/) describe crypto custody with Fireblocks, so the app stays {% include verdictBadge.html verdict="custodial" type='short' %}.
 
 ## Android
 
@@ -65,13 +64,13 @@ iphone:
 
 ## Analysis
 
-As the description and [Terms](https://revix.com/legal/terms-of-service) state, this is a **custodial** provider.
+As the description and [Terms](https://web.archive.org/web/20230628174144/https://revix.com/legal/terms-of-service) state, this is a **custodial** provider.
 
 ---
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="tradeAlts" quote="Buy, sell, and hold Bitcoin, Ethereum, Solana, Cardano, USDT, USDC, BNB, and +35 more, all on one platform." source="Store description" %}
 

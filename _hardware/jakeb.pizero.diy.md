@@ -20,11 +20,10 @@ shop:
 country: US
 price: 
 repository: https://github.com/jake-b/PiZeroWallet
-icon: jakeb.pizero.diy.png
 bugbounty: 
 meta: defunct
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: allaboutjake
 social: 

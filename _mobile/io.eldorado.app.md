@@ -1,7 +1,6 @@
 ---
-wsId: elDoradoWalletExchange
-title: 'El Dorado: Cuenta en Dólares'
-date: 2023-07-18
+title: 'El Dorado: Enviar Dinero y QR'
+date: 2026-10-30
 authors:
 - danny
 website: https://eldorado.io
@@ -18,10 +17,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2022-04-19
-  updated: 2026-06-02
-  version: 1.3.2065
-  reviews: 487
-  icon: io.eldorado.app.png
+  updated: 2026-10-06
+  version: 1.3.2253
+  reviews: 492
   meta: ok
   verdict: custodial
   developerName: eldorado.io
@@ -33,7 +31,6 @@ iphone:
   updated: 2025-05-16
   version: 1.3.1492
   reviews: 6036
-  icon: io.eldorado.app.v1.jpg
   meta: removed
   verdict: custodial
   developerName: eldorado.io
@@ -59,4 +56,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

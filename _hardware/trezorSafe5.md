@@ -1,13 +1,14 @@
 ---
 title: Trezor Safe 5
 appId: trezorSafe5
+bitcoinOrgId: trezorsafe5
 authors:
 - danny
 - keraliss
 released: 2024-06-14
 discontinued: 
-updated: 2026-06-17
-version: 2.12.1
+updated: 2026-09-15
+version: 2.12.5
 binaries: https://data.trezor.io/firmware/t3t1/trezor-t3t1-2.8.3.bin
 dimensions:
 - 66
@@ -21,11 +22,10 @@ shop: https://trezor.io/trezor-safe-5
 country: CZ
 price: 169USD
 repository: https://github.com/trezor/trezor-firmware
-icon: trezorSafe5.png
 bugbounty: https://trezor.io/learn/a/how-to-report-an-issue
 meta: ok
 verdict: sourceavailable
-date: 2025-09-11
+date: 2026-10-30
 signer: 
 twitter: trezor
 social:

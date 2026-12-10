@@ -1,7 +1,6 @@
 ---
-wsId: theKingdomBank
 title: The Kingdom Bank | Crypto Fiat
-date: 2023-08-08
+date: 2026-10-30
 authors:
 - danny
 website: https://thekingdombank.com
@@ -20,11 +19,10 @@ android:
   users: 10000
   appCountry: us
   released: 2021-12-17
-  updated: 2026-06-12
-  version: 10.9.0
+  updated: 2026-07-13
+  version: 11.0.0
   reviews: 8
-  icon: com.thekingdombank.app.png
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: TheKingdomBank
 iphone:
@@ -32,10 +30,9 @@ iphone:
   idd: '1626275936'
   appCountry: bg
   released: 2022-06-15
-  updated: 2026-06-17
-  version: 11.0.0
-  reviews: 1
-  icon: com.kingdom.TheKingdomBank.jpg
+  updated: 2026-10-13
+  version: 11.4.0
+  reviews: 3
   meta: ok
   verdict: custodial
   developerName: The Kingdom Bank Corporation
@@ -80,4 +77,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

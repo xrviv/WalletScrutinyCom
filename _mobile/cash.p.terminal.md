@@ -1,6 +1,6 @@
 ---
 title: P.CASH
-date: 2024-09-12
+date: 2026-10-30
 authors:
 - danny
 website: https://p.cash/
@@ -24,11 +24,11 @@ android:
   users: 10000
   appCountry: us
   released: 2023-02-10
-  updated: 2026-06-17
-  version: 0.57.0
-  icon: cash.p.terminal.png
+  updated: 2026-10-08
+  version: 0.61.0
   alternativeStores:
   - fdroid
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: PirateCash and Cosanta foundation

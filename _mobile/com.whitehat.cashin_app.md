@@ -1,7 +1,6 @@
 ---
-wsId: cashInCryptoNaira
 title: 'Cash-in: Crypto to naira app'
-date: 2024-09-24
+date: 2026-11-01
 authors:
 - danny
 website: https://cash-in.app
@@ -19,27 +18,26 @@ android:
   users: 100000
   appCountry: us
   released: 2022-07-16
-  updated: 2026-06-17
-  version: 2.0.0
-  reviews: 118
-  icon: com.whitehat.cashin_app.png
+  updated: 2026-08-22
+  version: 2.1.0
+  reviews: 131
   meta: ok
-  verdict: nosendreceive
+  verdict: nobtc
   developerName: Macroblocs Ltd
 iphone:
   appId: com.macroblocs.cashinApp
   idd: '6443628065'
   appCountry: ng
   released: 2022-10-04
-  updated: 2022-10-04
-  version: '1.0'
-  reviews: 1263
-  icon: com.macroblocs.cashinApp.jpg
-  meta: obsolete
-  verdict: nosendreceive
+  updated: 2026-09-02
+  version: 2.1.0
+  reviews: 1333
+  meta: ok
+  verdict: nobtc
   developerName: Macroblocs Limited
 
 ---
+**Update 2026-11-01:** Cash-in pays bitcoin you receive straight out to your bank as naira, but it keeps money you top up as a USDT balance that can't be withdrawn. It holds your money, but not as bitcoin. That makes it {% include verdictBadge.html verdict="nobtc" type='short' %}.
 
 ## Android
 
@@ -74,4 +72,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

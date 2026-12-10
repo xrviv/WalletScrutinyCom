@@ -1,6 +1,6 @@
 ---
 title: بیت پین - Bitpin
-date: 2023-07-18
+date: 2026-10-30
 authors:
 - danny
 website: https://bitpin.ir
@@ -17,9 +17,8 @@ android:
   released: 2021-09-01
   updated: 2025-06-09
   version: 1.3.0
-  reviews: 116
-  icon: io.bitpin.app.png
-  meta: stale
+  reviews: 103
+  meta: removed
   verdict: custodial
   developerName: Bitpin App Developer
 
@@ -33,7 +32,7 @@ android:
 
 ## Analysis
 
-- Tutorial article about [depositing](https://help.bitpin.ir/fa/article/chgonh-rmzarz-oariz-knim-6454nm/).
+- Tutorial article about [depositing](https://web.archive.org/web/20230925204211/https://help.bitpin.ir/fa/article/chgonh-rmzarz-oariz-knim-6454nm/).
 - The ["rules"](https://bitpin.ir/rules) (equivalent to Terms) of the site.
     - Section 2-12 shows that the platform can cancel transactions.
     - Section 2-13 shows that the platform will cooperate with authorities and block the user's access to the account for cause.

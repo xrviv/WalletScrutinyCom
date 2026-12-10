@@ -1,7 +1,6 @@
 ---
-wsId: bitopronew
 title: BitoPro - Buy & Trade Bitcoin
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bitopro.com
@@ -15,7 +14,6 @@ android:
   released: 2023-08-08
   updated: 2026-02-26
   version: 1.52.9
-  icon: com.bitoex.bitopronew.png
   meta: removed
   verdict: custodial
   developerName: BitoPro Technology CO., LTD.
@@ -24,10 +22,9 @@ iphone:
   idd: '6468561188'
   appCountry: tw
   released: 2023-10-29
-  updated: 2026-06-09
-  version: 1.59.9
-  reviews: 4831
-  icon: com.bitoex.bitopronew.jpg
+  updated: 2026-09-29
+  version: 1.67.11
+  reviews: 5192
   meta: ok
   verdict: custodial
   developerName: BitoPro Technology Co., Ltd.
@@ -54,4 +51,4 @@ Like its predecessor, this is a **custodial** app.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,6 @@
 ---
-wsId: redotpayCrypto
 title: 'RedotPay: Crypto Card & Pay'
-date: 2026-01-23
+date: 2026-10-30
 authors:
 - danny
 website: https://www.redotpay.com
@@ -16,13 +15,12 @@ redirect_from:
 - /iphone/com.redotpay/
 android:
   appId: com.redotpay
-  users: 1000000
+  users: 5000000
   appCountry: us
   released: 2023-06-09
-  updated: 2026-06-10
-  version: 3.9.0
-  reviews: 1162
-  icon: com.redotpay.png
+  updated: 2026-10-05
+  version: 3.14.3
+  reviews: 1340
   meta: ok
   verdict: custodial
   developerName: Red Dot Technology Limited
@@ -31,10 +29,9 @@ iphone:
   idd: '6449689356'
   appCountry: us
   released: 2023-06-13
-  updated: 2026-06-12
-  version: 3.9.0
-  reviews: 3558
-  icon: com.redotpay.jpg
+  updated: 2026-09-28
+  version: 3.14.3
+  reviews: 4257
   meta: ok
   verdict: custodial
   developerName: Red Dot Technology Limited.
@@ -68,4 +65,4 @@ However, this self-custody wallet cannot readily be accessible without having to
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

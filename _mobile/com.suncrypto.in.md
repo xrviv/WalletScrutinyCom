@@ -1,6 +1,6 @@
 ---
-title: 'Sun Crypto: Buy & Sell Crypto'
-date: 2021-09-11
+title: 'Suncrypto: Best Crypto App'
+date: 2026-10-30
 website: https://suncrypto.in
 twitter: suncryptoin
 redirect_from:
@@ -10,10 +10,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2021-06-28
-  updated: 2026-06-09
-  version: '5.24'
-  reviews: 274
-  icon: com.suncrypto.in.png
+  updated: 2026-08-25
+  version: 5.10.5
+  reviews: 275
   meta: ok
   verdict: custodial
   developerName: SunCrypto

@@ -1,10 +1,9 @@
 ---
-wsId: foxWalletApp
 title: FoxWallet- Secure Crypto Asset
-date: 2025-07-21
+date: 2026-10-30
 authors:
 - danny
-website: https://www.foxwallet.com/en
+website: https://www.foxwallet.com
 twitter: FoxWallet
 social:
 - https://t.me/FoxWallet_EN
@@ -17,10 +16,9 @@ android:
   users: 100000
   appCountry: us
   released: 2021-12-05
-  updated: 2026-06-05
-  version: 5.5.24
+  updated: 2026-07-01
+  version: 5.5.25
   reviews: 448
-  icon: com.foxwallet.play.png
   meta: ok
   verdict: nosource
   developerName: FoxWallet
@@ -29,10 +27,9 @@ iphone:
   idd: '1590983231'
   appCountry: us
   released: 2021-11-10
-  updated: 2026-06-08
-  version: 5.5.24
-  reviews: 86
-  icon: com.foxwallet.app.jpg
+  updated: 2026-07-02
+  version: 5.5.25
+  reviews: 84
   meta: ok
   verdict: nosource
   developerName: BlockHill Tech Limited
@@ -106,4 +103,4 @@ An issue has been opened at [https://github.com/foxwallet/issue/issues/1](https:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

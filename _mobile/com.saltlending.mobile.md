@@ -1,7 +1,6 @@
 ---
-wsId: SALT
 title: SALT Crypto Loans
-date: 2021-10-07
+date: 2026-10-30
 authors:
 - danny
 website: https://saltlending.com
@@ -18,10 +17,9 @@ android:
   users: 100000
   appCountry: us
   released: 2019-01-07
-  updated: 2026-03-18
-  version: 2.20.5
-  reviews: 44
-  icon: com.saltlending.mobile.png
+  updated: 2026-09-10
+  version: 2.20.120
+  reviews: 46
   meta: ok
   verdict: custodial
   developerName: SALT Blockchain, Inc.
@@ -30,10 +28,9 @@ iphone:
   idd: 1383851676
   appCountry: us
   released: 2019-01-07
-  updated: 2026-03-23
-  version: 2.20.5
+  updated: 2026-09-11
+  version: 2.20.120
   reviews: 26
-  icon: com.saltlending.mobile.jpg
   meta: ok
   verdict: custodial
   developerName: Salt Blockchain Inc.
@@ -81,4 +78,4 @@ This app is **custodial** and thus **not verifiable.**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

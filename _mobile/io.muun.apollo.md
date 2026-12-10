@@ -1,7 +1,6 @@
 ---
-wsId: muun
 title: 'Muun: Bitcoin Lightning Wallet'
-date: 2021-07-30
+date: 2026-10-30
 authors:
 - leo
 - mohammad
@@ -24,10 +23,9 @@ android:
   users: 500000
   appCountry: us
   released: 2017-04-25
-  updated: 2026-04-22
-  version: '55.8'
-  reviews: 233
-  icon: io.muun.apollo.png
+  updated: 2026-08-28
+  version: '55.11'
+  reviews: 239
   signer: 026ae0ac859cc32adf2d4e7aa909daf902f40db0b4fe6138358026fd62836ad1
   builds:
   - arch: arm64-v8a
@@ -41,10 +39,9 @@ iphone:
   idd: 1482037683
   appCountry: us
   released: 2019-10-11
-  updated: 2026-05-22
-  version: 2.14.1
-  reviews: 331
-  icon: com.muun.falcon.jpg
+  updated: 2026-09-07
+  version: 2.16.0
+  reviews: 337
   meta: ok
   verdict: sourceavailable
   developerName: Muun Wallet, Inc

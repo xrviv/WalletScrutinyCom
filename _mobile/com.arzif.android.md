@@ -1,6 +1,6 @@
 ---
 title: Arzif
-date: 2025-09-03
+date: 2026-10-30
 authors:
 - danny
 website: https://arzif.com/
@@ -14,8 +14,7 @@ android:
   released: 2020-10-09
   updated: 2023-09-09
   version: '2'
-  reviews: 16
-  icon: com.arzif.android.jpg
+  reviews: 15
   meta: obsolete
   verdict: custodial
   developerName: Arzifdev

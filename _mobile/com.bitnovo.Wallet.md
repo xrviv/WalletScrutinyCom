@@ -1,7 +1,6 @@
 ---
-wsId: BitnovoWallet
 title: Bitnovo – Buy Bitcoin
-date: 2024-07-17
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bitnovo.com
@@ -17,22 +16,20 @@ android:
   users: 50000
   appCountry: us
   released: 2021-10-27
-  updated: 2026-06-17
-  version: 3.0.83
+  updated: 2026-06-23
+  version: 3.0.84
   reviews: 12
-  icon: com.bitnovo.Wallet.png
   meta: ok
   verdict: nosource
   developerName: BITNOVO
 iphone:
   appId: com.bitnovo.Wallet
   idd: 1553430666
-  appCountry: in
+  appCountry: es
   released: 2021-10-27
   updated: 2026-01-28
   version: 3.0.56
   reviews: 0
-  icon: com.bitnovo.Wallet.jpg
   meta: removed
   verdict: nosource
   developerName: Bitnovo
@@ -95,4 +92,4 @@ This self-custodial app does not claim to be an open source project on its websi
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

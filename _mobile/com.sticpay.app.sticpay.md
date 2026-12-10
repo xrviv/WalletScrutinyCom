@@ -1,7 +1,6 @@
 ---
-wsId: STICPAY
 title: STICPAY
-date: 2021-10-01
+date: 2026-10-30
 authors:
 - danny
 website: http://sticpay.com
@@ -18,10 +17,9 @@ android:
   users: 100000
   appCountry: us
   released: 2017-08-31
-  updated: 2026-03-23
-  version: '4.47'
+  updated: 2026-07-22
+  version: '4.48'
   reviews: 16
-  icon: com.sticpay.app.sticpay.png
   meta: ok
   verdict: custodial
   developerName: STICPAY
@@ -32,8 +30,7 @@ iphone:
   released: 2017-09-05
   updated: 2026-03-31
   version: '4.02'
-  reviews: 27
-  icon: com.sticpay.app.jpg
+  reviews: 29
   meta: ok
   verdict: custodial
   developerName: STIC FINANCIAL LTD.
@@ -60,4 +57,4 @@ Presumably, the funds are under custody of the providers and identity verificati
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,6 @@
 ---
-wsId: triskelWallet
 title: Triskel Wallet
-date: 2026-04-21
+date: 2026-10-30
 authors:
 - danny
 website: https://www.triskelwallet.io/
@@ -16,9 +15,8 @@ android:
   users: 5000
   appCountry: us
   released: 2023-06-27
-  updated: 2026-01-03
-  version: '6.1'
-  icon: com.triskel.png
+  updated: 2026-10-08
+  version: '7.7'
   meta: ok
   verdict: custodial
   developerName: Triskel Capital
@@ -27,10 +25,9 @@ iphone:
   idd: '6449494626'
   appCountry: us
   released: 2023-07-17
-  updated: 2026-01-08
-  version: '3.9'
-  reviews: 2
-  icon: com.triskelcapital.jpg
+  updated: 2026-10-12
+  version: '4.4'
+  reviews: 4
   meta: ok
   verdict: custodial
   developerName: Triskel Trading
@@ -51,4 +48,4 @@ Triskel Wallet is described as a multi-chain wallet for storing, buying, sending
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

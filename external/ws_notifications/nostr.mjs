@@ -1,5 +1,8 @@
-import NDK, { NDKPrivateKeySigner, NDKEvent } from '@nostr-dev-kit/ndk';
-import { explicitRelayUrls, verificationKind } from './nostr-constants.mjs';
+import { SimplePool } from 'nostr-tools/pool';
+import { finalizeEvent } from 'nostr-tools/pure';
+import { hexToBytes } from 'nostr-tools/utils';
+import * as nip19 from 'nostr-tools/nip19';
+import { eventRelayUrls, verificationKind } from './nostr-constants.mjs';
 import { appLog } from './logger.mjs';
 import {
   buildVerificationUrl,
@@ -12,10 +15,28 @@ const FETCH_LIMIT = 500;
 const FETCH_TIMEOUT_MS = Number(process.env.WS_NOTIFICATIONS_FETCH_TIMEOUT_MS ?? 120_000);
 const WS_CLIENT_TAG = 'WalletScrutiny.com';
 
-let ndk;
+let pool = null;
+let secretKey = null;
 
-async function fetchEventsWithTimeout(filter, opts) {
-  const fetchPromise = ndk.fetchEvents(filter, opts);
+function toSecretKey(privateKey) {
+  if (privateKey.startsWith('nsec')) {
+    const decoded = nip19.decode(privateKey);
+    if (decoded.type !== 'nsec') {
+      throw new Error('Invalid nsec key');
+    }
+    return decoded.data;
+  }
+  return hexToBytes(privateKey);
+}
+
+async function fetchEvents(filter) {
+  const events = await pool.querySync(eventRelayUrls, filter, { maxWait: 3000 });
+  const eventMap = new Map(events.map((event) => [event.id, event]));
+  return new Set(eventMap.values());
+}
+
+async function fetchEventsWithTimeout(filter) {
+  const fetchPromise = fetchEvents(filter);
   if (!Number.isFinite(FETCH_TIMEOUT_MS) || FETCH_TIMEOUT_MS <= 0) {
     return fetchPromise;
   }
@@ -27,68 +48,42 @@ async function fetchEventsWithTimeout(filter, opts) {
   ]);
 }
 
-export function getNdk() {
-  return ndk;
-}
-
 export async function connectToNostr(nostrPrivateKey) {
   appLog.info('Connecting to Nostr relays...');
 
-  const ndkOptions = {
-    initialValidationRatio: 1.0,
-    lowestValidationRatio: 1.0,
-    explicitRelayUrls,
-  };
-
   if (nostrPrivateKey) {
-    ndkOptions.signer = new NDKPrivateKeySigner(nostrPrivateKey);
+    secretKey = toSecretKey(nostrPrivateKey);
   } else {
     appLog.info('No Nostr private key provided; connected in read-only mode');
   }
 
-  ndk = new NDK(ndkOptions);
+  pool = new SimplePool();
+  await Promise.allSettled(eventRelayUrls.map(async (url) => {
+    try {
+      await pool.ensureRelay(url, { connectionTimeout: 2000 });
+      appLog.info(`Connected to relay: ${url}`);
+    } catch (error) {
+      appLog.error(`Relay error (${url}):`, error);
+    }
+  }));
 
-  ndk.pool.on('relay:connect', (relay) => {
-    appLog.info(`Connected to relay: ${relay.url}`);
-  });
-
-  ndk.pool.on('relay:disconnect', (relay) => {
-    appLog.info(`Disconnected from relay: ${relay.url}`);
-  });
-
-  ndk.pool.on('relay:error', (relay, error) => {
-    appLog.error(`Relay error (${relay.url}):`, error);
-  });
-
-  await ndk.connect(2000);
   appLog.info('Successfully connected to Nostr');
 }
 
 export async function disconnectFromNostr() {
-  if (!ndk) return;
-  await Promise.all(
-    Array.from(ndk.pool.relays.values()).map((relay) =>
-      new Promise((resolve) => {
-        relay.disconnect();
-        setTimeout(resolve, 100);
-      })
-    )
-  );
-  ndk = undefined;
+  if (pool) {
+    pool.destroy();
+    pool = null;
+  }
 }
 
 function isWalletScrutinyVerification(event) {
   return getFirstTagValue(event, 'client') === WS_CLIENT_TAG;
 }
 
-/**
- * Fetch published verification events since the given cursor, with pagination.
- * @param {number} since Unix timestamp (seconds)
- * @returns {Promise<Array<import('@nostr-dev-kit/ndk').NDKEvent>>}
- */
 export async function fetchNewVerifications(since) {
-  if (!ndk) {
-    throw new Error('NDK is not initialized. Call connectToNostr() first.');
+  if (!pool) {
+    throw new Error('Nostr pool is not initialized. Call connectToNostr() first.');
   }
 
   const filter = {
@@ -105,7 +100,7 @@ export async function fetchNewVerifications(since) {
 
   while (hasMoreEvents) {
     pageCount++;
-    const pageEvents = await fetchEventsWithTimeout(filter, { closeOnEose: true });
+    const pageEvents = await fetchEventsWithTimeout(filter);
 
     if (pageEvents.size === 0) {
       hasMoreEvents = false;
@@ -131,10 +126,6 @@ export async function fetchNewVerifications(since) {
   return sorted;
 }
 
-/**
- * Build the kind=1 notification payload for a verification event.
- * @param {import('@nostr-dev-kit/ndk').NDKEvent} verificationEvent
- */
 export function buildNotificationForVerification(verificationEvent) {
   const metadata = parseVerificationEvent(verificationEvent);
   if (!metadata) {
@@ -158,25 +149,23 @@ export function buildNotificationForVerification(verificationEvent) {
   };
 }
 
-/**
- * Publish a kind=1 notification for a verification event.
- * @param {import('@nostr-dev-kit/ndk').NDKEvent} verificationEvent
- * @returns {Promise<string>} Published note event id
- */
 export async function publishNotification(verificationEvent) {
-  if (!ndk) {
-    throw new Error('NDK is not initialized. Call connectToNostr() first.');
+  if (!pool) {
+    throw new Error('Nostr pool is not initialized. Call connectToNostr() first.');
   }
 
   const { content, tags } = buildNotificationForVerification(verificationEvent);
 
-  const note = new NDKEvent(ndk, {
+  if (!secretKey) {
+    throw new Error('No Nostr private key; cannot sign the notification');
+  }
+  const signed = finalizeEvent({
     kind: 1,
     content,
     tags,
-  });
-
-  await note.publish();
+    created_at: Math.floor(Date.now() / 1000),
+  }, secretKey);
+  await Promise.allSettled(pool.publish(eventRelayUrls, signed));
   appLog.info(`Published kind=1 notification for verification ${verificationEvent.id}`);
-  return note.id;
+  return signed.id;
 }

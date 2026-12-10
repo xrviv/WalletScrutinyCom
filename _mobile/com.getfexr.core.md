@@ -1,7 +1,7 @@
 ---
 title: Fexr Wallet for Self-Custody
-date: 2025-02-13
-website: https://getfexr.com
+date: 2026-10-30
+website: https://fexr.io
 redirect_from:
 - /android/com.getfexr.core/
 android:
@@ -9,9 +9,8 @@ android:
   users: 100
   appCountry: us
   released: 2022-06-08
-  updated: 2026-06-16
-  version: 3.6.01
-  icon: com.getfexr.core.png
+  updated: 2026-10-08
+  version: 3.7.1
   meta: fewusers
   verdict: wip
   developerName: Fexr

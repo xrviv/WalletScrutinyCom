@@ -7,8 +7,8 @@ authors:
 - leo
 released: 2020-12-20
 discontinued: 
-updated: 2025-02-05
-version: 0.8.6
+updated: 2026-07-08
+version: 0.8.7
 binaries: https://github.com/SeedSigner/seedsigner/releases
 dimensions: 
 weight: 
@@ -19,17 +19,32 @@ shop: https://btc-hardware-solutions.square.site/product/orange_pill_kit/6?cs=tr
 country: US
 price: 93USD
 repository: https://github.com/SeedSigner/seedsigner
-icon: seedsigner.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-06-30
+date: 2026-12-10
 signer: 
 twitter: SeedSigner
 social:
 - https://t.me/joinchat/GHNuc_nhNQjLPWsS
 - https://snort.social/p/npub17tyke9lkgxd98ruyeul6wt3pj3s9uxzgp9hxu5tsenjmweue6sqq4y3mgl
-builds: 
+builds:
+- arch: pi0
+  types:
+    img:
+    - seedsigner_os.*.pi0.img
+- arch: pi02w
+  types:
+    img:
+    - seedsigner_os.*.pi02w.img
+- arch: pi2
+  types:
+    img:
+    - seedsigner_os.*.pi2.img
+- arch: pi4
+  types:
+    img:
+    - seedsigner_os.*.pi4.img
 features:
 - selfBuild
 - airGapped

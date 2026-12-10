@@ -1,7 +1,6 @@
 ---
-wsId: btccLite
 title: 'BTCC Lite: Trade BTC & ETH'
-date: 2023-08-23
+date: 2026-10-30
 authors:
 - danny
 website: https://h5.btpiccdn.com/en-US/article/Customer_Service2
@@ -19,10 +18,9 @@ android:
   users: 500000
   appCountry: us
   released: 2022-11-17
-  updated: 2026-04-14
-  version: 3.5.41
-  reviews: 85
-  icon: com.btcc.BTCCReactNative.jpg
+  updated: 2026-08-24
+  version: 3.5.45
+  reviews: 88
   meta: ok
   verdict: custodial
   developerName: BTCC international
@@ -31,10 +29,9 @@ iphone:
   idd: '1195786666'
   appCountry: us
   released: 2017-01-20
-  updated: 2026-01-26
-  version: 3.5.40
-  reviews: 189
-  icon: com.btcc.BTCCReactNative.jpg
+  updated: 2026-08-27
+  version: 3.5.45
+  reviews: 193
   meta: ok
   verdict: custodial
   developerName: BTCC Limited
@@ -92,4 +89,4 @@ As an official lite version of the app, this is also a **custodial** and therefo
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

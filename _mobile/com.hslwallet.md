@@ -1,6 +1,6 @@
 ---
 title: HSL Wallet
-date: 2026-05-21
+date: 2026-10-30
 website: http://www.hamilton-systems.io
 redirect_from:
 - /android/com.hslwallet/
@@ -9,10 +9,9 @@ android:
   users: 50
   appCountry: us
   released: 2021-08-04
-  updated: 2024-07-29
-  version: 7.7.2
-  icon: com.hslwallet.png
-  meta: stale
+  updated: 2026-08-03
+  version: 7.14.84
+  meta: fewusers
   verdict: wip
   developerName: Hamilton Systems
 

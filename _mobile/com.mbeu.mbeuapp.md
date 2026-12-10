@@ -1,7 +1,6 @@
 ---
-wsId: mercadoPortugal
-title: Mercado Bitcoin Portugal
-date: 2026-02-25
+title: MB Portugal
+date: 2026-10-30
 authors:
 - danny
 website: https://mercadobitcoin.pt/
@@ -18,9 +17,8 @@ android:
   appId: com.mbeu.mbeuapp
   users: 10000
   appCountry: us
-  updated: 2026-06-09
-  version: 2.3.0
-  icon: com.mbeu.mbeuapp.png
+  updated: 2026-09-24
+  version: 2.7.2
   meta: ok
   verdict: custodial
   developerName: Smart Token Lda
@@ -29,10 +27,9 @@ iphone:
   idd: '6468321511'
   appCountry: pt
   released: 2024-03-05
-  updated: 2026-05-07
-  version: 2.1.1
-  reviews: 46
-  icon: com.mbeu.mbeuapp.jpg
+  updated: 2026-09-24
+  version: 2.7.2
+  reviews: 53
   meta: ok
   verdict: custodial
   developerName: Smart Token, Lda
@@ -63,4 +60,4 @@ This service is **custodial**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

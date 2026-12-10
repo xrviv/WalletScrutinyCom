@@ -1,7 +1,6 @@
 ---
-wsId: zedPayExchange
 title: Zed-Pay
-date: 2023-08-16
+date: 2026-10-30
 authors:
 - danny
 website: https://zed-pay.com
@@ -24,8 +23,7 @@ android:
   released: 2022-10-25
   updated: 2026-05-14
   version: 2.0.0
-  icon: com.zedpay.app.android.png
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: ZedPay Company
 iphone:
@@ -36,8 +34,7 @@ iphone:
   updated: 2026-05-05
   version: '1.7'
   reviews: 4
-  icon: com.zed-pay.app.ios.jpg
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: ZEDPAY
 
@@ -83,4 +80,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

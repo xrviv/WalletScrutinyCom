@@ -1,14 +1,15 @@
 ---
 title: Trezor Safe 3
 appId: trezorSafe3
+bitcoinOrgId: trezorsafe3
 authors:
 - danny
 - leo
 - keraliss
 released: 2023-10-12
 discontinued: 
-updated: 2026-06-17
-version: 2.12.1
+updated: 2026-09-15
+version: 2.12.5
 binaries: https://github.com/trezor/data/tree/master/firmware/t2b1
 dimensions:
 - 59
@@ -22,11 +23,10 @@ shop: https://trezor.io/trezor-safe-3
 country: CZ
 price: 79USD
 repository: https://github.com/trezor/trezor-firmware
-icon: trezorSafe3.png
 bugbounty: https://trezor.io/learn/a/how-to-report-an-issue
 meta: ok
 verdict: sourceavailable
-date: 2025-09-11
+date: 2026-10-30
 signer: 
 twitter: trezor
 social:

@@ -1,7 +1,6 @@
 ---
-wsId: bitexenGlobal
 title: Bitexen Global
-date: 2023-09-06
+date: 2026-10-30
 authors:
 - danny
 website: https://global.bitexen.com/
@@ -17,9 +16,8 @@ android:
   appId: com.bitexenglobal.exchangeapp
   users: 100000
   appCountry: us
-  updated: 2026-06-13
-  version: '2.22'
-  icon: com.bitexenglobal.exchangeapp.png
+  updated: 2026-08-17
+  version: '2.26'
   meta: ok
   verdict: custodial
   developerName: Bitexen Teknoloji A.Ş.
@@ -28,10 +26,9 @@ iphone:
   idd: '1634643482'
   appCountry: az
   released: 2022-09-30
-  updated: 2026-06-16
-  version: '2.27'
+  updated: 2026-08-07
+  version: '2.33'
   reviews: 1
-  icon: com.bitexenglobal.exchangeapp.jpg
   meta: ok
   verdict: custodial
   developerName: Bitexen Europe UAB
@@ -64,4 +61,4 @@ This makes the app **non-verifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

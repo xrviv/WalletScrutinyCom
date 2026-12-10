@@ -1,7 +1,6 @@
 ---
-wsId: switchere
 title: 'Switchere: Buy & Sell Crypto'
-date: 2025-08-04
+date: 2026-10-30
 authors:
 - danny
 website: https://switchere.com/
@@ -21,10 +20,9 @@ android:
   users: 100000
   appCountry: us
   released: 2021-11-15
-  updated: 2025-10-13
-  version: 1.1.26
-  reviews: 48
-  icon: com.switchere.switchere.png
+  updated: 2026-08-18
+  version: 1.1.31
+  reviews: 50
   meta: ok
   verdict: custodial
   developerName: Switchere
@@ -33,11 +31,10 @@ iphone:
   idd: '1550289857'
   appCountry: us
   released: 2021-11-15
-  updated: 2024-08-08
-  version: 1.1.24
-  reviews: 78
-  icon: com.switchere.switchere.jpg
-  meta: stale
+  updated: 2026-08-04
+  version: 1.1.30
+  reviews: 77
+  meta: ok
   verdict: custodial
   developerName: SH EUROPE UAB
 
@@ -65,4 +62,4 @@ We verified that the app can receive and send BTC. We did not find an option to 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

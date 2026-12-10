@@ -1,7 +1,6 @@
 ---
-wsId: TeroxxWallet
 title: Teroxx
-date: 2021-11-15
+date: 2026-10-30
 authors:
 - danny
 website: https://www.teroxx.com/
@@ -11,12 +10,11 @@ redirect_from:
 - /iphone/Teroxx/
 android:
   appId: com.teroxx
-  users: 1000
+  users: 5000
   appCountry: us
   released: 2019-08-26
   updated: 2026-06-17
   version: 3.0.56
-  icon: com.teroxx.png
   meta: ok
   verdict: custodial
   developerName: Teroxx
@@ -25,10 +23,9 @@ iphone:
   idd: '1476828111'
   appCountry: us
   released: 2019-09-06
-  updated: 2026-06-18
-  version: 3.0.50
+  updated: 2026-06-23
+  version: 3.0.51
   reviews: 1
-  icon: Teroxx.jpg
   meta: ok
   verdict: custodial
   developerName: Teroxx Worldwide UAB
@@ -59,4 +56,4 @@ This is a **custodial** service which makes the app **not verifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

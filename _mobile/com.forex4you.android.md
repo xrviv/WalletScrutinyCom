@@ -1,7 +1,6 @@
 ---
-wsId: forex4you
 title: Markets4you - Online Trading
-date: 2021-11-01
+date: 2026-10-30
 authors:
 - danny
 website: https://www.markets4you.com/en/
@@ -16,10 +15,9 @@ android:
   users: 100000
   appCountry: th
   released: 2015-10-06
-  updated: 2026-06-16
-  version: 6.24.0
-  reviews: 266
-  icon: com.forex4you.android.png
+  updated: 2026-08-27
+  version: 6.28.0
+  reviews: 269
   meta: ok
   verdict: nosendreceive
   developerName: E-Global Trade & Finance Group Inc.
@@ -28,11 +26,10 @@ iphone:
   idd: 1008039704
   appCountry: th
   released: 2015-10-11
-  updated: 2026-03-27
-  version: 6.22.0
-  reviews: 993
-  icon: com.forex4you.ios.jpg
-  meta: ok
+  updated: 2026-06-19
+  version: 6.23.0
+  reviews: 937
+  meta: removed
   verdict: nosendreceive
   developerName: E-Global Trade & Finance Group, Inc.
 
@@ -84,4 +81,4 @@ Furthermore, the support did not specifically point to a web page indicating suc
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

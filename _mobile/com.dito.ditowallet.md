@@ -1,6 +1,6 @@
 ---
 title: DitoBanx Wallet Personas
-date: 2026-02-25
+date: 2026-10-30
 authors:
 - danny
 website: https://ditobanx.com/
@@ -15,10 +15,9 @@ android:
   users: 10000
   appCountry: us
   released: 2023-01-03
-  updated: 2026-05-08
-  version: 3.0.18
-  reviews: 38
-  icon: com.dito.ditowallet.png
+  updated: 2026-08-24
+  version: 3.0.20
+  reviews: 40
   meta: ok
   verdict: custodial
   developerName: DitoBanx

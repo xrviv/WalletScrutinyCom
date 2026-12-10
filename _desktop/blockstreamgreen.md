@@ -6,18 +6,17 @@ authors:
 - danny
 released: 2020-05-21
 discontinued: 
-updated: 2026-06-17
-version: 3.4.1
+updated: 2026-09-21
+version: 3.6.0
 binaries: 
 provider: Blockstream
 providerWebsite: https://blockstream.com/
 website: https://blockstream.com/green/
 repository: https://github.com/Blockstream/green_qt
-icon: blockstreamgreen.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-08-06
+date: 2026-10-30
 twitter: Blockstream
 social: 
 builds:

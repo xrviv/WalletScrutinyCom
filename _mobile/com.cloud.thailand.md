@@ -1,7 +1,6 @@
 ---
-wsId: binanceTh
 title: 'Binance TH: Bitcoin and Crypto'
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://www.binance.th/en
@@ -13,10 +12,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2023-10-31
-  updated: 2026-06-10
-  version: 1.56.1
-  reviews: 4
-  icon: com.cloud.thailand.jpg
+  updated: 2026-09-28
+  version: 1.66.0
+  reviews: 5
   meta: ok
   verdict: custodial
   developerName: Gulf Binance
@@ -25,10 +23,9 @@ iphone:
   idd: '6450774618'
   appCountry: th
   released: 2023-11-21
-  updated: 2026-06-10
-  version: 1.57.0
-  reviews: 16191
-  icon: com.tiger.cloudbase.thailand.jpg
+  updated: 2026-10-14
+  version: 1.67.0
+  reviews: 18141
   meta: ok
   verdict: custodial
   developerName: Gulf Binance Company Limited
@@ -55,4 +52,4 @@ This is a **custodial** service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

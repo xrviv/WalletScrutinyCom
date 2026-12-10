@@ -1,7 +1,7 @@
 ---
 title: Jade
 appId: blockstreamjade
-bitcoinOrgId: jade
+bitcoinOrgId: jadeclassic
 authors:
 - kiwilamb
 - leo
@@ -9,8 +9,8 @@ authors:
 - keraliss
 released: 2021-01-01
 discontinued: 
-updated: 2026-04-29
-version: 1.0.40
+updated: 2026-08-21
+version: 1.0.41
 binaries: https://jadefw.blockstream.com/bin/jade/index.json
 dimensions:
 - 24
@@ -24,11 +24,10 @@ shop: https://store.blockstream.com/products/blockstream-jade-hardware-wallet
 country: CA
 price: 79USD
 repository: https://github.com/Blockstream/jade
-icon: blockstreamjade.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-08-04
+date: 2026-10-30
 signer: 
 twitter: Blockstream
 social:
@@ -37,8 +36,15 @@ social:
 - https://t.me/blockstream
 - https://www.youtube.com/channel/UCZNt3fZazX9cwWcC9vjDJ4Q
 builds:
-- arch: arm
-  types: jade
+- arch: esp32
+  # One key per --type of blockstreamjade_build.sh, so ABS starts one job per variant. Patterns stay
+  # empty: Jade 1.0 (bin/jade) and Jade 1.1 (bin/jade1.1) publish files with the same names
+  # (<version>_ble|noradio_<size>_fw.bin), so a pattern could hand a 1.1 file to a 1.0 job.
+  types:
+    jade-ble: []
+    jade-noradio: []
+    jade1.1-ble: []
+    jade1.1-noradio: []
 features:
 - camera
 - foss

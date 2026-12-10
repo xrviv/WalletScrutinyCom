@@ -1,7 +1,6 @@
 ---
-wsId: 99Pay
 title: 99Pay
-date: 2021-12-26
+date: 2026-10-30
 authors:
 - leo
 twitter: voude99
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/com.pay99/
 android:
   appId: com.pay99.wallet
-  users: 1000000
+  users: 5000000
   appCountry: br
   released: 2021-09-23
-  updated: 2026-06-04
-  version: 8.4.64
-  reviews: 9885
-  icon: com.pay99.wallet.png
+  updated: 2026-09-23
+  version: 8.4.96
+  reviews: 10082
   meta: ok
   verdict: nosendreceive
   developerName: 99 Tecnologia LTDA
@@ -29,10 +27,9 @@ iphone:
   idd: 1588184260
   appCountry: br
   released: 2021-10-02
-  updated: 2026-06-05
-  version: 8.4.64
-  reviews: 1983
-  icon: com.pay99.jpg
+  updated: 2026-10-08
+  version: 8.4.96
+  reviews: 2000
   meta: ok
   verdict: nosendreceive
   developerName: 99Pay S.A
@@ -54,4 +51,4 @@ speculation on the price of bitcoin.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

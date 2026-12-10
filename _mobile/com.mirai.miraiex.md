@@ -1,7 +1,6 @@
 ---
-wsId: firiMirai
 title: Firi - Buy Bitcoin & Ethereum
-date: 2025-11-19
+date: 2026-10-30
 authors:
 - danny
 website: https://firi.com
@@ -17,9 +16,8 @@ android:
   appId: com.mirai.miraiex
   users: 100000
   appCountry: us
-  updated: 2026-05-05
-  version: 3.7.1
-  icon: com.mirai.miraiex.png
+  updated: 2026-09-25
+  version: 4.0.3
   meta: ok
   verdict: custodial
   developerName: Firi
@@ -28,10 +26,9 @@ iphone:
   idd: '1542108249'
   appCountry: 'no'
   released: 2021-01-09
-  updated: 2026-05-05
-  version: 3.7.1
-  reviews: 10267
-  icon: com.mirai.miraiex.jpg
+  updated: 2026-09-25
+  version: 4.0.3
+  reviews: 10310
   meta: ok
   verdict: custodial
   developerName: Firi AS
@@ -60,4 +57,4 @@ This service is **custodial**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

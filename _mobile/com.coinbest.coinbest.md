@@ -1,7 +1,6 @@
 ---
-wsId: coinbest
 title: 暗号資産取引ならOSL Japan
-date: 2025-02-24
+date: 2026-10-30
 authors:
 - danny
 website: https://osl.com/jp
@@ -13,9 +12,8 @@ android:
   users: 1000
   appCountry: us
   released: 2021-05-17
-  updated: 2026-01-30
-  version: 4.2.2
-  icon: com.coinbest.coinbest.png
+  updated: 2026-09-21
+  version: 4.2.5
   meta: ok
   verdict: custodial
   developerName: 暗号資産取引ならOSL Japan
@@ -24,10 +22,9 @@ iphone:
   idd: '1512389431'
   appCountry: jp
   released: 2021-03-23
-  updated: 2026-01-19
-  version: 4.1.7
+  updated: 2026-09-24
+  version: 4.2.0
   reviews: 12
-  icon: com.coinbest.bitcoinbestkk.jpg
   meta: ok
   verdict: custodial
   developerName: OSL Japan Limited
@@ -80,4 +77,4 @@ This tells us that the service is a **custodial** service. Meanwhile, the 403 er
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

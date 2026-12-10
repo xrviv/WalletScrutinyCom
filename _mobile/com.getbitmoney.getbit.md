@@ -1,7 +1,6 @@
 ---
-wsId: getbit
 title: GetBit
-date: 2026-05-27
+date: 2026-10-30
 authors:
 - danny
 website: https://www.getbit.money
@@ -16,9 +15,8 @@ android:
   users: 1000
   appCountry: us
   released: 2023-01-16
-  updated: 2026-06-16
-  version: 2.00.63
-  icon: com.getbitmoney.getbit.png
+  updated: 2026-09-22
+  version: 2.00.76
   meta: ok
   verdict: custodial
   developerName: GetBit
@@ -27,10 +25,9 @@ iphone:
   idd: '6748333458'
   appCountry: in
   released: 2025-09-08
-  updated: 2026-06-16
-  version: 2.0.65
-  reviews: 12
-  icon: in.getbitmoney.getbit.jpg
+  updated: 2026-09-02
+  version: 2.0.75
+  reviews: 15
   meta: ok
   verdict: custodial
   developerName: REMIZO TECHNOLOGIES INDIA PRIVATE LIMITED
@@ -57,4 +54,4 @@ GetBit is a **custodial** Bitcoin broker, not a wallet. Investigation stops here
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

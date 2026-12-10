@@ -1,7 +1,6 @@
 ---
-wsId: byteWallet
 title: ByteVault
-date: 2023-05-05
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bytefederal.com
@@ -23,10 +22,9 @@ android:
   users: 10000
   appCountry: us
   released: 2021-07-20
-  updated: 2025-10-02
+  updated: 2026-09-24
   version: VARY
   reviews: 54
-  icon: io.bytewallet.bytewallet.png
   meta: ok
   verdict: nosource
   developerName: Byte Federal, Inc
@@ -35,10 +33,9 @@ iphone:
   idd: '1569062610'
   appCountry: us
   released: 2021-07-27
-  updated: 2025-10-02
-  version: 1.7.0.2
-  reviews: 48
-  icon: com.bytefederal.bytewallet.jpg
+  updated: 2026-09-25
+  version: 1.7.0.7
+  reviews: 47
   meta: ok
   verdict: nosource
   developerName: Byte Federal, Inc.
@@ -77,7 +74,7 @@ It claims to be non-custodial, which means that the private keys would be under 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="The Lightning Network is supported as well!" source="Store" %}
 

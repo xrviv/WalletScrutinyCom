@@ -1,6 +1,6 @@
 ---
 title: 'Elegro: multi-currency wallet'
-date: 2020-12-14
+date: 2026-10-30
 authors:
 - leo
 website: https://elegro.eu/
@@ -16,10 +16,9 @@ android:
   users: 10000
   appCountry: us
   released: 2018-11-09
-  updated: 2026-06-11
-  version: 5.5.2
+  updated: 2026-07-01
+  version: 5.5.6
   reviews: 1
-  icon: paydeepp.elegro.io.jpg
   meta: ok
   verdict: custodial
   developerName: Niko Technologies

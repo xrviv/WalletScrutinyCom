@@ -1,7 +1,6 @@
 ---
-wsId: onekeySo.new
-title: 'OneKey Wallet: Bitcoin & Web3'
-date: 2025-07-21
+title: 'OneKey: Bitcoin & Stocks'
+date: 2026-12-09
 authors:
 - danny
 website: https://onekey.so
@@ -26,12 +25,11 @@ android:
   users: 100000
   appCountry: us
   released: 2022-04-27
-  updated: 2026-06-14
-  version: 6.4.0
-  reviews: 95
-  icon: so.onekey.app.wallet.png
+  updated: 2026-10-10
+  version: 6.6.1
+  reviews: 100
   meta: ok
-  verdict: sourceavailable
+  verdict: obfuscated
   developerName: ONEKEY LIMITED
   repository: https://github.com/OneKeyHQ/app-monorepo
 iphone:
@@ -39,16 +37,53 @@ iphone:
   idd: '1609559473'
   appCountry: us
   released: 2022-04-27
-  updated: 2026-06-17
-  version: 6.4.0
-  reviews: 684
-  icon: so.onekey.wallet.jpg
+  updated: 2026-10-10
+  version: 6.6.1
+  reviews: 680
   meta: ok
   verdict: sourceavailable
   developerName: ONEKEY LIMITED
   repository: https://github.com/OneKeyHQ/app-monorepo
 
 ---
+
+## Verdict Change 2026-12-09
+
+The Android app's verdict changes from **source available** to **obfuscated**.
+
+Starting with version 6.8.0, OneKey compiles its Android release with code
+shrinking and obfuscation (R8) turned on. Most of the app's Java and Kotlin
+code now ships under meaningless names, which makes the binary much harder to
+audit. We accept obfuscation only from apps whose build we can reproduce, and
+this app's build is not reproducible.
+
+**Evidence:**
+
+- In the source, `apps/mobile/android/app/build.gradle` at tag `v6.8.0` now
+  defaults `android.enableProguardInReleaseBuilds` to `true` (line 157). At
+  `v6.6.4` the default was `false`.
+- The new `proguard-rules.pro` says: "build.gradle enables shrinking,
+  obfuscation, and optimization".
+- In the 6.8.0 Google Play `base.apk` (SHA-256
+  `db6520a60ebc6df7387ef160a0de53cea8bbcac49fab8070809fa8ab544c5e37`),
+  11,963 of 18,938 classes have no package and names like `Lzza;` or `La01;`.
+- In the 6.6.4 GitHub release APK, 14 of 63,741 classes looked like that.
+- OneKey's own `so.onekey` classes: 80 kept their names in 6.6.4, only 17 in
+  6.8.0.
+- The build is not reproducible: our 6.6.4 verification
+  (`3bcbb17bf009b541b9346e91213268ed85d1a67bbab0bd4aee5a5226fe6e6a0e`) is
+  **not reproducible**, because `lib/arm64-v8a/libkeys.so` is built from a
+  private secret only OneKey's CI has.
+- 6.8.0 still ships `libkeys.so`, and the upstream `release-android.yml` at
+  `v6.8.0` still has its "Setup keys secret" step.
+
+The wallet logic itself lives in the JavaScript (Hermes) bundle, which is not
+obfuscated beyond normal minification. The obfuscation affects the Android code
+around it.
+
+The iPhone verdict is unchanged.
+
+## Previous Review 2026-10-30
 
 ## Android
 
@@ -127,7 +162,7 @@ The Android App's verdict is now **source available** and is **for verification*
 
 The iPhone app remains non-verifiable because all apps distributed through the Apple App Store are re-signed and encrypted by Apple before delivery to users. This process alters the original binary, making it impossible to directly compare the published app with a version built from source code. As a result, researchers and users cannot independently verify that the code released by developers matches the app actually installed on iOS devices.
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="fingerprint" quote="Multiple protection layers: App password, biometrics, and hardware wallet integration" source="Store" %}
 

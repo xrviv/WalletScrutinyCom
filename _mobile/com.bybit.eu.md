@@ -1,7 +1,6 @@
 ---
-wsId: bybitEU
 title: 'Bybit.eu: Buy Bitcoin & Crypto'
-date: 2025-11-13
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bybit.eu/help-center
@@ -14,11 +13,10 @@ redirect_from:
 - /iphone/com.bybit.eu/
 android:
   appId: com.bybit.eu
-  users: 100000
+  users: 500000
   appCountry: us
-  updated: 2026-06-12
-  version: 5.19.0
-  icon: com.bybit.eu.png
+  updated: 2026-09-18
+  version: 5.21.10
   meta: ok
   verdict: custodial
   developerName: Bybit EU GmbH
@@ -27,10 +25,9 @@ iphone:
   idd: '6745866031'
   appCountry: gr
   released: 2025-07-14
-  updated: 2026-06-12
-  version: 5.19.0
-  reviews: 175
-  icon: com.bybit.eu.jpg
+  updated: 2026-09-19
+  version: 5.21.10
+  reviews: 223
   meta: ok
   verdict: custodial
   developerName: Bybit EU GmbH
@@ -59,7 +56,7 @@ This app is **custodial.**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="buyWithCC" quote="Credit and debit cards" source="Store" comment="Store description explicitly lists credit and debit cards as payment methods for buying Bitcoin." %}
 

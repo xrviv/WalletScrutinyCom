@@ -26,6 +26,7 @@ export function initDb() {
       type TEXT NOT NULL,
       verificationId TEXT NOT NULL,
       buildScriptEventId TEXT NOT NULL,
+      assetKey TEXT NOT NULL DEFAULT '',
       endResult TEXT NOT NULL,
       createdAt TEXT DEFAULT (datetime('now')),
       updatedAt TEXT DEFAULT (datetime('now'))
@@ -35,57 +36,62 @@ export function initDb() {
     CREATE INDEX IF NOT EXISTS idx_verifications_verification_id
       ON verifications(verificationId);
   `);
+  // Databases created before assetKey existed. Their rows keep assetKey = ''
+  // and only ever match lookups that have no asset (release builds).
+  const columns = db.prepare('PRAGMA table_info(verifications)').all();
+  if (!columns.some(column => column.name === 'assetKey')) {
+    db.exec("ALTER TABLE verifications ADD COLUMN assetKey TEXT NOT NULL DEFAULT ''");
+  }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_verifications_asset_key
+      ON verifications(appId, platform, assetKey);
+  `);
   return db;
 }
 
-/**
- * Get the database instance. Calls initDb() if not yet initialized.
- * @returns {Database.Database}
- */
-export function getDb() {
+function getDb() {
   return initDb();
 }
 
+// assetKey identifies the exact file set of an asset build (see
+// getAssetAttemptKey). Release builds have no asset and use ''.
+function withAssetKey(row) {
+  return { ...row, assetKey: row.assetKey ?? '' };
+}
+
+// An asset build is the same build when it is for the same file set, whatever
+// version tag the registration claims; the same version can be registered with
+// different files (e.g. another language split). Release builds have no files,
+// so they are keyed by version.
+// Rows of runs that ABS tries again later (see getRetryTries).
+export const RETRIED_END_RESULTS = ['outage', 'no_verdict'];
+
+const SAME_TARGET = `
+      ((@assetKey = '' AND assetKey = '' AND version = @version)
+        OR (@assetKey <> '' AND assetKey = @assetKey))`;
+
 /**
  * Insert a new verification record.
- * @param {Object} row - { appId, platform, version, arch, type, verificationId, buildScriptEventId, endResult }
+ * @param {Object} row - { appId, platform, version, arch, type, verificationId, buildScriptEventId, assetKey?, endResult }
  * @returns {number} The inserted row id
  */
 export function insert(row) {
   const database = getDb();
   const stmt = database.prepare(`
-    INSERT INTO verifications (appId, platform, version, arch, type, verificationId, buildScriptEventId, endResult)
-    VALUES (@appId, @platform, @version, @arch, @type, @verificationId, @buildScriptEventId, @endResult)
+    INSERT INTO verifications (appId, platform, version, arch, type, verificationId, buildScriptEventId, assetKey, endResult)
+    VALUES (@appId, @platform, @version, @arch, @type, @verificationId, @buildScriptEventId, @assetKey, @endResult)
   `);
-  const result = stmt.run(row);
+  const result = stmt.run(withAssetKey(row));
   return result.lastInsertRowid;
 }
 
 /**
- * Find a verification by its primary key id.
- * @param {number} id
- * @returns {Object|undefined}
- */
-export function findById(id) {
-  const database = getDb();
-  const stmt = database.prepare('SELECT * FROM verifications WHERE id = ?');
-  return stmt.get(id);
-}
-
-/**
- * Find a verification by verificationId.
- * @param {string} verificationId
- * @returns {Object|undefined}
- */
-export function findByVerificationId(verificationId) {
-  const database = getDb();
-  const stmt = database.prepare('SELECT * FROM verifications WHERE verificationId = ?');
-  return stmt.get(verificationId);
-}
-
-/**
  * Find a queued or errored verification attempt with the same build inputs.
- * @param {Object} row - { appId, platform, version, arch, type, verificationId, buildScriptEventId }
+ * Release builds (no assetKey) are also matched when they finished with a
+ * verdict: their target is the version itself, so nothing new can turn up and
+ * rebuilding it every cycle would only republish the same result. Only
+ * 'interrupted', 'outage' and 'no_verdict' release attempts are retried.
+ * @param {Object} row - { appId, platform, version, arch, type, verificationId, buildScriptEventId, assetKey? }
  * @returns {Object|undefined}
  */
 export function findQueuedOrErroredSimilarAttempt(row) {
@@ -95,67 +101,92 @@ export function findQueuedOrErroredSimilarAttempt(row) {
     FROM verifications
     WHERE appId = @appId
       AND platform = @platform
-      AND version = @version
+      AND ${SAME_TARGET}
       AND arch = @arch
       AND type = @type
       AND verificationId = @verificationId
       AND buildScriptEventId = @buildScriptEventId
-      AND endResult IN ('queued', 'error')
+      AND (endResult IN ('queued', 'error')
+        OR (@assetKey = '' AND endResult NOT IN ('interrupted', 'outage', 'no_verdict')))
     ORDER BY id DESC
     LIMIT 1
   `);
-  return stmt.get(row);
+  return stmt.get(withAssetKey(row));
 }
 
 /**
- * Find the latest failed attempt that used a given build script event.
- * @param {string} buildScriptEventId
+ * Find the latest failed attempt that used a given build script event for the
+ * same build target (app, platform, arch, type, and the asset's file set or,
+ * for release builds, the version). A script that failed for one wallet
+ * version or file set must still be tried for another.
+ * @param {Object} row - { appId, platform, version, arch, type, buildScriptEventId, assetKey? }
  * @returns {Object|undefined}
  */
-export function findErroredAttemptByBuildScriptEventId(buildScriptEventId) {
+export function findErroredAttemptForBuildScript(row) {
   const database = getDb();
   const stmt = database.prepare(`
     SELECT *
     FROM verifications
-    WHERE buildScriptEventId = ?
+    WHERE appId = @appId
+      AND platform = @platform
+      AND ${SAME_TARGET}
+      AND arch = @arch
+      AND type = @type
+      AND buildScriptEventId = @buildScriptEventId
       AND endResult = 'error'
     ORDER BY id DESC
     LIMIT 1
   `);
-  return stmt.get(buildScriptEventId);
+  return stmt.get(withAssetKey(row));
 }
 
 /**
- * Find all verifications, optionally filtered by appId and/or platform.
- * @param {Object} [options] - { appId?, platform?, limit?, offset? }
- * @returns {Object[]}
+ * How often in a row a build script's run on the same build target ended
+ * without a final result and is to be tried again: a package-server outage
+ * (endResult 'outage', see outage-retry.mjs) or no verdict ('no_verdict', see
+ * holdBackNoVerdict). Both count together, so the two retries cannot add up
+ * to more runs than one of them allows. Also when the last of those runs
+ * ended. Runs still queued or interrupted by a restart neither count nor
+ * break the row; any other result does.
+ * @param {Object} row - { appId, platform, version, arch, type, buildScriptEventId, assetKey? }
+ * @returns {{ tries: number, lastRetryAt: number|null }} lastRetryAt in ms
  */
-export function findAll(options = {}) {
+export function getRetryTries(row) {
   const database = getDb();
-  const { appId, platform, limit, offset } = options;
-  let sql = 'SELECT * FROM verifications WHERE 1=1';
-  const params = [];
+  const rows = database.prepare(`
+    SELECT endResult, updatedAt
+    FROM verifications
+    WHERE appId = @appId
+      AND platform = @platform
+      AND ${SAME_TARGET}
+      AND arch = @arch
+      AND type = @type
+      AND buildScriptEventId = @buildScriptEventId
+      AND endResult NOT IN ('queued', 'interrupted')
+    ORDER BY id DESC
+  `).all(withAssetKey(row));
+  const firstOther = rows.findIndex(found => !RETRIED_END_RESULTS.includes(found.endResult));
+  const tries = firstOther === -1 ? rows.length : firstOther;
+  // updatedAt is SQLite's datetime('now'): UTC, 'YYYY-MM-DD HH:MM:SS'.
+  const lastRetryAt = tries > 0 ? Date.parse(`${rows[0].updatedAt.replace(' ', 'T')}Z`) : null;
+  return { tries, lastRetryAt };
+}
 
-  if (appId != null) {
-    sql += ' AND appId = ?';
-    params.push(appId);
-  }
-  if (platform != null) {
-    sql += ' AND platform = ?';
-    params.push(platform);
-  }
-  sql += ' ORDER BY id DESC';
-  if (limit != null) {
-    sql += ' LIMIT ?';
-    params.push(limit);
-  }
-  if (offset != null) {
-    sql += ' OFFSET ?';
-    params.push(offset);
-  }
-
-  const stmt = database.prepare(sql);
-  return stmt.all(...params);
+/**
+ * Mark attempts still flagged as 'queued' as 'interrupted'. Meant to run once at
+ * process start: no job can be queued yet, so any 'queued' row belongs to a
+ * previous process that died before recording a result. Such rows would
+ * otherwise block the same build forever (see findQueuedOrErroredSimilarAttempt).
+ * @returns {number} Number of rows updated
+ */
+export function markStaleQueuedAttemptsAsInterrupted() {
+  const database = getDb();
+  const stmt = database.prepare(`
+    UPDATE verifications
+    SET endResult = 'interrupted', updatedAt = datetime('now')
+    WHERE endResult = 'queued'
+  `);
+  return stmt.run().changes;
 }
 
 /**
@@ -187,15 +218,40 @@ export function update(id, updates) {
 }
 
 /**
- * Delete a verification by id.
+ * List verification attempts for an app, optionally for one version only.
+ * @param {string} appId
+ * @param {string} [version]
+ * @returns {Object[]} Rows, oldest first
+ */
+export function listByApp(appId, version) {
+  const database = getDb();
+  const stmt = database.prepare(`
+    SELECT *
+    FROM verifications
+    WHERE appId = @appId
+      AND (@version IS NULL OR version = @version)
+    ORDER BY id
+  `);
+  return stmt.all({ appId, version: version ?? null });
+}
+
+/**
+ * Get one verification attempt by row id.
+ * @param {number} id
+ * @returns {Object|undefined}
+ */
+export function getById(id) {
+  return getDb().prepare('SELECT * FROM verifications WHERE id = ?').get(id);
+}
+
+/**
+ * Delete one verification attempt by row id, so the ABS no longer treats that
+ * build as already attempted.
  * @param {number} id
  * @returns {number} Number of rows deleted (0 or 1)
  */
 export function deleteById(id) {
-  const database = getDb();
-  const stmt = database.prepare('DELETE FROM verifications WHERE id = ?');
-  const result = stmt.run(id);
-  return result.changes;
+  return getDb().prepare('DELETE FROM verifications WHERE id = ?').run(id).changes;
 }
 
 /**

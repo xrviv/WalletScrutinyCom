@@ -1,6 +1,6 @@
 ---
 title: MonaWallet
-date: 2021-08-17
+date: 2026-10-30
 website: https://monawallet.net
 appCountry: us
 redirect_from:
@@ -13,8 +13,7 @@ iphone:
   updated: 2019-04-10
   version: 2.0.0
   reviews: 1
-  icon: jp.pronama.monawallet.jpg
-  meta: obsolete
+  meta: removed
   verdict: wip
   developerName: Pronama LLC
 

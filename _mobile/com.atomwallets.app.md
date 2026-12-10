@@ -1,7 +1,6 @@
 ---
-wsId: atomCryptoBitcoinWallet
 title: 'Atom: Crypto & USDT Wallet'
-date: 2026-03-05
+date: 2026-10-30
 authors:
 - danny
 website: https://atomwallets.com
@@ -14,9 +13,8 @@ android:
   users: 10000
   appCountry: us
   released: 2025-10-10
-  updated: 2026-05-28
-  version: 2.3.0
-  icon: com.atomwallets.app.png
+  updated: 2026-09-10
+  version: 2.3.8
   meta: ok
   verdict: nosource
   developerName: PayAtom
@@ -25,10 +23,9 @@ iphone:
   idd: '6754027418'
   appCountry: us
   released: 2025-11-07
-  updated: 2026-06-02
-  version: 2.3.1
+  updated: 2026-09-17
+  version: 2.3.8
   reviews: 1
-  icon: ios.atomwallets.com.jpg
   meta: ok
   verdict: nosource
   developerName: Atom Wallets
@@ -49,4 +46,4 @@ We tested the app and successfully exported the seed phrases to an Electrum app.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

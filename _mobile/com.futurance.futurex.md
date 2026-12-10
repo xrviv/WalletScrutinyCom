@@ -1,7 +1,6 @@
 ---
-wsId: fexobitCrypto
 title: 'Fexobit: Kripto Para|BTC|ETH'
-date: 2023-07-01
+date: 2026-10-30
 authors:
 - danny
 website: https://www.fexobit.com/
@@ -20,9 +19,8 @@ android:
   users: 10000
   appCountry: us
   released: 2022-07-07
-  updated: 2026-05-11
-  version: 2.7.6
-  icon: com.futurance.futurex.png
+  updated: 2026-09-17
+  version: 2.8.1
   meta: ok
   verdict: custodial
   developerName: Futurance Kripto Varlık Alım Satım Platformu
@@ -31,15 +29,16 @@ iphone:
   idd: '1583183728'
   appCountry: tr
   released: 2021-10-27
-  updated: 2026-06-17
-  version: 5.9.3
+  updated: 2026-09-15
+  version: 6.0.2
   reviews: 135
-  icon: com.futurance.futurex.jpg
   meta: ok
   verdict: custodial
   developerName: FUTURANCE KRIPTO VARLIK ALIM SATIM PLATFORMU ANONIM SIRKETI
 
 ---
+
+**Update 2026-10-30:** In August 2026 İş Yatırım, the investment arm of Türkiye İş Bankası, bought Futurance, the company behind Fexobit ([Yeniçağ](https://www.yenicaggazetesi.com/is-yatirimdan-dev-kripto-hamlesi-fexobitin-cati-sirketi-futurance-36-milyon-dolara-satin-alindi-1061532h.htm)). Fexobit keeps running under its own name.
 
 ## Android
 
@@ -60,4 +59,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,7 @@
 ---
-wsId: bither
 title: Bither - Bitcoin Wallet
-date: 2025-06-11
+bitcoinOrgId: bither
+date: 2026-10-30
 authors:
 - leo
 - emanuel
@@ -17,7 +17,6 @@ android:
   updated: 2024-11-21
   version: 2.1.7
   reviews: 30
-  icon: net.bither.png
   meta: removed
   verdict: obfuscated
   developerName: getcai
@@ -27,11 +26,10 @@ iphone:
   idd: 899478936
   appCountry: us
   released: 2014-07-25
-  updated: 2024-06-13
-  version: 2.1.4
-  reviews: 61
-  icon: net.bither.jpg
-  meta: obsolete
+  updated: 2026-09-04
+  version: 2.1.5
+  reviews: 62
+  meta: ok
   verdict: obfuscated
   developerName: BITHER Limited
   repository: https://github.com/bither/bither-ios

@@ -17,11 +17,10 @@ shop:
 country: UK
 price: 
 repository: 
-icon: digitalbank.vault.png
 bugbounty: 
 meta: ok
 verdict: vapor
-date: 2022-05-10
+date: 2026-10-30
 signer: 
 twitter: encrygma
 social: 

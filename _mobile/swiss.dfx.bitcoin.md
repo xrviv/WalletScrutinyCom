@@ -1,7 +1,6 @@
 ---
-wsId: dfxBTCTaroWallet
 title: DFX BTC Taro Wallet
-date: 2026-01-03
+date: 2026-10-30
 authors:
 - danny
 website: https://dfx.swiss/
@@ -23,9 +22,8 @@ android:
   users: 1000
   appCountry: us
   released: 2023-09-25
-  updated: 2025-07-23
-  version: 2.0.3
-  icon: swiss.dfx.bitcoin.png
+  updated: 2026-09-04
+  version: 2.0.27
   meta: ok
   verdict: sourceavailable
   developerName: DFX AG
@@ -35,10 +33,9 @@ iphone:
   idd: '6466037617'
   appCountry: jp
   released: 2023-10-03
-  updated: 2025-07-24
-  version: 2.0.3
+  updated: 2026-07-16
+  version: 2.0.18
   reviews: 0
-  icon: swiss.dfx.bitcoin.jpg
   meta: ok
   verdict: sourceavailable
   developerName: DFX AG
@@ -84,7 +81,7 @@ An issue has been opened at [https://github.com/DFXswiss/btc-wallet/issues/167](
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="Lightning Network supported" source="GitHub README" %}
 

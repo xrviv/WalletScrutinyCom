@@ -1,6 +1,6 @@
 ---
-title: Stacked Wallet
-date: 2025-11-10
+title: 'Stacked: Bitcoin Wallet NZ'
+date: 2026-10-30
 website: https://stackedbitcoin.com
 redirect_from:
 - /android/nz.lightningpay.wallet/
@@ -8,12 +8,11 @@ android:
   appId: nz.lightningpay.wallet
   users: 500
   appCountry: us
-  updated: 2026-06-09
-  version: 3.5.2
-  icon: nz.lightningpay.wallet.png
+  updated: 2026-10-02
+  version: 3.12.8
   meta: fewusers
   verdict: wip
-  developerName: Ones and Zeros Technology
+  developerName: Stacked Bitcoin
 
 ---
 

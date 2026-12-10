@@ -1,7 +1,6 @@
 ---
-wsId: xspaCrypto
 title: 'XSPA: Crypto Wallet'
-date: 2025-12-26
+date: 2026-10-30
 authors:
 - danny
 website: https://xspa.ai/
@@ -19,10 +18,9 @@ android:
   users: 5000
   appCountry: us
   released: 2025-08-23
-  updated: 2026-06-10
-  version: 1.0.17
+  updated: 2026-08-07
+  version: 1.0.25
   reviews: 7
-  icon: com.xspa.ai.png
   meta: ok
   verdict: nosource
   developerName: XSPA
@@ -31,10 +29,9 @@ iphone:
   idd: '6749689372'
   appCountry: us
   released: 2025-08-17
-  updated: 2026-06-12
-  version: 1.0.16
-  reviews: 12
-  icon: com.xspa.ai.jpg
+  updated: 2026-08-10
+  version: 1.0.17
+  reviews: 11
   meta: ok
   verdict: nosource
   developerName: XSPA
@@ -59,4 +56,4 @@ Apart from not finding claims regarding source-availability, a search for the ap
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

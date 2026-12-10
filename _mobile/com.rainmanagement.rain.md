@@ -1,7 +1,6 @@
 ---
-wsId: rainfinancial
 title: 'Rain: Buy & Sell Bitcoin'
-date: 2021-10-01
+date: 2026-10-30
 authors:
 - danny
 website: https://rain.com
@@ -18,10 +17,9 @@ android:
   users: 500000
   appCountry: bh
   released: 2018-11-02
-  updated: 2026-06-18
-  version: 3.14.1
-  reviews: 3341
-  icon: com.rainmanagement.rain.png
+  updated: 2026-09-15
+  version: 3.18.0
+  reviews: 3357
   meta: ok
   verdict: custodial
   developerName: Rain Trading
@@ -30,10 +28,9 @@ iphone:
   idd: 1414619890
   appCountry: bh
   released: 2018-09-02
-  updated: 2026-06-15
-  version: 3.14.0
-  reviews: 2907
-  icon: com.rainmanagement.rain.jpg
+  updated: 2026-09-17
+  version: 3.18.0
+  reviews: 2957
   meta: ok
   verdict: custodial
   developerName: Rain Management
@@ -67,4 +64,4 @@ Despite our inability to successfully use and register the app, it is clear that
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

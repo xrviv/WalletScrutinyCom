@@ -1,7 +1,6 @@
 ---
-wsId: zapWalletNG
 title: Zap Wallet - Send Crypto Fast
-date: 2025-12-26
+date: 2026-10-30
 authors:
 - danny
 website: https://zap.africa
@@ -20,8 +19,7 @@ android:
   released: 2025-03-11
   updated: 2025-04-18
   version: 1.0.9
-  icon: com.zapwallet.app.png
-  meta: stale
+  meta: removed
   verdict: custodial
   developerName: Zap Technology
 iphone:
@@ -29,10 +27,9 @@ iphone:
   idd: '6474125933'
   appCountry: ng
   released: 2024-03-15
-  updated: 2026-04-21
-  version: 2.0.2
+  updated: 2026-09-30
+  version: 2.0.7
   reviews: 31
-  icon: com.zapapp.jpg
   meta: ok
   verdict: custodial
   developerName: Zap technology Limited
@@ -68,4 +65,4 @@ We marked this as a custodial service and contacted the provider via this [x.com
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

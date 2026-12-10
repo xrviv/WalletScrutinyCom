@@ -1,7 +1,6 @@
 ---
-wsId: wazirx
 title: 'WazirX: Buy Bitcoin & Crypto'
-date: 2021-08-09
+date: 2026-10-30
 authors:
 - kiwilamb
 - leo
@@ -19,10 +18,9 @@ android:
   users: 10000000
   appCountry: in
   released: 2018-07-16
-  updated: 2026-06-16
-  version: 4.6.2
-  reviews: 126231
-  icon: com.wrx.wazirx.png
+  updated: 2026-10-12
+  version: '4.13'
+  reviews: 132927
   meta: ok
   verdict: custodial
   developerName: Zanmai Labs Private Limited
@@ -31,10 +29,9 @@ iphone:
   idd: 1349082789
   appCountry: in
   released: 2018-03-07
-  updated: 2026-06-08
-  version: '3.7'
-  reviews: 53998
-  icon: com.wrx.wazirx.jpg
+  updated: 2026-10-13
+  version: '3.15'
+  reviews: 54349
   meta: ok
   verdict: custodial
   developerName: Zanmai Labs Private Limited

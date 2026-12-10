@@ -1,6 +1,6 @@
 ---
 title: Quantia.io
-date: 2024-04-19
+date: 2026-10-30
 website: https://quantia.io
 redirect_from:
 - /android/com.quantiamobile/
@@ -9,9 +9,8 @@ android:
   users: 500
   appCountry: us
   released: 2022-07-19
-  updated: 2026-06-08
-  version: 3.0.22
-  icon: com.quantiamobile.png
+  updated: 2026-09-24
+  version: 3.0.30
   meta: fewusers
   verdict: wip
   developerName: Quantia.io

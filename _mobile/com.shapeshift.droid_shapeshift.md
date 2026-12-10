@@ -1,7 +1,6 @@
 ---
-wsId: ShapeShift
 title: 'ShapeShift: Crypto Platform'
-date: 2025-07-28
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -29,8 +28,7 @@ android:
   released: 2015-10-26
   updated: 2026-02-16
   version: 3.7.1
-  reviews: 510
-  icon: com.shapeshift.droid_shapeshift.png
+  reviews: 509
   meta: ok
   verdict: sourceavailable
   developerName: ShapeShift.com
@@ -42,8 +40,7 @@ iphone:
   released: 2015-06-09
   updated: 2026-02-20
   version: 3.7.2
-  reviews: 80
-  icon: com.shapeShift.shapeShift.jpg
+  reviews: 82
   meta: ok
   verdict: nosource
   developerName: ShapeShift AG

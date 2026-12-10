@@ -1,6 +1,6 @@
 ---
 title: 'SuperEx: Trade Crypto & BTC'
-date: 2023-01-31
+date: 2026-10-30
 authors:
 - danny
 website: https://www.superex.com
@@ -16,10 +16,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2022-03-23
-  updated: 2026-06-05
-  version: 2.9.63
-  reviews: 253
-  icon: com.superex.ex.png
+  updated: 2026-09-20
+  version: 2.9.68
+  reviews: 255
   meta: ok
   verdict: custodial
   developerName: SUPEREX
@@ -28,12 +27,11 @@ iphone:
   idd: '1601589888'
   appCountry: us
   released: 2022-01-04
-  updated: 2026-06-11
-  version: 2.9.35
-  reviews: 184
-  icon: com.superex.ex.jpg
+  updated: 2026-09-21
+  version: 2.9.41
+  reviews: 181
   meta: ok
-  verdict: wip
+  verdict: custodial
   developerName: SUPERDAO INC
 
 ---

@@ -1,4 +1,3 @@
-import WebSocket from 'ws';
 import { DEBUG, DRY_RUN } from './config/env.mjs';
 import { appLog } from './logger.mjs';
 import {
@@ -17,8 +16,6 @@ import {
   fetchNewVerifications,
   publishNotification,
 } from './nostr.mjs';
-
-global.WebSocket = WebSocket;
 
 let wsBotNostrPrivateKey;
 

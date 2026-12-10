@@ -1,7 +1,6 @@
 ---
-wsId: sil4Crypto
 title: Si14 Crypto Wallet
-date: 2025-12-08
+date: 2026-10-30
 authors:
 - danny
 website: https://si14cw.com
@@ -20,21 +19,19 @@ android:
   users: 1000
   appCountry: us
   released: 2025-05-05
-  updated: 2025-10-09
-  version: 1.2.5
-  icon: com.si14.png
+  updated: 2026-05-15
+  version: 1.2.7
   meta: ok
   verdict: nosource
-  developerName: Si14 Bank
+  developerName: SMRT wallets
 iphone:
   appId: com.si14wallet
   idd: '6748298980'
   appCountry: ru
   released: 2025-09-24
-  updated: 2025-10-13
-  version: 1.2.5
+  updated: 2026-07-24
+  version: 1.2.7
   reviews: 3
-  icon: com.si14wallet.jpg
   meta: ok
   verdict: nosource
   developerName: Si14 AG
@@ -72,7 +69,7 @@ While the Play Store listing states that the code is â€œopen-source and auditedâ
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="fingerprint" quote="Biometric ID and PIN-based 2FA" source="Store" %}
 

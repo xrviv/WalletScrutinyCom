@@ -9,6 +9,7 @@ import { spawn } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { appLog } from './logger.mjs';
+import { normalizeVersion } from '../../scripts/refresh_common.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,13 +23,16 @@ const __dirname = path.dirname(__filename);
 async function runRefreshScript(scriptName, githubToken) {
   return new Promise((resolve, reject) => {
     const scriptPath = path.join(__dirname, '..', '..', 'scripts', `${scriptName}.mjs`);
-    const args = ['-r', '-n', '-g', githubToken]; // -r for report, -n for dry run, -g for github token
+    const args = ['-r', '-n']; // -r for report, -n for dry run
     
     appLog.info(`  * Running ${scriptName}...`);
     
+    // The token goes by name in the environment, never as an argument: any
+    // account on the host can read a process's command line (#1049).
     const child = spawn('node', [scriptPath, ...args], {
       stdio: ['pipe', 'pipe', 'pipe'],
-      cwd: path.join(__dirname, '..', '..') // Set working directory to project root
+      cwd: path.join(__dirname, '..', '..'), // Set working directory to project root
+      env: githubToken ? { ...process.env, GITHUB_TOKEN: githubToken } : process.env
     });
     
     let stdout = '';
@@ -78,8 +82,12 @@ export function parseRefreshOutput(output) {
     const match = line.match(/appId:\s+([^\s]+)\s+Current:\s+([^\s]+)\s+Latest:\s+(.+)/);
     if (match) {
       const [, appId, currentVersion, latestVersion] = match;
+      // The script prints the raw release tag (v2.8.5, firmware/v9.27.1).
+      // Build scripts take the version without the prefix, and it is also
+      // the version the verification is published under, so use the same
+      // form the wallet files store.
       apps[appId] = {
-        latestVersion: latestVersion,
+        latestVersion: normalizeVersion(latestVersion.trim()),
       };
     }
   }

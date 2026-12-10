@@ -1,7 +1,7 @@
 ---
 title: Fortvax cold wallet
-date: 2022-07-31
-website: https://stage-fortvax-landing.goldalles.com/
+date: 2026-10-30
+website: https://stage-fortvax-landing.goldalles.com/#deadLink
 redirect_from:
 - /android/com.tnp.fortvax/
 android:
@@ -9,9 +9,8 @@ android:
   users: 100
   appCountry: us
   released: 2022-04-19
-  updated: 2026-04-24
-  version: 1.3.5
-  icon: com.tnp.fortvax.png
+  updated: 2026-09-13
+  version: 1.3.8
   meta: fewusers
   verdict: wip
   developerName: 台灣銘板

@@ -1,7 +1,6 @@
 ---
-wsId: sekiappCrypto
 title: 'SekiApp: Buy and Sell Giftcard'
-date: 2023-08-14
+date: 2026-10-30
 authors:
 - danny
 website: https://sekiapp.com
@@ -20,10 +19,9 @@ android:
   users: 50000
   appCountry: us
   released: 2022-05-31
-  updated: 2026-03-16
-  version: 2.3.7
-  reviews: 25
-  icon: com.wiseki.sekiapp.png
+  updated: 2026-10-09
+  version: 2.3.22
+  reviews: 26
   meta: ok
   verdict: custodial
   developerName: SekiApp
@@ -32,10 +30,9 @@ iphone:
   idd: '1622624126'
   appCountry: ng
   released: 2022-06-22
-  updated: 2026-04-03
-  version: 2.3.6
-  reviews: 86
-  icon: com.wiseki.sekiapp.new.jpg
+  updated: 2026-10-13
+  version: 2.3.22
+  reviews: 87
   meta: ok
   verdict: custodial
   developerName: Wiseki Technologies Limited
@@ -84,4 +81,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,7 +1,6 @@
 ---
-wsId: techbankDWallet
 title: TechBank Dwallet
-date: 2026-02-02
+date: 2026-10-30
 authors:
 - danny
 website: https://techbank.finance/
@@ -16,7 +15,6 @@ android:
   updated: 2025-12-12
   version: 2.0.7
   reviews: 12
-  icon: com.techbank_dwallet.jpg
   meta: removed
   verdict: custodial
   developerName: Techbank
@@ -27,8 +25,7 @@ iphone:
   released: 2020-10-15
   updated: 2026-06-02
   version: 1.0.88
-  reviews: 4
-  icon: com.techbank.dwallettb.jpg
+  reviews: 3
   meta: ok
   verdict: custodial
   developerName: BEE INTERNATIONAL CONSULTANCY PRIVATE LIMITED
@@ -71,4 +68,4 @@ As they have stated themselves, their service is **custodial** making the app **
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

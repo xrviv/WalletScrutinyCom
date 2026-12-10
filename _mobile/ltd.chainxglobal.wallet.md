@@ -1,6 +1,6 @@
 ---
 title: ChainX Vault
-date: 2026-01-14
+date: 2026-10-30
 website: https://chainxglobal.ltd
 redirect_from:
 - /android/ltd.chainxglobal.wallet/
@@ -10,9 +10,8 @@ android:
   users: 100
   appCountry: us
   released: 2025-09-10
-  updated: 2026-06-07
-  version: 1.0.98
-  icon: ltd.chainxglobal.wallet.png
+  updated: 2026-07-04
+  version: 2.0.2
   meta: fewusers
   verdict: wip
   developerName: Chain X Global
@@ -21,10 +20,9 @@ iphone:
   idd: '6751765673'
   appCountry: us
   released: 2025-09-28
-  updated: 2026-06-03
-  version: 1.0.98
+  updated: 2026-07-06
+  version: 2.0.2
   reviews: 8
-  icon: ltd.chainxglobal.wallet.jpg
   meta: ok
   verdict: wip
   developerName: ChainX Global

@@ -1,6 +1,6 @@
 ---
 title: 'Pi42: Crypto Futures & Options'
-date: 2025-11-26
+date: 2026-10-30
 authors:
 - danny
 website: https://pi42.exchange/
@@ -10,9 +10,8 @@ android:
   appId: com.pi42.app
   users: 100000
   appCountry: us
-  updated: 2026-06-04
-  version: 2.2.03
-  icon: com.pi42.app.png
+  updated: 2026-09-17
+  version: 3.3.01
   meta: ok
   verdict: nosendreceive
   developerName: Lightningnodes Technologies Pvt Ltd

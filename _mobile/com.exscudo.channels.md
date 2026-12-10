@@ -1,7 +1,6 @@
 ---
-wsId: exscudo
 title: 'Fintap: BTC, ETH Crypto Wallet'
-date: 2021-04-24
+date: 2026-10-30
 authors:
 - kiwilamb
 - leo
@@ -22,10 +21,9 @@ android:
   users: 100000
   appCountry: ru
   released: 2018-05-17
-  updated: 2026-06-09
-  version: 3.33.2770
-  reviews: 49
-  icon: com.exscudo.channels.png
+  updated: 2026-08-28
+  version: 4.0.6-prd.10
+  reviews: 50
   meta: ok
   verdict: nosource
   developerName: NIMERA LTD
@@ -34,15 +32,16 @@ iphone:
   idd: 1367425342
   appCountry: ru
   released: 2018-05-16
-  updated: 2026-05-28
-  version: '3.25'
+  updated: 2026-09-01
+  version: 4.0.8
   reviews: 55
-  icon: com.exscudo.channels.jpg
   meta: ok
   verdict: nosource
   developerName: Exscudo OU
 
 ---
+
+**Update 2026-10-30:** The self-custody claims quoted below are gone from both the Play Store and the App Store descriptions, which now say nothing about who holds the keys.
 
 ## Android
 

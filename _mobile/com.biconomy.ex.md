@@ -1,7 +1,6 @@
 ---
-wsId: biconomy
 title: Biconomy-Buy Bitcoin & Crypto
-date: 2023-02-15
+date: 2026-10-30
 authors:
 - danny
 website: https://www.biconomy.com
@@ -19,10 +18,9 @@ android:
   users: 100000
   appCountry: us
   released: 2020-01-14
-  updated: 2026-06-06
-  version: 2.4.12
-  reviews: 158
-  icon: com.biconomy.ex.png
+  updated: 2026-09-17
+  version: 2.4.18
+  reviews: 164
   meta: ok
   verdict: custodial
   developerName: Biconomy Global
@@ -31,15 +29,16 @@ iphone:
   idd: '1486151349'
   appCountry: us
   released: 2019-11-06
-  updated: 2026-06-01
-  version: 2.4.10
-  reviews: 152
-  icon: com.biconomy.Innovation.jpg
+  updated: 2026-09-15
+  version: 2.4.11
+  reviews: 151
   meta: ok
   verdict: custodial
   developerName: Biconomy Ltd.
 
 ---
+
+**Update 2026-10-30:** The Nasdaq-listed company Datavault AI said on October 26, 2026 that it has been unable to withdraw about 818 BTC from its Biconomy account since June 2026. Biconomy did not answer press questions about it ([CoinDesk](https://www.coindesk.com/markets/2026/10/28/bitcoin-treasury-datavault-ai-plunges-50-after-firm-says-it-can-t-access-its-btc), [The Block](https://www.theblock.co/news/business/2026-10-27-datavault-ai-stock-plummets-bitcoin-deal-431962)).
 
 ## Android
 
@@ -100,4 +99,4 @@ This app is custodial and thus **non-verifiable.** We advise users to note the r
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

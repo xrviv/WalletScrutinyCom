@@ -1,7 +1,6 @@
 ---
-wsId: mudrex
 title: 'Mudrex : Bitcoin & Crypto App'
-date: 2024-09-07
+date: 2026-10-30
 authors:
 - danny
 website: https://mudrex.com/
@@ -19,10 +18,9 @@ android:
   appId: com.mudrexmobile
   users: 1000000
   appCountry: us
-  updated: 2026-06-14
-  version: '13.17'
+  updated: 2026-10-03
+  version: '13.31'
   reviews: 4
-  icon: com.mudrexmobile.png
   meta: ok
   verdict: custodial
   developerName: Mudrex Inc.
@@ -31,10 +29,9 @@ iphone:
   idd: '1609440707'
   appCountry: in
   released: 2022-03-12
-  updated: 2026-06-16
-  version: '8.99'
-  reviews: 5432
-  icon: com.mudrex.ios.jpg
+  updated: 2026-10-07
+  version: '9.09'
+  reviews: 5691
   meta: ok
   verdict: custodial
   developerName: Mudrex
@@ -65,4 +62,4 @@ This is enough to give this service a **custodial** verdict.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

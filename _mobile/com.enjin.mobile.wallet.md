@@ -1,7 +1,6 @@
 ---
-wsId: enjin
 title: 'Enjin: Crypto & NFT Wallet'
-date: 2023-01-17
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -26,10 +25,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2018-01-01
-  updated: 2026-06-11
-  version: 3.5.21
-  reviews: 1090
-  icon: com.enjin.mobile.wallet.png
+  updated: 2026-08-06
+  version: 3.6.7
+  reviews: 1087
   meta: ok
   verdict: nosource
   developerName: Enjin Pte. Ltd.
@@ -38,10 +36,9 @@ iphone:
   idd: 1349078375
   appCountry: us
   released: 2018-03-12
-  updated: 2026-06-12
-  version: 3.5.6
-  reviews: 1362
-  icon: com.enjin.mobile.wallet.jpg
+  updated: 2026-09-21
+  version: 3.6.2
+  reviews: 1358
   meta: ok
   verdict: nosource
   developerName: Enjin PTE LTD

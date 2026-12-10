@@ -1,7 +1,6 @@
 ---
-wsId: gbtcFinance
 title: GBTC Finance - Compra Bitcoin
-date: 2025-12-27
+date: 2026-10-30
 authors:
 - danny
 website: https://gbtcfinance.com/
@@ -20,7 +19,6 @@ android:
   released: 2025-02-11
   updated: 2026-02-26
   version: '1.16'
-  icon: es.gbtcfinance.app.png
   meta: ok
   verdict: custodial
   developerName: GBTC FINANCE
@@ -32,8 +30,7 @@ iphone:
   updated: 2026-03-02
   version: '1.03'
   reviews: 5
-  icon: com.gbtc.finance.jpg
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: GBTC FINANCE S.L.
 
@@ -65,4 +62,4 @@ This shows that **key material is held and custodied by the service**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

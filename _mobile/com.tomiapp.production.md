@@ -1,7 +1,6 @@
 ---
-wsId: tomiPay
 title: TOMI Web3 SuperApp
-date: 2023-07-19
+date: 2026-10-30
 authors:
 - danny
 website: https://tomi.com
@@ -20,10 +19,9 @@ android:
   users: 50000
   appCountry: us
   released: 2022-09-08
-  updated: 2026-02-06
-  version: '267.0'
+  updated: 2026-09-10
+  version: '268.0'
   reviews: 4
-  icon: com.tomiapp.production.png
   meta: ok
   verdict: nosource
   developerName: tomi.com
@@ -34,8 +32,7 @@ iphone:
   released: 2022-10-25
   updated: 2026-02-07
   version: '220'
-  reviews: 14
-  icon: com.tomiapps.production.jpg
+  reviews: 13
   meta: ok
   verdict: nosource
   developerName: Tomi technology LLC
@@ -68,4 +65,4 @@ We have not found any indication that this app's source code availability has ch
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

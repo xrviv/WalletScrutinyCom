@@ -1,7 +1,6 @@
 ---
-wsId: theBitcoinCompany
 title: The Bitcoin Company Rewards
-date: 2024-07-17
+date: 2026-10-30
 authors:
 - danny
 website: https://thebitcoincompany.com
@@ -24,8 +23,7 @@ android:
   updated: 2025-08-26
   version: 0.1.37
   reviews: 20
-  icon: com.tbtc_app.png
-  meta: ok
+  meta: stale
   verdict: custodial
   developerName: The Bitcoin Company
 iphone:
@@ -36,7 +34,6 @@ iphone:
   updated: 2025-02-04
   version: '1.36'
   reviews: 29
-  icon: com.thebitcoincompany.app.ios.jpg
   meta: stale
   verdict: nosendreceive
   developerName: Two Twenty Two, Inc.
@@ -75,4 +72,4 @@ Thus, we can say that this app is a **custodial** provider.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

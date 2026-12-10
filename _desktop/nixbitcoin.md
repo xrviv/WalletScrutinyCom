@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2020-04-08
 discontinued: 
-updated: 2026-05-20
-version: 0.0.137
+updated: 2026-08-13
+version: 0.0.139
 binaries: 
 provider: Nix Bitcoin
 providerWebsite: 
 website: https://nixbitcoin.org/
 repository: https://github.com/fort-nix/nix-bitcoin
-icon: nixbitcoin.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-14
+date: 2026-10-30
 twitter: nixbitcoinorg
 social: 
 builds: 

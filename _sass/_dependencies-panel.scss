@@ -1,0 +1,1987 @@
+@use "type-scale" as *;
+
+/* Wallet page "Dependencies": what the source analysis found in the release's lockfiles.
+   Same box language as the Build Verifications panel next to it.
+   Not in site-styles.css: a stylesheet of its own (assets/css/dependencies-steps.scss)
+   that src/source-analysis-export.mjs links on the listings the export covers. What
+   keeps the step hidden until then is in assets/css/site-styles.scss. */
+
+// The card: the version row and the panel share one box.
+.dependencies-panel {
+  margin-top: 8px;
+  min-width: 0;
+  border: 1px solid var(--neutral-5);
+  border-radius: 14px;
+  background: var(--neutral-6);
+  padding: 14px 16px 12px;
+}
+
+body.dark .dependencies-panel {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--neutral-4); // as .bv-panel: neutral-5 is barely off the dark page
+}
+
+// the version row (versionRiver, styled by _build-verifications.scss) at the top of the card, without a box of its own
+.dependencies-panel > .bv-versions,
+body.dark .dependencies-panel > .bv-versions {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  width: auto;
+  margin-bottom: 14px;
+}
+
+.dp-panel {
+  min-width: 0;
+  display: grid;
+  // one column no wider than the panel: without it the track grows to the
+  // table's min-content width and the tiles run off a narrow screen
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.dp-headline {
+  margin: 0;
+  font-size: $font-sm;
+  color: var(--neutral-2);
+}
+
+.dp-badge {
+  font-size: $font-xxs;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--neutral-3);
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.dp-notices {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: $font-sm;
+  color: var(--neutral-2);
+}
+
+.dp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+// Phones: one tile per row, so the long vulnerability tile does not stretch
+// its neighbour into an empty box.
+@media (max-width: 640px) {
+  .dp-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  // a zero malware count is a tile that says nothing on a phone
+  .dp-tile--phone-hidden {
+    display: none;
+  }
+
+  // the platform box around the step is frame enough: no second box between it and the tiles
+  .dependencies-panel,
+  body.dark .dependencies-panel {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+  }
+}
+
+.dp-tile {
+  border: 1px solid var(--neutral-5);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--neutral-7, transparent);
+  min-width: 0;
+
+  // neutral-5 is barely off the dark panel
+  :where(body.dark) & {
+    border-color: var(--neutral-4);
+  }
+}
+
+.dp-tile__value {
+  font-size: $font-xl;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dp-tile--bad .dp-tile__value {
+  color: var(--danger, #c0392b);
+}
+
+// The vulnerability count takes the colour of the worst severity still open
+.dp-tile--sev-critical .dp-tile__value {
+  color: var(--danger, #c0392b);
+}
+
+.dp-tile--sev-high .dp-tile__value {
+  color: #d68910;
+}
+
+.dp-tile--good .dp-tile__value {
+  color: var(--success, #1e8449);
+}
+
+.dp-tile--muted .dp-tile__value {
+  color: var(--neutral-3);
+}
+
+.dp-tile__label {
+  font-size: $font-xs;
+  color: var(--neutral-3);
+}
+
+.dp-tile__sub {
+  margin-top: 2px;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+}
+
+// "See 38 Advisories and Dependency Tree": everything under the tiles, folded.
+// A button in the site's info blue ($info-color): it should be noticed, but
+// red would read as one more alarm next to the advisory tile.
+.dp-details-link {
+  appearance: none;
+  justify-self: start;
+  border: 1px solid #52adc8;
+  border-radius: 8px;
+  background: rgba(82, 173, 200, 0.14);
+  padding: 6px 14px;
+  font: inherit;
+  font-size: $font-sm;
+  font-weight: 600;
+  color: #1f6f86;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(82, 173, 200, 0.26);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #52adc8;
+    outline-offset: 2px;
+  }
+
+  &::after {
+    content: " ▾";
+  }
+
+  &[aria-expanded="true"]::after {
+    content: " ▴";
+  }
+}
+
+body.dark .dp-details-link {
+  color: #8fd0e3;
+  background: rgba(82, 173, 200, 0.16);
+
+  &:hover {
+    background: rgba(82, 173, 200, 0.28);
+  }
+}
+
+.dp-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Dependencies per version, under the count (historyChart in src/dependencies-panel.mjs)
+.dp-history {
+  min-width: 0;
+  margin-top: 14px;
+}
+
+.dp-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.dp-history__title {
+  font-size: $font-xs;
+  color: var(--neutral-3);
+}
+
+// All / Direct: a small segmented switch, the panel's tab colours
+.dp-history__tabs {
+  display: inline-flex;
+  border: 1px solid var(--neutral-5);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dp-history__tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 10px;
+  font: inherit;
+  font-size: $font-xxs;
+  font-weight: 600;
+  color: var(--neutral-3);
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid var(--neutral-5);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.dp-history__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 90px auto;
+  gap: 4px 8px;
+}
+
+.dp-history__yaxis {
+  position: relative;
+  font-size: $font-xxs;
+  font-variant-numeric: tabular-nums;
+  min-width: 5ch;
+}
+
+.dp-history__ylabel {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dp-history__plot {
+  position: relative;
+  // room for the end dots, which sit on the plot's edges
+  margin: 0 5px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  outline-offset: 6px;
+}
+
+.dp-history__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dp-history__grid {
+  stroke: var(--neutral-5);
+  stroke-width: 1;
+}
+
+.dp-history__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dp-history__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--neutral-6);
+  pointer-events: none;
+}
+
+body.dark .dp-history__dot {
+  box-shadow: 0 0 0 2px var(--body, #222);
+}
+
+// the release the panel is showing: its own colour, not a status one
+.dp-history__dot--current {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #6c5ce7;
+}
+
+body.dark .dp-history__dot--current {
+  background: #a29bfe;
+}
+
+.dp-history__current {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 9px));
+  white-space: nowrap;
+  font-size: $font-xxs;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--neutral-2);
+  pointer-events: none;
+
+  &[data-side="below"] {
+    transform: translate(-50%, 9px);
+  }
+
+  // placed in pixels, already left of its dot by as much as it needs
+  &--placed {
+    transform: translateY(calc(-100% - 9px));
+  }
+
+  &--placed[data-side="below"] {
+    transform: translateY(9px);
+  }
+}
+
+.dp-history__dot--hover {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--neutral-1);
+}
+
+.dp-history__cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--neutral-3);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.dp-history__tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--neutral-5);
+  background: var(--neutral-7, #fff);
+  box-shadow: var(--shadow-2, none);
+  font-size: $font-xxs;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 1;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.dp-history__xaxis {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+}
+
+// "50 critical (40 cleared)", one line per severity in the vulnerability tile
+.dp-tally__count--critical,
+.dp-tally__count--high,
+.dp-tally__count--moderate {
+  font-weight: 700;
+}
+
+.dp-tally__count--critical {
+  color: var(--danger, #c0392b);
+}
+
+.dp-tally__count--high {
+  color: #d68910;
+}
+
+// Under the severities: the distinct advisories, other products, and what a match means
+.dp-tile__line + .dp-tile__line,
+.dp-tile__caveat {
+  margin-top: 4px;
+}
+
+.dp-tile__caveat {
+  font-style: italic;
+}
+
+.dp-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.dp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-sm;
+  margin: 0;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--neutral-5);
+    white-space: nowrap;
+  }
+
+  th {
+    font-size: $font-xxs;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--neutral-3);
+  }
+
+  .dp-td-package {
+    font-family: monospace;
+    white-space: normal;
+    overflow-wrap: anywhere; // after the <wbr> joints first, mid-word only when nothing else fits
+  }
+
+  .dp-td-products {
+    white-space: nowrap;
+  }
+
+  .dp-td-decision {
+    white-space: normal;
+    min-width: 14em;
+  }
+}
+
+// Advisories: every column but Package sits centred
+.dp-adv-table {
+  th,
+  td {
+    text-align: center;
+  }
+
+  th:first-child,
+  .dp-td-package {
+    text-align: left;
+  }
+
+  .dp-sev-cell,
+  .dp-decision-cell {
+    align-items: center; // a flex column ignores text-align
+  }
+}
+
+// Desktop: the Advisories and Rebuilds tables get the rounded outline of the
+// filter buttons above them (.dp-history__tabs)
+@media (min-width: 641px) {
+  .dp-adv-table,
+  .dp-rb-table {
+    border-collapse: separate; // collapsed borders ignore border-radius
+    border-spacing: 0;
+    border: 1px solid var(--neutral-5);
+    border-radius: 6px;
+
+    th:last-child,
+    td:last-child {
+      border-right: 0; // the outline is the last column's line
+    }
+
+    tr:last-child td {
+      border-bottom: 0; // the outline closes the table
+    }
+
+    // the header and row fills stay inside the round corners
+    thead tr:first-child th:first-child { border-top-left-radius: 5px; }
+    thead tr:first-child th:last-child { border-top-right-radius: 5px; }
+    tbody tr:last-child td:first-child { border-bottom-left-radius: 5px; }
+    tbody tr:last-child td:last-child { border-bottom-right-radius: 5px; }
+  }
+}
+
+// Phones: each advisory is a card instead of a row of a table wider than
+// the screen; the column names move into the cells (data-label).
+@media (max-width: 640px) {
+  .dp-table {
+    border: 0; // the theme frames every table
+
+    thead {
+      display: none;
+    }
+
+    // the cards look like the tiles above them
+    &,
+    tbody {
+      display: grid;
+      gap: 10px;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+      border: 1px solid var(--neutral-5);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--neutral-7, transparent);
+      min-width: 0;
+    }
+
+    tr.dp-row--fresh {
+      background: rgba(30, 132, 73, 0.08);
+    }
+
+    tbody tr.dp-row--fresh td {
+      background: none;
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      min-width: 0;
+    }
+
+    td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: $font-xxs;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--neutral-3);
+    }
+
+    .dp-td-package,
+    .dp-td-decision {
+      grid-column: 1 / -1;
+    }
+
+    .dp-td-package::before {
+      display: none;
+    }
+
+    .dp-td-decision {
+      min-width: 0;
+    }
+
+    &.dp-adv-table td {
+      text-align: left;
+    }
+
+    &.dp-adv-table .dp-sev-cell,
+    &.dp-adv-table .dp-decision-cell {
+      align-items: flex-start;
+    }
+
+    // a block, like the severity pill in its flex column: inline it sat in a
+    // full line of text and dropped 2px further from its label
+    &.dp-adv-table .dp-where {
+      display: block;
+      width: fit-content;
+    }
+
+    // "8 wallets" in the small grey of the rest of the card; the info
+    // button's padding no longer pushes the line down from its label
+    &.dp-adv-table .dp-td-products {
+      font-size: $font-xs;
+      color: var(--neutral-2);
+    }
+
+    &.dp-adv-table .dp-products-info {
+      padding: 0 4px;
+    }
+
+    // the desktop nowrap pushed "25 other wallets" and its info icon past
+    // the card's edge in a third of a phone's width
+    &.dp-adv-table .dp-td-products {
+      white-space: normal;
+    }
+
+    // Severity, Where? and Used by share one row; the package and the
+    // decision get a row each. Where? holds one short pill, so Also used by
+    // takes its room: "25 other wallets" and its info icon fit on one line
+    &.dp-adv-table tr {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.5fr);
+    }
+
+    // no Where? column on this release: Also used by is the second cell
+    &.dp-adv-table tr:not(:has(.dp-td-where)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+
+    // Rebuilds: name and version, the claims under them; no wallets count on a phone
+    &.dp-rb-table tr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px 12px;
+    }
+
+    .dp-rb-shared {
+      display: none;
+    }
+
+    .dp-rb-claims {
+      grid-column: 1 / -1;
+    }
+
+    .dp-rb-claim {
+      margin: 0;
+    }
+
+    // what a phone card leaves out: an advisory cell with nothing under it
+    // (the link moved onto the name's line), and a decision nobody made
+    .dp-m-hide,
+    .dp-d-only,
+    .dp-decision--undecided {
+      display: none;
+    }
+
+    .dp-m-nolabel::before {
+      display: none;
+    }
+  }
+}
+
+// The name links the source repository; on desktop it reads as plain text
+// next to the repository line
+@media (min-width: 641px) {
+  .dp-pkg-link {
+    color: inherit;
+  }
+
+  // the severity sits under the advisory link instead
+  .dp-m-only-cell {
+    display: none;
+  }
+}
+
+// "Severity" before the pill, under the advisory link
+.dp-adv-sev {
+  margin-top: 4px;
+
+  .dp-sev-cell {
+    align-items: center;
+  }
+}
+
+.dp-sev-head {
+  display: inline-flex;
+  // with the pill at the label's size, the baselines line up the tops too
+  align-items: baseline;
+  gap: 6px;
+
+  // the label's size: a smaller pill could match its middle or its
+  // baseline, never both
+  .dp-sev {
+    font-size: inherit;
+    line-height: 21px;
+  }
+}
+
+// The version on the package name's line
+.dp-pkg-version {
+  margin-left: 6px;
+  color: var(--neutral-2);
+  font-family: monospace;
+}
+
+// In the Advisories and Rebuilds tables the version stands further off the
+// name: a little on phones, more on desktop
+.dp-td-package .dp-pkg-version,
+.dp-rb-name .dp-pkg-version {
+  margin-left: 16px;
+}
+
+@media (max-width: 640px) {
+  .dp-td-package .dp-pkg-version,
+  .dp-rb-name .dp-pkg-version {
+    margin-left: 10px;
+  }
+}
+
+// The advisory link on the name's line, on phones only
+.dp-m-only {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .dp-m-only {
+    display: inline;
+  }
+
+  .dp-adv-icon {
+    margin-left: 8px;
+    font-size: 0.9em;
+  }
+
+  .dp-td-package .dp-repo {
+    display: none;
+  }
+}
+
+// "Your statement on GHSA-… is published …" after the Judge dialog
+.dp-flash {
+  margin: 0;
+  font-size: $font-sm;
+  color: var(--neutral-1);
+  background: rgba(30, 132, 73, 0.1);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+// the row and the statement just published from this page
+.dp-table tr.dp-row--fresh td {
+  background: rgba(30, 132, 73, 0.08);
+}
+
+.dp-decision__fresh {
+  font-size: $font-xxs;
+  font-weight: 700;
+  color: var(--success, #1e8449);
+}
+
+// A row's decision, its reasons and the button, stacked
+.dp-decision-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+// "Add statement" under a row's decision: opens the statement dialog
+.dp-judge {
+  display: inline-block;
+  margin-top: 4px;
+  white-space: nowrap;
+  font: inherit;
+  font-size: $font-xxs;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  padding: 1px 8px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+// "Edit" at the end of a statement line
+.dp-edit {
+  font: inherit;
+  font-size: $font-xxs;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dp-form__copied {
+  font-size: $font-xs;
+  color: var(--neutral-3);
+  margin: 0;
+}
+
+// The statement dialog (src/dependencies-triage-form.mjs)
+.dp-dialog {
+  width: min(36em, calc(100vw - 2em));
+  max-height: calc(100vh - 2em);
+  border: 1px solid var(--neutral-5);
+  border-radius: 14px;
+  padding: 0;
+  background: var(--body, #fff);
+  color: var(--text, inherit);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+.dp-dialog__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 1.4em;
+  line-height: 1;
+  background: none;
+  border: 0;
+  color: var(--neutral-3);
+  cursor: pointer;
+}
+
+.dp-dialog__title {
+  margin: 0;
+  font-size: $font-lg;
+}
+
+.dp-form {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  font-size: $font-sm;
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  // the site's form rules (_forms.scss, _verifications.scss `label:not(.button-label)`:
+  // flex, 46px line height, light-mode text colour) do not fit a compact dialog
+  label {
+    display: grid;
+    margin: 0;
+    font-size: $font-sm;
+    line-height: 1.4;
+    color: inherit;
+  }
+
+  // `display` on a label, field or button above would show what the form hid
+  [hidden] {
+    display: none;
+  }
+
+  legend {
+    border: 0;
+    width: auto;
+    margin: 0 0 4px;
+  }
+
+  input,
+  select,
+  textarea {
+    margin: 0;
+    box-shadow: none;
+    line-height: 1.4;
+  }
+
+  input[type="radio"] {
+    width: auto;
+    margin: 4px 0 0;
+  }
+
+  legend,
+  .dp-form__field > span {
+    font-size: $font-xxs;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--neutral-3);
+    margin-bottom: 4px;
+  }
+
+  input[type="text"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.45em 0.6em;
+    border: 1px solid var(--neutral-5);
+    border-radius: 6px;
+    background: var(--body, #fff);
+    color: inherit;
+    font: inherit;
+    font-size: $font-sm;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.dp-form__context {
+  margin: 0;
+  font-size: $font-xs;
+  color: var(--neutral-2);
+}
+
+.dp-dialog .dp-form__field {
+  gap: 2px;
+}
+
+.dp-dialog .dp-form__choice {
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: start;
+  cursor: pointer;
+}
+
+.dp-form__choice-label {
+  display: block;
+}
+
+.dp-form__choice-hint {
+  display: block;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+}
+
+.dp-form__signer {
+  margin: 0;
+  font-size: $font-xs;
+  color: var(--neutral-2);
+
+  &--none {
+    color: #c0392b;
+  }
+}
+
+.dp-form__error {
+  margin: 0;
+  font-size: $font-xs;
+  color: #c0392b;
+}
+
+.dp-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// "Delete statement" on one's own statement, apart from the other buttons
+.dp-form__delete {
+  margin-right: auto;
+  color: #c0392b;
+
+  &[data-armed] {
+    background: #c0392b;
+    color: #fff;
+  }
+}
+
+// "3 decided · 3 under investigation · 409 still to look at", under the severities
+.dp-triage-line {
+  margin-top: 4px;
+}
+
+.dp-decision {
+  display: inline-block;
+  font-size: $font-xxs;
+  font-weight: 700;
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--neutral-2);
+
+  &--affected {
+    border-color: #c0392b;
+    color: #c0392b;
+  }
+
+  &--not_affected,
+  &--fixed {
+    border-color: var(--success, #1e8449);
+    color: var(--success, #1e8449);
+  }
+
+  &--under_investigation {
+    border-color: #d68910;
+    color: #d68910;
+  }
+
+  &--undecided {
+    border: 0;
+    padding: 0;
+    font-weight: 400;
+    color: var(--neutral-3);
+    white-space: nowrap;
+  }
+}
+
+.dp-decision__who,
+.dp-decision__others {
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+}
+
+// "What others say (2)", folding out the statements themselves
+details.dp-decision__others {
+  max-width: 28em;
+
+  > summary {
+    cursor: pointer;
+    color: var(--accent);
+  }
+}
+
+.dp-decision__need {
+  font-weight: 600;
+}
+
+// "via @babel/core, @babel/helpers" under the package name
+.dp-via {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  margin-top: 2px;
+}
+
+// "macOS Intel build only": the advisory's package comes only from files with that label
+.dp-label {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  font-weight: 600;
+  color: var(--neutral-2);
+  margin-top: 2px;
+}
+
+.dp-repo {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+// "Fixed in 3.11.17", "git a1b2c3d4e5" under the package name (issue 1016)
+.dp-git-fix {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  margin-top: 2px;
+}
+
+.dp-commit {
+  font-family: monospace;
+}
+
+// The advisories left out for a backported fix, under the table
+.dp-backported {
+  font-size: $font-xs;
+  margin-top: 8px;
+
+  ul {
+    margin: 4px 0 0;
+    padding-left: 1.2em;
+  }
+
+  li {
+    overflow-wrap: anywhere;
+  }
+}
+
+// "Listed by NVD only" under the advisory id
+.dp-listed-by {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  margin-top: 2px;
+}
+
+.dp-sev-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.dp-epss,
+.dp-term {
+  font: inherit;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+// The tile's big number keeps its size and colour; only the underline marks it.
+// The padding gives "cleared" a finger-sized target without moving the text.
+.dp-term {
+  color: inherit;
+  font-size: inherit;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+
+// A column header keeps the header's capitals.
+.dp-th-term {
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+// What a term means, opened from .dp-epss or .dp-term. Same look as the assets table's
+// hash-hint tooltip; fixed so the table's scroll box cannot clip it.
+.dp-tip {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box; // the phone width below includes the padding
+  width: max-content;
+  max-width: 50vw; // a long explanation grows wide, not into a tall column
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--neutral-1);
+  color: var(--neutral-7);
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  font-weight: 400; // not the bold of the tile number it opens from
+  letter-spacing: normal; // nor the spaced capitals of a table header
+  text-transform: none;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 2px 8px var(--shadow-2);
+
+  &[hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0 0 6px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  // File names: the site's light code chip would be a white box on the dark tip.
+  code {
+    padding: 0 2px;
+    border-radius: 3px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.15);
+    color: inherit;
+    font-size: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere; // a long path breaks inside the tip
+  }
+
+  // Phones: up to three quarters of the width (place() centres it), a readable size.
+  @media (max-width: 640px) {
+    max-width: 75vw;
+    padding: 12px 14px;
+    font-size: $font-xs;
+  }
+}
+
+// By id: the panel sits inside a step title, whose links lose their underline.
+#dp-tip a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.dp-trusted {
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  margin: 0.5em 0;
+}
+
+a.dp-signer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: bottom;
+
+  &:hover .dp-signer__name {
+    text-decoration: underline;
+  }
+}
+
+.dp-signer__pic {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.dp-inapk {
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.dp-master {
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--success, #1e8449);
+  font-weight: 600;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.dp-inapk--present {
+  color: var(--neutral-1);
+  font-weight: 600;
+}
+
+.dp-malware {
+  color: #c0392b;
+}
+
+.dp-published {
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  white-space: nowrap;
+}
+
+.dp-kev {
+  font-size: $font-xxs;
+  font-weight: 700;
+  color: #c0392b;
+  white-space: nowrap;
+}
+
+.dp-decision__why {
+  font-size: $font-xxs;
+  color: var(--neutral-2);
+  margin-top: 2px;
+  max-width: 28em;
+}
+
+// "25 wallets" over "3 on 4.0.0"
+.dp-products-line {
+  display: block;
+}
+
+// The info icon after "25 wallets" that lists them
+.dp-products-info {
+  margin-left: 4px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--neutral-3);
+  font-size: inherit;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    color: inherit;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #52adc8;
+    outline-offset: 1px;
+  }
+}
+
+// The tip's wallet list: scrolls when a package ships in many wallets.
+.dp-tip__wallets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 14em;
+  overflow-y: auto;
+
+  li {
+    margin: 0 0 3px;
+  }
+
+  img {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    border-radius: 3px;
+    vertical-align: -3px;
+  }
+}
+
+.dp-tip__same {
+  opacity: 0.75;
+}
+
+// The tip holding a wallet list: as wide as its names, at most a third of a
+// desktop screen, in bigger type. Phones keep the small type but not the
+// whole width; place() centres it. Up to 60 % of the screen's height before
+// the list scrolls, under a title that stays put.
+.dp-tip:has(.dp-tip__wallets) {
+  max-width: calc(100vw / 3);
+  max-height: 60vh;
+  padding: 12px 14px;
+  font-size: $font-sm;
+
+  &:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > p {
+    font-size: $font-md;
+    margin-bottom: 8px;
+  }
+
+  .dp-tip__wallets {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+
+    li {
+      margin-bottom: 6px;
+      // A name too long for the line wraps under itself, not under the icon.
+      padding-left: 32px;
+      text-indent: -32px;
+    }
+
+    img {
+      width: 24px;
+      height: 24px;
+      margin-right: 8px;
+      border-radius: 5px;
+      vertical-align: -6px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    font-size: $font-xs;
+
+    > p {
+      font-size: $font-sm;
+    }
+  }
+}
+
+// "3 on 4.0.0", and "only this wallet"
+.dp-products-sub {
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+}
+
+// "Show N more" under a table that opens with its first rows: a bar the
+// width of the table, so it reads as the table's end and not as a note. No
+// border: a hard line would undo the fade above it.
+.dp-more-bar {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: $font-sm;
+  font-weight: 600;
+  text-align: center;
+  color: #1f6f86;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(82, 173, 200, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #52adc8;
+    outline-offset: -2px;
+  }
+
+  &::after {
+    content: " ▾";
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+body.dark .dp-more-bar {
+  color: #8fd0e3;
+
+  &:hover {
+    background: rgba(82, 173, 200, 0.16);
+  }
+}
+
+// The bottom of the table fades out: the table is cut, not finished. A mask
+// clips everything inside it, the tips too (they sit next to their trigger),
+// so it goes on the last row's cells, never the table, and a cell lets go of
+// it while its tip is open. Phones mask the last card instead.
+.dp-table--cut tbody tr:last-child td {
+  border-bottom: 0;
+
+  &:not(:has(.dp-tip:not([hidden]))) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 10%, rgba(0, 0, 0, 0.2));
+    mask-image: linear-gradient(to bottom, #000 10%, rgba(0, 0, 0, 0.2));
+  }
+}
+
+@media (max-width: 640px) {
+  .dp-table--cut tbody tr:last-child {
+    td:not(:has(.dp-tip:not([hidden]))) {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    &:not(:has(.dp-tip:not([hidden]))) {
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.2), #000 3.5em);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.2), #000 3.5em);
+    }
+  }
+}
+
+// Desktop: the outline fades with the row. It is drawn by a pseudo-element
+// that alone carries the mask; the table's own border keeps its place, unseen.
+@media (min-width: 641px) {
+  .dp-adv-table.dp-table--cut,
+  .dp-rb-table.dp-table--cut {
+    position: relative;
+    border-color: transparent;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border: 1px solid var(--neutral-5);
+      border-radius: 6px;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.2), #000 3.5em);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.2), #000 3.5em);
+    }
+  }
+}
+
+.dp-adv-status {
+  margin-bottom: 4px;
+}
+
+// .dp-sev, the severity pill, is in _vuln-news.scss: /news/ draws it too.
+
+.dp-where {
+  display: inline-block;
+  font-size: $font-xxs;
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--neutral-2);
+
+  &--app {
+    border-color: var(--neutral-3);
+    color: var(--neutral-1);
+  }
+
+  &--unknown {
+    color: var(--neutral-3);
+    border-style: dashed;
+  }
+}
+
+// ecosystem badge next to the package name, only when the release mixes
+// ecosystems; same look as .dp-rb-eco on the Rebuilds tab
+.dp-eco {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  text-transform: lowercase;
+  line-height: 1.2;
+  // middle centres on the x-height; lift it to the digits' and capitals' middle
+  vertical-align: middle;
+  position: relative;
+  top: -0.2em;
+}
+
+.dp-note {
+  font-size: $font-xs;
+  color: var(--neutral-2);
+  background: rgba(214, 137, 16, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+
+  code {
+    font-size: inherit;
+  }
+}
+
+.dp-note-text {
+  p {
+    margin: 0;
+  }
+
+  p:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  p + p {
+    display: none;
+    margin-top: 8px;
+  }
+
+  &.dp-note-text--open p {
+    display: block;
+    overflow: visible;
+  }
+}
+
+.dp-note-more {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 4px;
+  font: inherit;
+  font-weight: 600;
+  color: #1f6f86;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+body.dark .dp-note-more {
+  color: #8fd0e3;
+}
+
+.dp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tabs: advisories table | dependency tree. The active tab is filled with
+   the accent green and carries dark text (white on it is 2.9:1); the others
+   take the tile surface and border, so they read as buttons in both themes. */
+.dp-tablist {
+  display: flex;
+  gap: 6px;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: 10px;
+}
+
+.dp-tab {
+  appearance: none;
+  background: var(--neutral-7);
+  border: 1px solid var(--neutral-5);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  padding: 7px 16px;
+  font: inherit;
+  font-size: $font-sm;
+  font-weight: 600;
+  color: var(--neutral-2);
+  cursor: pointer;
+
+  // neutral-5 is barely off the dark panel, like the controls at the end of
+  // this file; hover and the selected tab still win
+  :where(body.dark) & {
+    border-color: var(--neutral-4);
+  }
+
+  &:hover {
+    color: var(--neutral-0);
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1b1b1b;
+  }
+}
+
+.dp-tabpanel[hidden] {
+  display: none;
+}
+
+.dpt {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dpt-intro {
+  margin: 0;
+  font-size: $font-xs;
+  color: var(--neutral-3);
+}
+
+.dpt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dpt-search,
+.dpt-scope {
+  font: inherit;
+  font-size: $font-sm;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--neutral-5);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-width: 0;
+}
+
+.dpt-search {
+  flex: 1 1 200px;
+}
+
+// The open list is drawn by the browser on its own (white) background, but the
+// options inherit the theme's text colour: white on white in the dark theme.
+.dpt-scope option {
+  color: var(--text);
+  background: var(--body);
+}
+
+.dpt-status {
+  margin: 0;
+  font-size: $font-xs;
+  color: var(--neutral-3);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.dpt-tree,
+.dpt-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dpt-children {
+  margin-left: 11px;
+  padding-left: 12px;
+  border-left: 1px solid var(--neutral-5);
+}
+
+.dpt-tree {
+  max-height: 70vh;
+  overflow: auto;
+  font-size: $font-sm;
+}
+
+.dpt-item {
+  min-width: 0;
+
+  &:focus-visible > .dpt-row {
+    outline: 2px solid var(--neutral-3);
+    outline-offset: 1px;
+  }
+}
+
+.dpt-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 3px 0 3px 30px; // the toggle's column: a wrapped name or badge never starts under it
+  min-width: 0;
+}
+
+.dpt-item--hit > .dpt-row {
+  background: rgba(255, 200, 0, 0.18);
+  border-radius: 6px;
+}
+
+.dpt-toggle,
+.dpt-spacer {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+}
+
+.dpt-toggle {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--neutral-5);
+  border-radius: 6px;
+  font: inherit;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  align-self: center;
+}
+
+.dpt-toggle--static {
+  display: inline-block;
+  text-align: center;
+  line-height: 20px;
+  cursor: default;
+}
+
+.dpt-wallet,
+.dpt-group {
+  font-weight: 700;
+}
+
+.dpt-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.dpt-version,
+.dpt-count,
+.dpt-note,
+.dpt-flag {
+  font-size: $font-xs;
+  color: var(--neutral-3);
+}
+
+.dpt-flag {
+  border: 1px dashed var(--neutral-4, var(--neutral-5));
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+.dp-tile__line--muted {
+  opacity: 0.7;
+}
+
+// "Not in this app: desktop app, 338 libraries, 120 advisories."
+.dp-sorting {
+  margin: 8px 0 0;
+  font-size: 0.9em;
+}
+
+// Fixed colours, so these pills read the same in the light and dark themes.
+.dp-sorting .dp-badge {
+  background: #e4e4e4;
+  border: 1px solid #e4e4e4;
+  color: #000;
+}
+
+.dp-not-in-app {
+  margin: 8px 0 0;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+// "Libraries pinned as git submodules": a summary line, the rows when opened
+.dp-submodules {
+  margin: 12px 0;
+  font-size: $font-sm;
+
+  > summary {
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .dp-sub-body {
+    overflow-x: auto;
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  .dp-sub-table td {
+    white-space: normal;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .dp-sub-table td:nth-child(2) {
+    white-space: nowrap;
+  }
+
+  .dp-sub-table td:first-child {
+    min-width: 14em;
+  }
+
+  .dp-sub-table td:nth-child(3),
+  .dp-sub-table td:nth-child(4) {
+    min-width: 11em;
+  }
+
+  .dp-sub-out td {
+    color: var(--neutral-3);
+  }
+
+  .dp-sub-hints {
+    margin: 4px 0 0;
+    padding-left: 1.2em;
+    font-size: $font-xxs;
+  }
+}
+
+// Rebuilt from source (src/dependencies-rebuilds.mjs): pills in the tree and
+// the Rebuilds tab. Ours and others' claims share the look; the "(their
+// claim)" label tells them apart.
+.dp-rb {
+  display: inline-block;
+  font-size: $font-xxs;
+  border-radius: 999px;
+  // Barlow's lowercase sits low in its line box: more room below lifts it to the middle
+  padding: 0 8px 0.2em;
+  border: 1px solid var(--neutral-5);
+  white-space: nowrap;
+}
+.dp-rb--reproduced { border-color: #1e8449; color: #1e8449; background: rgba(30, 132, 73, .08); }
+.dp-rb--failed { border-color: #e00000; color: #e00000; }
+body.dark .dp-rb--reproduced { color: #58d68d; border-color: #58d68d; }
+body.dark .dp-rb--failed { color: #ff4d4d; border-color: #ff4d4d; }
+// our rebuilder's verdicts besides reproduced (src/dependencies-rebuilds.mjs RESULT_WORDS)
+.dp-rb--almost { border-color: #1e8449; color: #1e8449; border-style: dashed; }
+.dp-rb--not-reproducible { border-color: #c0392b; color: #c0392b; background: rgba(192, 57, 43, .08); }
+.dp-rb--unknown-command { border-color: #7f8c8d; color: #616a6b; border-style: dashed; }
+body.dark .dp-rb--almost { color: #58d68d; border-color: #58d68d; }
+body.dark .dp-rb--not-reproducible { color: #f1948a; border-color: #f1948a; }
+body.dark .dp-rb--unknown-command { color: #b2babb; border-color: #b2babb; }
+// The filters reuse the All / Direct segmented switch (.dp-history__tabs) above
+.dp-rb-filters { flex-wrap: wrap; }
+.dp-rb-filter {
+  padding: 4px 10px;
+  font-size: $font-xs;
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+}
+.dp-rb-filter-count {
+  margin-left: 0.4em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--neutral-6);
+  color: var(--neutral-2);
+}
+.dp-rb-filter-count--good { color: #1e8449; font-weight: 700; }
+.dp-rb-filter-count--bad { color: #e00000; font-weight: 700; }
+body.dark .dp-rb-filter-count--good { color: #58d68d; }
+body.dark .dp-rb-filter-count--bad { color: #ff4d4d; }
+// Five options do not fit one row on a phone: separate bordered options that wrap
+@media (max-width: 640px) {
+  .dp-rb-filters {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    gap: 4px;
+  }
+  .dp-rb-filter,
+  .dp-rb-filter + .dp-rb-filter {
+    border: 1px solid var(--neutral-5);
+    border-radius: 6px;
+  }
+}
+// the ecosystem as a badge after the name, not a line of its own
+.dp-rb-eco {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--neutral-5);
+  border-radius: 999px;
+  font-family: system-ui, sans-serif;
+  font-size: $font-xxs;
+  color: var(--neutral-3);
+  text-transform: lowercase;
+  line-height: 1.2;
+  // middle centres on the x-height; lift it to the digits' and capitals' middle
+  vertical-align: middle;
+  position: relative;
+  top: -0.2em;
+}
+@media (min-width: 641px) {
+  .dp-rb-table .dp-rb-center { text-align: center; }
+}
+// icon, name, badge and info share one centre line
+.dp-rb-claim { display: flex; flex-wrap: wrap; align-items: center; margin: 2px 0 6px; }
+.dp-rb-claim > .dp-via { flex-basis: 100%; }
+.dp-rb-who-icon { display: inline-flex; font-size: 2em; line-height: 1; margin-right: 10px; }
+// one square slot for every icon, so the narrower dog centres where the G does
+.dp-rb-who-icon .ws-icon { width: 1em; }
+.dp-rb-who-icon .ws-icon-walletscrutiny { color: var(--accent); }
+.dp-rb-claim .dp-rb { margin-left: 10px; }
+.dp-rb-claim .dp-products-info { margin-left: 6px; }
+.dp-rb-theirs { margin-left: 10px; font-size: $font-xs; color: var(--neutral-3); }
+.dp-rb-event summary { cursor: pointer; font-size: $font-xs; color: var(--neutral-2); }
+.dp-rb-event pre {
+  font-size: $font-xxs;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  background: rgba(127, 127, 127, .08);
+  padding: 6px;
+  border-radius: 6px;
+}
+.dp-rb-table td { vertical-align: top; }
+// our rebuild's tip holds its event: the JSON scrolls inside it
+.dp-tip .dp-rb-event summary { color: inherit; text-decoration: underline; }
+.dp-tip .dp-rb-event pre { max-height: 16em; overflow: auto; margin: 6px 0; color: inherit; background: rgba(255, 255, 255, .1); }
+
+// Dark theme: neutral-5 is barely off the panel, so the outlines of controls,
+// pills and the phone cards get neutral-4. Table lines, tiles and the tree's
+// guide lines keep neutral-5: their fills set them apart. Last in the file and at class
+// specificity, so hover colours and the fixed-colour pills still win.
+:where(body.dark) {
+  .dp-badge,
+  .dp-eco,
+  .dp-rb-eco,
+  .dp-where:not(.dp-where--app),
+  .dp-judge,
+  .dp-history__tabs,
+  .dp-adv-table,
+  .dp-rb-table,
+  .dp-rb-filter,
+  .dp-rb-filter + .dp-rb-filter, // phones give each filter its own border
+  .dpt-search,
+  .dpt-scope,
+  .dpt-toggle,
+  .dp-table tr { // the Advisories and Rebuilds cards on phones
+    border-color: var(--neutral-4);
+  }
+
+  .dp-history__tab + .dp-history__tab {
+    border-left-color: var(--neutral-4);
+  }
+}

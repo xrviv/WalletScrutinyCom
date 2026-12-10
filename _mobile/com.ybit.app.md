@@ -1,7 +1,6 @@
 ---
-wsId: ybitBitcoinCrypto
 title: 'Ybit: Bitcoin & Crypto Wallet'
-date: 2026-05-02
+date: 2026-10-30
 authors:
 - danny
 website: https://ybitwallet.com/
@@ -16,26 +15,26 @@ android:
   users: 1000
   appCountry: us
   released: 2025-06-16
-  updated: 2026-05-02
-  version: 1.0.10
-  icon: com.ybit.app.png
+  updated: 2026-09-24
+  version: 1.0.11
   meta: ok
   verdict: nosource
-  developerName: WEEKWISE INNOVATIONS
+  developerName: WEEKWISE INNOVATIONS LLC
 iphone:
   appId: com.ybit.app
   idd: '6483864038'
   appCountry: us
   released: 2024-05-17
-  updated: 2026-04-29
-  version: 1.0.11
-  reviews: 25
-  icon: com.ybit.app.jpg
+  updated: 2026-09-25
+  version: 1.0.12
+  reviews: 26
   meta: ok
   verdict: nosource
   developerName: WEEKWISE INNOVATIONS LLC
 
 ---
+
+{% include review/externalResearchAlert.html url="https://kek.lol/research/appstore-wallets/#app-6483864038" author="overtorment" severity="critical" finding="Create, skip, import-phrase, and import-key routes POST the raw mnemonic or private key plus IP to Firebase." %}
 
 ## Android
 
@@ -51,4 +50,4 @@ We [tested](https://x.com/BitcoinWalletz/status/2050426036576571833) the app and
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

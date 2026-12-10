@@ -1,7 +1,6 @@
 ---
-wsId: leatherBitcoin
 title: 'Leather: Bitcoin DeFi Wallet'
-date: 2026-05-02
+date: 2026-10-30
 authors:
 - danny
 website: https://leather.io
@@ -16,10 +15,9 @@ android:
   users: 1000
   appCountry: us
   released: 2025-03-25
-  updated: 2026-05-12
-  version: 2.107.0
+  updated: 2026-07-13
+  version: 2.111.0
   reviews: 2
-  icon: io.leather.mobilewallet.png
   meta: ok
   verdict: sourceavailable
   developerName: Leather Wallet LLC
@@ -29,10 +27,9 @@ iphone:
   idd: '6499127775'
   appCountry: us
   released: 2025-05-28
-  updated: 2026-05-14
-  version: 2.107.0
-  reviews: 7
-  icon: io.leather.mobilewallet.jpg
+  updated: 2026-07-16
+  version: 2.111.0
+  reviews: 8
   meta: ok
   verdict: sourceavailable
   developerName: Leather Wallet LLC
@@ -56,4 +53,4 @@ This app is **for verification**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

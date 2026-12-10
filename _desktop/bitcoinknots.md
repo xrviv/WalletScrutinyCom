@@ -1,23 +1,21 @@
 ---
 title: Bitcoin Knots
 appId: bitcoinknots
-bitcoinOrgId: bitcoinknots
 authors:
 - danny
 released: 2009-01-04
 discontinued: 
-updated: 2026-05-09
-version: 29.3.knots20260508
+updated: 2026-09-21
+version: 29.4.2.knots20260508
 binaries: 
 provider: Luke Dash Jr
 providerWebsite: 
 website: https://bitcoinknots.org
 repository: https://github.com/bitcoinknots/bitcoin
-icon: bitcoinknots.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-04
+date: 2026-10-30
 twitter: BitcoinKnots
 social: 
 builds:

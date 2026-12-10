@@ -1,7 +1,6 @@
 ---
-wsId: coinFlipCrypto
 title: CoinFlip Crypto Wallet
-date: 2026-01-03
+date: 2026-10-30
 authors:
 - danny
 website: https://coinflip.tech/
@@ -19,10 +18,9 @@ android:
   users: 50000
   appCountry: us
   released: 2024-08-19
-  updated: 2026-05-18
-  version: 4.3.0
-  reviews: 100
-  icon: tech.coinflip.png
+  updated: 2026-09-25
+  version: 4.9.0
+  reviews: 118
   meta: ok
   verdict: custodial
   developerName: GPD Holdings LLC
@@ -31,10 +29,9 @@ iphone:
   idd: '6502452721'
   appCountry: us
   released: 2024-06-05
-  updated: 2026-05-21
-  version: '4.4'
-  reviews: 867
-  icon: tech.coinflip.CoinFlip.jpg
+  updated: 2026-10-05
+  version: 4.9.0
+  reviews: 926
   meta: ok
   verdict: custodial
   developerName: GPD Holdings, L.L.C.
@@ -67,4 +64,4 @@ Under WalletScrutiny standards, any wallet where a third party must cooperate to
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

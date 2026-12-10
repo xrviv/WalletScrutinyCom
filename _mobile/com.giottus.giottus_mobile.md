@@ -1,7 +1,6 @@
 ---
-wsId: giottus
 title: 'Giottus: Crypto Investing App'
-date: 2024-07-15
+date: 2026-10-30
 authors:
 - danny
 website: https://www.giottus.com
@@ -17,10 +16,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2021-02-01
-  updated: 2026-05-26
-  version: 3.0.46
+  updated: 2026-09-19
+  version: 3.0.55
   reviews: 26
-  icon: com.giottus.giottus_mobile.png
   meta: ok
   verdict: custodial
   developerName: Giottus Technologies Private Limited
@@ -29,12 +27,11 @@ iphone:
   idd: 1537068185
   appCountry: in
   released: 2021-01-27
-  updated: 2026-06-12
-  version: 3.0.46
-  reviews: 1115
-  icon: com.giottus.app.jpg
+  updated: 2026-09-21
+  version: 3.0.55
+  reviews: 1122
   meta: ok
-  verdict: nosource
+  verdict: custodial
   developerName: giottus
 
 ---
@@ -76,4 +73,6 @@ Security information
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+**Update 2026-10-30:** We change this app's verdict from {% include verdictBadge.html verdict="nosource" type='short' %} to {% include verdictBadge.html verdict="custodial" type='short' %}. The iPhone app uses the same Giottus account, and the [Terms](https://www.giottus.com/docs/termsandconditions.html) still say Giottus keeps the private keys in its control.
+
+The Android analysis above applies to the iPhone app too.

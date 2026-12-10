@@ -1,6 +1,6 @@
 ---
 title: 'nowory: Buy Bitcoin With 0 Fee'
-date: 2026-01-26
+date: 2026-10-30
 authors:
 - danny
 website: https://www.nowory.com
@@ -16,9 +16,8 @@ android:
   appId: com.wallet.noworry
   users: 10000
   appCountry: us
-  updated: 2026-05-02
-  version: 5.8.23
-  icon: com.wallet.noworry.png
+  updated: 2026-09-30
+  version: 5.8.48
   meta: ok
   verdict: custodial
   developerName: Nowory Labs

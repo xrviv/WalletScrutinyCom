@@ -1,7 +1,6 @@
 ---
-wsId: bitrequest
 title: Bitrequest
-date: 2026-05-05
+date: 2026-10-30
 authors:
 - danny
 website: https://www.bitrequest.io
@@ -18,9 +17,8 @@ android:
   users: 500
   appCountry: us
   released: 2019-11-01
-  updated: 2026-02-24
-  version: 1.6.1
-  icon: io.bitrequest.app.png
+  updated: 2026-09-08
+  version: 1.6.2
   meta: fewusers
   verdict: nosendreceive
   developerName: XpressZo
@@ -29,10 +27,9 @@ iphone:
   idd: '1484815377'
   appCountry: us
   released: 2019-11-15
-  updated: 2026-03-11
-  version: '1.30'
+  updated: 2026-09-08
+  version: '1.31'
   reviews: 1
-  icon: io.bitrequest.app.jpg
   meta: ok
   verdict: nosendreceive
   developerName: XpressZo
@@ -61,4 +58,4 @@ This app can generate Bitcoin receiving addresses, but it **cannot send Bitcoin*
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

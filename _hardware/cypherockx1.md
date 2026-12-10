@@ -26,11 +26,10 @@ shop: https://shop.cypherock.com/
 country: IN
 price: 199USD
 repository: https://github.com/Cypherock/x1_wallet_firmware
-icon: cypherockx1.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-05
+date: 2026-10-30
 signer: 
 twitter: CypherockWallet
 social:
@@ -38,7 +37,11 @@ social:
 - https://www.youtube.com/playlist?list=PL0db5IfQ4iyriWCgby_rJKeG31BLoxW7k
 builds:
 - arch: arm
-  types: bitcoin
+  types:
+    bitcoin:
+    - Cypherock-Main-BTC.bin
+    multi:
+    - Cypherock-Main.bin
 features:
 - hd
 - nfc

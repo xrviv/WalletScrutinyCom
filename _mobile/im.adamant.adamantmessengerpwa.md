@@ -1,7 +1,6 @@
 ---
-wsId: adamanyMessenger
 title: ADAMANT Messenger
-date: 2024-09-18
+date: 2026-10-30
 authors:
 - danny
 website: https://adamant.im
@@ -20,10 +19,9 @@ android:
   users: 10000
   appCountry: us
   released: 2020-06-13
-  updated: 2026-03-23
-  version: 4.11.1
+  updated: 2026-09-08
+  version: 4.12.0
   reviews: 16
-  icon: im.adamant.adamantmessengerpwa.png
   meta: ok
   verdict: sourceavailable
   developerName: ADAMANT Foundation
@@ -36,8 +34,7 @@ iphone:
   updated: 2025-09-13
   version: 3.10.1
   reviews: 18
-  icon: im.adamant.adamant-messenger.jpg
-  meta: ok
+  meta: stale
   verdict: sourceavailable
   developerName: ADAMANT TECH LABS LP
   repository: https://github.com/Adamant-im/adamant-iOS
@@ -74,4 +71,4 @@ An issue has been opened at [https://github.com/Adamant-im/adamant-im/issues/666
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

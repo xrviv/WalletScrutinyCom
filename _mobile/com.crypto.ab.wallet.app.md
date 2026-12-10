@@ -1,7 +1,6 @@
 ---
-wsId: aliceBobWallet
 title: 'Crypto Wallet: Buy Bitcoin BTC'
-date: 2024-09-04
+date: 2026-10-30
 authors:
 - danny
 website: https://alicebob.com/
@@ -20,8 +19,7 @@ android:
   released: 2023-09-27
   updated: 2026-02-17
   version: 1.20.0
-  reviews: 240
-  icon: com.crypto.ab.wallet.app.png
+  reviews: 235
   meta: ok
   verdict: nosource
   developerName: AliceBob – Secure Crypto Wallet
@@ -30,10 +28,9 @@ iphone:
   idd: '6467197622'
   appCountry: us
   released: 2023-12-05
-  updated: 2026-03-22
-  version: 1.20.0
-  reviews: 205
-  icon: com.ab.crypto.wallet.app.jpg
+  updated: 2026-08-11
+  version: 1.21.0
+  reviews: 206
   meta: ok
   verdict: nosource
   developerName: Alicebob LLC
@@ -69,7 +66,7 @@ This app's **source is not available**, and thus the app is **nonverifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="hd" quote="We implement advanced cryptographic methods including BIP32, BIP39, and BIP44 to protect your digital assets like Bitcoin (BTC) and Ethereum (ETH) from security risks." source="Store description" %}
 

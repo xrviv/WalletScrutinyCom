@@ -1,7 +1,6 @@
 ---
-wsId: hotWallet
 title: HOT — Bitcoin & Crypto Wallet
-date: 2025-11-11
+date: 2026-10-30
 authors:
 - danny
 website: https://hot-labs.org/privacypolicy
@@ -19,13 +18,12 @@ redirect_from:
 - /iphone/app.here.dev.wallet/
 android:
   appId: app.herewallet.hot
-  users: 100000
+  users: 500000
   appCountry: us
   released: 2025-03-26
   updated: 2025-06-15
   version: '1.0'
-  reviews: 65
-  icon: app.herewallet.hot.png
+  reviews: 70
   meta: stale
   verdict: nosource
   developerName: HERE Wallet
@@ -36,13 +34,14 @@ iphone:
   released: 2025-01-31
   updated: 2026-01-15
   version: 1.0.3
-  reviews: 44
-  icon: app.here.dev.wallet.jpg
+  reviews: 47
   meta: ok
   verdict: nosource
   developerName: HERE Wallet, Inc
 
 ---
+
+{% include review/externalResearchAlert.html url="https://kek.lol/research/appstore-wallets/#app-6740916148" author="overtorment" severity="high" finding="Unescaped deep-link text is interpolated into injectJavaScript on a path that can read Keychain master. The WebView also loads unsigned wallet JS from app.hot-labs.org." %}
 
 ## Android
 
@@ -75,7 +74,7 @@ This app offers self-custodial options (Standard Account) but **is not source-av
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="tradeAlts" quote="Swap & bridge: move tokens cross-chain with just a few taps" source="Store description" %}
 

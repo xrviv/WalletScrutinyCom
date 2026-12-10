@@ -1,7 +1,6 @@
 ---
-wsId: deskoin
 title: Deskoin - Investir en cryptos
-date: 2026-04-20
+date: 2026-10-30
 authors:
 - danny
 website: https://www.deskoin.com/
@@ -15,9 +14,8 @@ android:
   appId: com.deskoin.app
   users: 10000
   appCountry: us
-  updated: 2026-06-09
-  version: 7.7.5
-  icon: com.deskoin.app.png
+  updated: 2026-08-20
+  version: 7.8.18
   meta: ok
   verdict: custodial
   developerName: Deskoin
@@ -26,10 +24,9 @@ iphone:
   idd: '6451258830'
   appCountry: fr
   released: 2023-12-02
-  updated: 2026-06-12
-  version: 7.7.5
-  reviews: 396
-  icon: com.deskoin.app.jpg
+  updated: 2026-08-20
+  version: 7.8.18
+  reviews: 404
   meta: ok
   verdict: custodial
   developerName: Deskoin
@@ -60,4 +57,4 @@ Deskoin is a **custodial cryptocurrency exchange**. Users do not control private
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

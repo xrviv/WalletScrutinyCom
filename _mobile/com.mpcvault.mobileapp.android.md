@@ -1,7 +1,6 @@
 ---
-wsId: mpcvaultMultisig
 title: MPCVault - Multisig Wallet
-date: 2025-11-20
+date: 2026-10-30
 authors:
 - danny
 website: https://mpcvault.com/
@@ -20,10 +19,9 @@ android:
   users: 5000
   appCountry: us
   released: 2022-09-13
-  updated: 2026-05-26
-  version: 3.18.0
+  updated: 2026-09-18
+  version: 3.28.8
   reviews: 3
-  icon: com.mpcvault.mobileapp.android.png
   meta: ok
   verdict: custodial
   developerName: MetaLoop Inc
@@ -32,10 +30,9 @@ iphone:
   idd: '1622756458'
   appCountry: us
   released: 2022-09-13
-  updated: 2026-06-08
-  version: 1.139.2
+  updated: 2026-09-15
+  version: 1.152.0
   reviews: 135
-  icon: com.mpcvault.mobileapp.ios.jpg
   meta: ok
   verdict: custodial
   developerName: MetaLoop Inc
@@ -74,7 +71,7 @@ According to WalletScrutiny's custodial verdict criteria, products that "claim t
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="multiSig" quote="Supports creating multiple independent wallets for different use cases and multisig transaction policies." source="Store description" %}
 

@@ -1,7 +1,6 @@
 ---
-wsId: geminiwallet
 title: Gemini Markets & Credit Card
-date: 2020-05-29
+date: 2026-10-30
 authors:
 - leo
 website: https://www.gemini.com
@@ -19,10 +18,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2018-12-10
-  updated: 2026-06-16
-  version: 26.612.0
-  reviews: 8571
-  icon: com.gemini.android.app.png
+  updated: 2026-10-09
+  version: 26.1009.0
+  reviews: 8661
   meta: ok
   verdict: custodial
   developerName: Gemini Space Station, Inc.
@@ -31,10 +29,9 @@ iphone:
   idd: 1408914447
   appCountry: us
   released: 2018-12-11
-  updated: 2026-06-17
-  version: 26.615.0
-  reviews: 109086
-  icon: com.gemini.ios.jpg
+  updated: 2026-10-12
+  version: 26.1009.0
+  reviews: 109908
   meta: ok
   verdict: custodial
   developerName: Gemini Trust Company, LLC

@@ -18,11 +18,9 @@ const bundlePath = (prefix) => {
 };
 %>
 
-<script type="text/javascript" src="{{ site.baseurl }}/dist/<%= bundlePath('dom_sanitization') %>"></script>
-
 {% assign load_verifications_ui = false %}
 {% assign load_share_ui = false %}
-{% if page.layout contains "review" %}
+{% if page.layout contains "review" or page.url == "/" or page.url == "/verifications/" %}
   {% assign load_verifications_ui = true %}
 {% elsif page.path contains "attestations" %}
   {% unless page.path contains "attestations/info" %}
@@ -33,81 +31,30 @@ const bundlePath = (prefix) => {
 {% endif %}
 
 <script>
-  const verificationsDataSrc = '{{ site.baseurl }}/dist/<%= bundlePath('verifications_data') %>';
-  const verificationsUiSrc = '{{ site.baseurl }}/dist/<%= bundlePath('verifications_ui') %>';
-  const shareUiSrc = '{{ site.baseurl }}/dist/<%= bundlePath('share_ui') %>';
-  const loadVerificationsUi = {% if load_verifications_ui %}true{% else %}false{% endif %};
-  const loadShareUi = {% if load_share_ui %}true{% else %}false{% endif %};
-
-  function appendScript(src, onload) {
-    const script = document.createElement('script');
-    if (onload) {
-      script.onload = onload;
-    }
-    script.src = src;
-    document.body.appendChild(script);
-    return script;
-  }
-
-  if (loadVerificationsUi) {
-    const verificationsUiPreload = document.createElement('link');
-    verificationsUiPreload.rel = 'preload';
-    verificationsUiPreload.as = 'script';
-    verificationsUiPreload.href = verificationsUiSrc;
-    document.head.appendChild(verificationsUiPreload);
-  }
-
-  const startVerificationsData = () => {
-    window.dispatchEvent(new CustomEvent("verificationsDataLoaded"));
-
-    (async function() {
-      const ndkConnectPromise = nostrConnect();
-
-      let loadedFromCache = false;
-      window.allAssetInformation = await getAllAssetInformation({
-        months: 6,
-        onCachedDataLoaded: (cachedData) => {
-          console.log('Cached data loaded immediately!', cachedData);
-          loadedFromCache = true;
-          window.allAssetInformation = cachedData;
-          window.dispatchEvent(new CustomEvent("allAssetInformationLoaded"));
-        }
-      });
-
-      await ndkConnectPromise.catch(() => {});
-
-      if (!loadedFromCache || {% if page.url == "/verifiers/" %}true{% else %}false{% endif %}) {
-        window.dispatchEvent(new CustomEvent("allAssetInformationLoaded"));
-      }
-      loadDraftVerificationsNotifications();
-
-      setTimeout(() => {
-        backgroundSyncEvents();
-      }, 7000);
-    })();
-
-    const onUiLoaded = () => {
-      window.dispatchEvent(new CustomEvent("verificationsUILoaded"));
-    };
-
-    if (loadVerificationsUi) {
-      appendScript(verificationsUiSrc, onUiLoaded);
-    } else if (loadShareUi) {
-      appendScript(shareUiSrc, onUiLoaded);
-    }
+  window.wsLoader = {
+    domSanitizationSrc: '{{ site.baseurl }}/dist/<%= bundlePath('dom_sanitization') %>',
+    verificationsDataSrc: '{{ site.baseurl }}/dist/<%= bundlePath('verifications_data') %>',
+    verificationsUiSrc: '{{ site.baseurl }}/dist/<%= bundlePath('verifications_ui') %>',
+    shareUiSrc: '{{ site.baseurl }}/dist/<%= bundlePath('share_ui') %>',
+    opinionsUiSrc: '{{ site.baseurl }}/dist/<%= bundlePath('opinions_ui') %>',
+    opinionsModerationSrc: '{{ site.baseurl }}/dist/<%= bundlePath('opinions_moderation') %>',
+    dependenciesCssSrc: '{{ site.baseurl }}/assets/css/dependencies-steps.css?v={{ 'assets/css/dependencies-steps.scss' | sass_digest }}',
+    loadVerificationsUi: {% if load_verifications_ui %}true{% else %}false{% endif %},
+    loadOpinionsUi: {% if page.layout contains "review" %}true{% else %}false{% endif %},
+    loadOpinionsModeration: {% if page.opinions_moderation %}true{% else %}false{% endif %},
+    loadShareUi: {% if load_share_ui %}true{% else %}false{% endif %},
+    deferSiteWideLoad: {% if page.layout contains "review" %}true{% else %}false{% endif %},
   };
-
-  appendScript(verificationsDataSrc, startVerificationsData);
 </script>
+<script src="{{ site.baseurl }}/dist/<%= bundlePath('loader') %>"></script>
 
 {% include_cached scripts-base.html %}
-<script type="text/javascript" src="{{ site.baseurl }}/dist/<%= bundlePath('jquery') %>"></script>
-<script type="text/javascript" defer src="{{ site.baseurl }}/dist/<%= bundlePath('font_awesome') %>"></script>
+<script type="text/javascript" src="{{ site.baseurl }}/dist/<%= bundlePath('site_main') %>"></script>
 
 {% if page.url == "/" %}
-<script type="text/javascript" src="{{ site.baseurl }}/assets/js/ui-components.js"></script>
 <script type="text/javascript" src="{{ site.baseurl }}/assets/js/searchWallets.js"></script>
 <script type="text/javascript" src="{{ site.baseurl }}/assets/js/landingPageWalletGrid.js"></script>
+<script type="text/javascript" defer src="{{ site.baseurl }}/assets/js/hero-visual.js"></script>
 {% endif %}
 
 {% unless page.url == "/" %}<script type="text/javascript" defer src="{{ site.baseurl }}/assets/js/searchWallets.js"></script>{% endunless %}

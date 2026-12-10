@@ -1,7 +1,6 @@
 ---
-wsId: internetMoneyWallet
-title: Internet Money - Crypto Wallet
-date: 2025-11-18
+title: 'Internet Money: Crypto Wallet'
+date: 2026-10-30
 authors:
 - danny
 website: https://internetmoney.io/
@@ -15,13 +14,12 @@ redirect_from:
 - /iphone/com.internetmoneywallet.app/
 android:
   appId: com.internetmoneywallet.app
-  users: 10000
+  users: 50000
   appCountry: us
   released: 2022-11-12
-  updated: 2026-06-09
-  version: '3.1'
-  reviews: 88
-  icon: com.internetmoneywallet.app.png
+  updated: 2026-09-17
+  version: '4.1'
+  reviews: 89
   meta: ok
   verdict: nosource
   developerName: Internet Money
@@ -30,10 +28,9 @@ iphone:
   idd: '1641771042'
   appCountry: us
   released: 2023-04-17
-  updated: 2026-06-10
-  version: '3.1'
-  reviews: 187
-  icon: com.internetmoneywallet.app.jpg
+  updated: 2026-09-17
+  version: '4.1'
+  reviews: 193
   meta: ok
   verdict: nosource
   developerName: Decentralized Innovations, LLC
@@ -59,7 +56,7 @@ Our tests show that this app is **not source-available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="segwit" quote="Support for various Bitcoin account types: Native Segwit, Taproot, Nested Segwit and Legacy accounts!" source="Store description" %}
 

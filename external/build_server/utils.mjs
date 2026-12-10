@@ -2,9 +2,9 @@ import { spawnSync } from 'child_process';
 import { createHash } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { appLog } from './logger.mjs';
-import { WS_BOT_NOSTR_PUBKEY_HEX, shouldProcessAppId, DEBUG_APP_IDS } from './config/config.mjs';
+import { WS_BOT_NOSTR_PUBKEY_HEX, BUILD_DIR, BUILD_DIR_DEBUG, shouldProcessAppId, shouldForceRebuild, SAFE_RMDIR_PATH, runsAsBuildUsers } from './config/config.mjs';
+import { args, DEBUG, isDebugEnv } from './config/argv.mjs';
 import { getEventsFromEventIds } from './nostr-utils.mjs';
 import {
   getAssetFileEntries,
@@ -14,8 +14,37 @@ import {
   getAssetBundleDedupKey,
 } from './asset-utils.mjs';
 
-const appInfoURL = 'https://walletscrutiny.com/assets/js/json/buildServerInfo.json';
-const MAX_SCRIPTS_TO_TRY = 3;
+const appInfoURL = 'https://walletscrutiny.com/api/buildServerInfo.json';
+export const MAX_SCRIPTS_TO_TRY = 3;
+
+export { args, DEBUG, isDebugEnv };
+
+let shutdownRequested = false;
+
+export function requestShutdown() {
+  shutdownRequested = true;
+}
+
+export function isShutdownRequested() {
+  return shutdownRequested;
+}
+
+/**
+ * Load a secret from a file referenced by an env var, falling back to a CLI
+ * argument for local development. Throws if neither source is provided.
+ */
+export function loadSecret({ name, fileEnv, argName }) {
+  const filePath = process.env[fileEnv];
+  if (filePath) {
+    return fs.readFileSync(filePath, 'utf8').trim();
+  }
+  const argValue = args[argName];
+  if (argValue) {
+    console.warn(`Warning: Using ${name} from argv (dev only)`);
+    return argValue;
+  }
+  throw new Error(`${name} not provided`);
+}
 
 // Platforms whose verifications are bucketed under the legacy "desktop" label
 // used by Asset Registry consumers and the wallet config files.
@@ -28,6 +57,23 @@ const DESKTOP_PLATFORMS = new Set(['linux', 'windows', 'macos']);
  */
 export function toLegacyPlatform(platform) {
   return DESKTOP_PLATFORMS.has(platform) ? 'desktop' : platform;
+}
+
+/**
+ * Platform of a release build. A release build reuses the script of the
+ * newest verification, whatever OS that one was for, so the platform has to
+ * come from the architecture being built ("x86_64-linux", "x86_64-windows").
+ * Non-desktop platforms and architectures that name no OS pass through.
+ */
+export function platformForBuildArch(platform, architecture) {
+  if (!DESKTOP_PLATFORMS.has(platform) || !architecture) {
+    return platform;
+  }
+  const arch = String(architecture).toLowerCase();
+  if (arch.includes('linux')) return 'linux';
+  if (arch.includes('windows') || /\bwin(32|64)?\b/.test(arch)) return 'windows';
+  if (arch.includes('macos') || arch.includes('darwin') || arch.includes('apple')) return 'macos';
+  return platform;
 }
 
 /**
@@ -155,13 +201,15 @@ export function groupVerificationsByAppIdAndSortByVersion(verifications) {
  * Find the first file named `fileName` anywhere under `dir`, traversing
  * subdirectories depth-first. Returns the absolute or relative path to the
  * match (depending on how `dir` was passed) or `null` if no match is found.
+ * With `parentDirName`, only a file directly inside a directory of that name
+ * matches.
  *
  * Implemented with `fs.readdirSync` instead of shelling out to `find` to avoid
  * shell-injection risk from interpolated paths and to drop a child-process per
  * call. Unreadable subdirectories are skipped, mirroring `find`'s behavior of
  * continuing past per-entry errors. Symlinks are not followed.
  */
-export function findFileRecursively(dir, fileName) {
+export function findFileRecursively(dir, fileName, parentDirName = null) {
   if (!fs.existsSync(dir)) return null;
 
   const stack = [dir];
@@ -176,7 +224,8 @@ export function findFileRecursively(dir, fileName) {
 
     for (const entry of entries) {
       const entryPath = path.join(current, entry.name);
-      if (entry.isFile() && entry.name === fileName) {
+      if (entry.isFile() && entry.name === fileName
+          && (parentDirName === null || path.basename(current) === parentDirName)) {
         return entryPath;
       }
       if (entry.isDirectory()) {
@@ -219,7 +268,16 @@ export function getAppIdsFromVerifications(verifications) {
 }
 
 export function getFileAttachmentIDsForVerificationEvent(event) {
-  return event.getMatchingTags("file-attachment").map(tag => tag[1]).filter(id => id.length === 64) || [];
+  return (event.tags ?? [])
+    .filter(tag => tag[0] === 'file-attachment')
+    .map(tag => tag[1])
+    .filter(id => id?.length === 64);
+}
+
+export function isBuildScriptFileEvent(fileEvent) {
+  const fileName = getFirstTagValue(fileEvent, 'name');
+  const extension = getFirstTagValue(fileEvent, 'extension');
+  return (fileName + '.' + extension).endsWith('build.sh');
 }
 
 export async function filterVerificationsWithBuildScripts(verifications) {
@@ -258,10 +316,7 @@ export async function filterVerificationsWithBuildScripts(verifications) {
   // of events that are build.sh files for verificationsCandidates
   const buildShFileEvents = new Map();
   for (const fileEvent of fileEvents) {
-    const fileName = getFirstTagValue(fileEvent, 'name');
-    const extension = getFirstTagValue(fileEvent, 'extension');
-    const scriptName = fileName + '.' + extension;
-    if (scriptName.endsWith('build.sh')) {
+    if (isBuildScriptFileEvent(fileEvent)) {
       buildShFileEvents.set(fileEvent.id, fileEvent);
     }
   }
@@ -289,17 +344,12 @@ export async function filterVerificationsWithBuildScripts(verifications) {
 export function filterAssetsWithoutVerification(assets, verifications) {
   const assetsWithoutVerification = [];
   const seenSha256 = new Set();
-  const debugPairs = new Set(
-    (DEBUG_APP_IDS.includeEvenWithVerification || []).map(
-      ({ appId, version }) => `${appId}\0${version}`
-    )
-  );
 
   for (const asset of assets) {
     const appId = getFirstTagValue(asset, 'i');
     const version = getFirstTagValue(asset, 'version');
     const platform = getFirstTagValue(asset, 'platform');
-    const isInDebugList = debugPairs.has(`${appId}\0${version}`);
+    const forceRebuild = shouldForceRebuild(appId, version);
 
     const fileEntries = getAssetFileEntries(asset);
     const allHashes = fileEntries.map(entry => entry.hash);
@@ -315,7 +365,7 @@ export function filterAssetsWithoutVerification(assets, verifications) {
         : (sha256 && verifications.has(sha256));
 
     const hasNoVerification = sha256 && !isVerified;
-    const shouldInclude = (hasNoVerification || isInDebugList) && sha256 && !seenSha256.has(sha256);
+    const shouldInclude = (hasNoVerification || forceRebuild) && sha256 && !seenSha256.has(sha256);
 
     if (shouldInclude) {
       seenSha256.add(sha256);
@@ -344,17 +394,15 @@ export function saveScriptFromEventMakeExecutable(fileEvent, filePath) {
  * Remove a directory recursively.
  *
  * First tries a normal (non-sudo) deletion via fs.rmSync with retries.
- * If that fails and the directory is under /opt/build-server-builds,
+ * If that fails and the directory is under BUILD_DIR,
  * it falls back to a privileged removal via a hardened script (sudo).
  */
 export function removeDirectoryRecursive(dir) {
   if (!fs.existsSync(dir)) return;
 
   // Safety check: never delete arbitrary paths.
-  // In production, the build artifacts live under /opt/build-server-builds.
-  // In debug mode, they live under external/build_server/build_server_build_dir.
-  const allowedProdBase = '/opt/build-server-builds';
-  const allowedDebugBase = fileURLToPath(new URL('./build_server_build_dir', import.meta.url));
+  const allowedProdBase = path.resolve(BUILD_DIR);
+  const allowedDebugBase = path.resolve(BUILD_DIR_DEBUG);
 
   const dirResolved = path.resolve(dir);
   const isUnderProdBase = dirResolved === allowedProdBase || dirResolved.startsWith(allowedProdBase + '/');
@@ -371,8 +419,11 @@ export function removeDirectoryRecursive(dir) {
     return;
   }
 
-  // 1) First try: user-level deletion (no sudo).
-  const maxRetries = 3;
+  // 1) First try: user-level deletion (no sudo). Not on a folder a build user
+  // could still write (a leftover of another build): fs.rmSync can follow a
+  // subfolder swapped for a link mid-delete, into ABS's own files, while the
+  // root GNU rm behind safe-rmdir cannot.
+  const maxRetries = runsAsBuildUsers() && isUnderProdBase ? 0 : 3;
   let lastErr = null;
   for (let i = 0; i < maxRetries; i++) {
     try {
@@ -393,8 +444,9 @@ export function removeDirectoryRecursive(dir) {
   // Only allow this path-based escalation in production builds.
   if (isUnderProdBase) {
     try {
-      const safeScriptPath = fileURLToPath(new URL('./scripts/build-server-safe-rmdir.sh', import.meta.url));
-      const sudoResult = spawnSync('sudo', [safeScriptPath, dir], {
+      // The root-owned copy: the one in this repo is writable by the ABS user.
+      const safeScriptPath = SAFE_RMDIR_PATH;
+      const sudoResult = spawnSync('sudo', ['-n', safeScriptPath, dir], {
         stdio: ['ignore', 'pipe', 'pipe'],
         encoding: 'utf8'
       });
@@ -414,6 +466,9 @@ export function removeDirectoryRecursive(dir) {
   // If both deletion attempts failed, surface the original error.
   if (lastErr) {
     throw lastErr;
+  }
+  if (maxRetries === 0) {
+    throw new Error(`could not remove ${dir} through safe-rmdir`);
   }
 }
 
@@ -534,18 +589,18 @@ function matchPattern(fileName, pattern) {
   return regex.test(fileName);
 }
 
-export function getScriptsToReproduce(verificationsWithBuildShFiles, appId, platform) {
+export function getScriptsToReproduce(verificationsWithBuildShFiles, appId, platform, limit = MAX_SCRIPTS_TO_TRY) {
   const scriptsToReproduce = verificationsWithBuildShFiles
     .filter(verification => (
       getFirstTagValue(verification.verification, 'i') === appId &&
       getFirstTagValue(verification.verification, 'platform') === platform
     ))
     .sort((a, b) => b.verification.created_at - a.verification.created_at);
-  const limitedScriptsToReproduce = scriptsToReproduce.slice(0, MAX_SCRIPTS_TO_TRY);
+  const limitedScriptsToReproduce = scriptsToReproduce.slice(0, limit);
 
   appLog.info(
     `     - found ${scriptsToReproduce.length} scripts to reproduce appId=${appId}, platform=${platform}; ` +
-    `checking ${limitedScriptsToReproduce.length} most recent scripts (max=${MAX_SCRIPTS_TO_TRY})`
+    `keeping ${limitedScriptsToReproduce.length} most recent scripts (max=${limit})`
   );
 
   return limitedScriptsToReproduce;

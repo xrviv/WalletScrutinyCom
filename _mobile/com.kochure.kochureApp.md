@@ -1,7 +1,6 @@
 ---
-wsId: kochureCrypto
 title: 'Kochure: Buy & Sell Crypto'
-date: 2025-07-24
+date: 2026-10-30
 authors:
 - danny
 website: https://kochure.com/
@@ -17,10 +16,9 @@ android:
   users: 5000
   appCountry: us
   released: 2021-11-13
-  updated: 2026-02-17
+  updated: 2026-08-23
   version: 1.2.3
-  reviews: 3
-  icon: com.kochure.kochureApp.png
+  reviews: 4
   meta: ok
   verdict: custodial
   developerName: Kochure Technologies Limited
@@ -32,8 +30,7 @@ iphone:
   updated: 2024-07-26
   version: 1.1.6
   reviews: 236
-  icon: com.kochure.kochure-app.jpg
-  meta: stale
+  meta: obsolete
   verdict: custodial
   developerName: Kochure Technologies Limited
 
@@ -72,4 +69,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

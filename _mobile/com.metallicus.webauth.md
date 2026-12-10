@@ -1,7 +1,6 @@
 ---
-wsId: webAuthProton
 title: WebAuth
-date: 2023-07-06
+date: 2026-10-30
 authors:
 - danny
 website: https://webauth.com/
@@ -19,10 +18,9 @@ android:
   users: 50000
   appCountry: us
   released: 2021-12-11
-  updated: 2026-05-29
-  version: 2.1.62
-  reviews: 89
-  icon: com.metallicus.webauth.png
+  updated: 2026-09-15
+  version: 2.1.66
+  reviews: 94
   meta: ok
   verdict: nosource
   developerName: Metallicus Inc.
@@ -31,10 +29,9 @@ iphone:
   idd: '1594500069'
   appCountry: us
   released: 2021-12-15
-  updated: 2026-06-07
-  version: 2.1.62
+  updated: 2026-09-16
+  version: 2.1.66
   reviews: 221
-  icon: com.metallicus.webauth.jpg
   meta: ok
   verdict: nosource
   developerName: Metallicus, Inc.
@@ -73,4 +70,4 @@ No changes in the availability of the source is found. This app is still **not s
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

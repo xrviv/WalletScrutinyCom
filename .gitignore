@@ -5,6 +5,7 @@ node_modules/
 .jekyll-cache/
 .ruby-version
 .history
+.gems/*
 .settings/
 .project
 .bundle/
@@ -16,9 +17,13 @@ _data/precomputed.json
 dist/
 backup/
 _includes/scripts.html
+_includes/homepage-preloads.html
 _includes/allProducts-precomputed.json
-assets/js/json/wallets-precomputed.json
+/redirects.map
 external/build_server/.env
+
+playwright-report/
+test-results/
 
 # Feature verifier cache (fetched text + LLM proposals — not for the repo)
 scripts/cache/

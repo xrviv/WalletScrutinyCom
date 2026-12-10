@@ -1,6 +1,6 @@
 ---
 title: HOYA BIT 加密貨幣交易所 ｜一鍵台幣買賣比特幣
-date: 2023-12-02
+date: 2026-10-30
 authors:
 - danny
 website: https://hoyabit.com/
@@ -15,9 +15,8 @@ android:
   users: 10000
   appCountry: us
   released: 2023-03-10
-  updated: 2026-06-09
-  version: 1.58.0
-  icon: com.hoyabit.cex.png
+  updated: 2026-09-24
+  version: 1.62.1
   meta: ok
   verdict: custodial
   developerName: HOYA BIT Digital Technology Co., Ltd.

@@ -1,19 +1,18 @@
 ---
 title: Surge Credit
-date: 2026-06-09
+date: 2026-10-30
 website: https://www.surge.credit/
 redirect_from:
 - /iphone/credit.surge.app/
 android:
   appId: credit.surge.app
-  users: 500
+  users: 1000
   appCountry: us
   released: 2026-04-08
-  updated: 2026-06-12
-  version: 1.0.9
+  updated: 2026-10-05
+  version: 1.0.15
   reviews: 5
-  icon: credit.surge.app.png
-  meta: fewusers
+  meta: ok
   verdict: custodial
   developerName: Amby, Inc.
 iphone:
@@ -21,10 +20,9 @@ iphone:
   idd: '6756261968'
   appCountry: us
   released: 2026-03-17
-  updated: 2026-05-20
-  version: 1.0.6
+  updated: 2026-10-10
+  version: 1.0.15
   reviews: 5
-  icon: credit.surge.app.jpg
   meta: ok
   verdict: custodial
   developerName: Surge Credit

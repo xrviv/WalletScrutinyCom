@@ -1,7 +1,6 @@
 ---
-wsId: openBlock
 title: OpenBlock
-date: 2026-05-20
+date: 2026-10-30
 authors:
 - danny
 website: https://openblock.com
@@ -16,8 +15,7 @@ android:
   released: 2023-02-06
   updated: 2026-03-10
   version: 2.2.6
-  icon: com.openblock.wallet.png
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: JXJL Inc.
 iphone:
@@ -25,10 +23,9 @@ iphone:
   idd: '6449669390'
   appCountry: us
   released: 2024-01-04
-  updated: 2026-03-16
-  version: 2.2.6
-  reviews: 2
-  icon: com.dssq.obwallet.jpg
+  updated: 2026-07-02
+  version: 2.2.7
+  reviews: 3
   meta: ok
   verdict: custodial
   developerName: JXJL Inc.
@@ -80,4 +77,4 @@ Sources:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

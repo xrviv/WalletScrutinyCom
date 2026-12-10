@@ -1,7 +1,6 @@
 ---
-wsId: swiftcoin
 title: Swiftcoin
-date: 2023-08-30
+date: 2026-10-30
 authors:
 - danny
 website: https://swiftcoin.io/
@@ -12,7 +11,6 @@ social:
 - https://www.tiktok.com/@swiftcoinio
 - https://www.youtube.com/@swiftcoin
 - https://www.facebook.com/SwiftCoin.io
-- https://swiftcoin.io
 redirect_from:
 - /android/io.swiftcoin/
 - /iphone/io.swiftcoin/
@@ -23,9 +21,8 @@ android:
   released: 2022-09-12
   updated: 2025-09-30
   version: 3.1.10
-  reviews: 1
-  icon: io.swiftcoin.png
-  meta: ok
+  reviews: 2
+  meta: stale
   verdict: custodial
   developerName: Swift Coin
 iphone:
@@ -36,8 +33,7 @@ iphone:
   updated: 2025-10-06
   version: 3.1.10
   reviews: 9
-  icon: io.swiftcoin.jpg
-  meta: ok
+  meta: stale
   verdict: custodial
   developerName: Swiftcoin Ltd
 
@@ -70,4 +66,4 @@ Even though it is not explicitly stated, the app most likely stores the private 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

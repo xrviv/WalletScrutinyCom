@@ -1,13 +1,13 @@
 ---
 title: BitBox02 Nova
 appId: bitBox2Nova
-bitcoinOrgId: bitbox
+bitcoinOrgId: bitboxnova
 authors:
 - danny
 released: 2025-06-21
 discontinued: 
-updated: 2026-04-19
-version: 9.26.1
+updated: 2026-08-31
+version: 9.27.1
 binaries: https://github.com/BitBoxSwiss/bitbox02-firmware/releases
 dimensions:
 - 55
@@ -21,11 +21,10 @@ shop: https://bitbox.swiss/shop/
 country: CH
 price: 175EUR
 repository: https://github.com/BitBoxSwiss/bitbox02-firmware
-icon: bitBox2Nova.png
 bugbounty: https://bitbox.swiss/bug-bounty-program/
 meta: ok
 verdict: sourceavailable
-date: 2025-07-18
+date: 2026-10-30
 signer: 
 twitter: BitBoxSwiss
 social:

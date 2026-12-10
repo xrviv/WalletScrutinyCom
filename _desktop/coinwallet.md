@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2020-05-16
 discontinued: 
-updated: 2026-06-02
-version: 6.28.0
+updated: 2026-09-28
+version: 6.30.0
 binaries: 
 provider: Coin Wallet
 providerWebsite: 
 website: https://coin.space/
 repository: https://github.com/CoinSpace/CoinSpace
-icon: coinwallet.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-11
+date: 2026-10-30
 twitter: CoinAppWallet
 social:
 - https://www.facebook.com/coinappwallet/

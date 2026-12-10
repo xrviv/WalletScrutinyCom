@@ -1,7 +1,6 @@
 ---
-wsId: walletV
 title: Wallet V - AI Agent Trading
-date: 2026-02-27
+date: 2026-10-30
 authors:
 - danny
 website: https://walletv.io
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/prod.walletv.virgo/
 android:
   appId: prod.walletv.virgo
-  users: 5000
+  users: 10000
   appCountry: us
   released: 2025-04-03
-  updated: 2026-04-29
-  version: 1.2.6
-  reviews: 2
-  icon: prod.walletv.virgo.jpg
+  updated: 2026-08-20
+  version: 1.2.9
+  reviews: 3
   meta: ok
   verdict: nosource
   developerName: Wallet V
@@ -29,10 +27,9 @@ iphone:
   idd: '6743709480'
   appCountry: us
   released: 2025-04-02
-  updated: 2026-05-08
-  version: 1.2.6
-  reviews: 5
-  icon: prod.walletv.virgo.jpg
+  updated: 2026-08-27
+  version: 1.2.9
+  reviews: 6
   meta: ok
   verdict: nosource
   developerName: Virgo Web3 Labs
@@ -57,4 +54,4 @@ However, no claims regarding source-availability has been made. This app is **no
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

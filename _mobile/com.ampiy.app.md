@@ -1,6 +1,6 @@
 ---
 title: 'Ampiy: Trade Bitcoin & Crypto'
-date: 2022-07-31
+date: 2026-10-30
 website: https://ampiy.com
 redirect_from:
 - /android/com.ampiy.app/
@@ -9,9 +9,8 @@ android:
   users: 500
   appCountry: us
   released: 2022-04-06
-  updated: 2026-06-17
-  version: 5.0.2
-  icon: com.ampiy.app.png
+  updated: 2026-06-22
+  version: 6.0.0
   meta: fewusers
   verdict: wip
   developerName: Ampiy

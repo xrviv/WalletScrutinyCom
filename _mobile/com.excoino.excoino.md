@@ -1,6 +1,6 @@
 ---
 title: excoino | اکسکوینو
-date: 2021-08-21
+date: 2026-10-30
 authors:
 - danny
 website: https://www.excoino.com/
@@ -16,8 +16,7 @@ android:
   released: 2018-09-27
   updated: 2026-01-05
   version: 9.70.0
-  reviews: 308
-  icon: com.excoino.excoino.png
+  reviews: 253
   meta: ok
   verdict: custodial
   developerName: Ernyka Co

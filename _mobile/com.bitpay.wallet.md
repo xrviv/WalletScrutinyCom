@@ -1,7 +1,6 @@
 ---
-wsId: bitpaywallet
-title: 'BitPay: Buy BTC ETH & Solana'
-date: 2023-03-13
+title: 'BitPay: Buy & Trade Bitcoin'
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -27,10 +26,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2016-10-01
-  updated: 2026-06-04
-  version: 14.43.2
-  reviews: 2308
-  icon: com.bitpay.wallet.png
+  updated: 2026-09-22
+  version: 14.47.3
+  reviews: 2319
   meta: ok
   verdict: sourceavailable
   developerName: BitPay, Inc.
@@ -41,12 +39,11 @@ iphone:
   idd: 1149581638
   appCountry: us
   released: 2016-10-24
-  updated: 2026-06-10
-  version: 14.43.3
-  reviews: 3567
-  icon: com.bitpay.wallet.jpg
+  updated: 2026-09-24
+  version: 14.47.3
+  reviews: 3672
   meta: ok
-  verdict: wip
+  verdict: sourceavailable
   developerName: BitPay, Inc.
   repository: https://github.com/bitpay/bitpay-app
 
@@ -73,6 +70,6 @@ An issue has been opened at [https://github.com/bitpay/bitpay-app/issues/1431](h
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 An issue has been opened at [https://github.com/bitpay/bitpay-app/issues/686](https://github.com/bitpay/bitpay-app/issues/686)

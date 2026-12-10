@@ -1,7 +1,6 @@
 ---
-wsId: lnFlash
 title: 'Flash: Rewards & Payments'
-date: 2025-06-13
+date: 2026-12-09
 authors:
 - danny
 website: https://getflash.io
@@ -13,7 +12,7 @@ social:
 - https://www.linkedin.com/company/getflash-io
 features:
 - foss
-- liquid
+- spark
 - ln
 - nfc
 - buyWithCC
@@ -23,14 +22,13 @@ redirect_from:
 - /iphone/com.lnflash/
 android:
   appId: com.lnflash
-  users: 1000
+  users: 5000
   appCountry: us
   released: 2024-01-07
-  updated: 2026-05-02
-  version: 0.5.2
-  icon: com.lnflash.png
+  updated: 2026-10-08
+  version: 0.8.0
   meta: ok
-  verdict: sourceavailable
+  verdict: nosource
   developerName: Island Bitcoin
   repository: https://github.com/lnflash/flash-mobile
 iphone:
@@ -38,16 +36,56 @@ iphone:
   idd: '6451129095'
   appCountry: jm
   released: 2024-08-08
-  updated: 2026-05-02
-  version: 0.5.2
+  updated: 2026-10-09
+  version: 0.8.0
   reviews: 0
-  icon: com.lnflash.jpg
   meta: ok
   verdict: sourceavailable
   developerName: Island Bitcoin
   repository: https://github.com/lnflash/flash-mobile
 
 ---
+
+## Verdict Change 2026-12-09
+
+The Android app's verdict changes from **source available** to **no source for
+the current release**.
+
+Google Play serves Flash 0.9.2 (versionCode 97) today, and we could not find
+the source code that built it. Without that source, nobody can rebuild this
+release and check it.
+
+**Evidence:**
+
+- The 0.9.2 Google Play `base.apk` (SHA-256
+  `a5fe8cc537a818188e740e3d51b6fd51a5e8aeb470d5e69cebbfa675ef2411f3`) has a
+  `META-INF/version-control-info.textproto` that holds only
+  `generate_error_reason: NO_SUPPORTED_VCS_FOUND`. The app records no
+  revision.
+- Each Android release built by upstream's deploy workflow gets a tag for its
+  exact commit, such as
+  [`android/v0.9.1-96`](https://github.com/lnflash/flash-mobile/tree/android/v0.9.1-96)
+  and
+  [`android/v0.9.3-121`](https://github.com/lnflash/flash-mobile/tree/android/v0.9.3-121).
+  There is no `android/v0.9.2` tag; only `ios-alt/v0.9.2` exists, for iPhone.
+- No commit on any branch of
+  [lnflash/flash-mobile](https://github.com/lnflash/flash-mobile) sets
+  `versionCode 97` in `android/app/build.gradle`.
+- [PR 846](https://github.com/lnflash/flash-mobile/pull/846) says Google Play
+  already had versionCode 97 while `main` still read 96. So 97 was built
+  outside the tagged deploy.
+
+We asked upstream which commit built 0.9.2 and to tag it:
+[lnflash/flash-mobile#851](https://github.com/lnflash/flash-mobile/issues/851).
+
+Version 0.9.3 has a tag (`android/v0.9.3-121`). Once Google Play serves a
+tagged release, the verdict can change back.
+
+The iPhone verdict is unchanged.
+
+## Previous Review 2026-10-30
+
+**Update 2026-10-30:** Flash's self-custodial Bitcoin wallet now runs on Spark instead of Liquid. The source code tagged for version 0.8.0 uses only the [Breez SDK for Spark](https://github.com/lnflash/flash-mobile/blob/android/v0.8.0/package.json), and the [README](https://github.com/lnflash/flash-mobile/blob/android/v0.8.0/README.md) no longer mentions Liquid.
 
 ## Android
 
@@ -107,16 +145,16 @@ The app supported both Bitcoin and lightning. We tested this and was provided wi
 
 {% include featureEvidence.html feature="nfc" quote="Receive Bitcoin via NFC technology, making transactions as simple as a tap with devices like bolt cards or rings" source="Store" %}
 
-{% include featureEvidence.html feature="liquid" quote="Seamless integration with Liquid sidechain functionality" source="GitHub README" %}
+{% include featureEvidence.html feature="spark" quote="Flash leverages the Breez SDK - Spark (@breeztech/breez-sdk-spark-react-native) to provide advanced Lightning Network functionality." source="[GitHub README](https://github.com/lnflash/flash-mobile/blob/android/v0.8.0/README.md)" %}
 
 ---
 
 ## iPhone
 
 {% include featureEvidence.html feature="buyWithCC" source="[Website](https://getflash.io)" quote="Buy Bitcoin" %}
-{% include featureEvidence.html feature="liquid" source="[README](https://github.com/lnflash/flash-mobile#readme)" quote="Seamless integration with Liquid sidechain functionality" %}
+{% include featureEvidence.html feature="spark" source="[README](https://github.com/lnflash/flash-mobile#readme)" quote="Flash leverages the Breez SDK - Spark (@breeztech/breez-sdk-spark-react-native) to provide advanced Lightning Network functionality." %}
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="Flash is built on top of the Bitcoin and Lightning Networks." source="Store description" %}
 

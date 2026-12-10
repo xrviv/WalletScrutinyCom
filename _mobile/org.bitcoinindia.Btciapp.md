@@ -1,6 +1,6 @@
 ---
 title: BITCOIN INDIA
-date: 2026-05-05
+date: 2026-10-30
 authors:
 - danny
 website: https://bitcoin-india.org/en
@@ -8,12 +8,11 @@ redirect_from:
 - /android/org.bitcoinindia.Btciapp/
 android:
   appId: org.bitcoinindia.Btciapp
-  users: 500
+  users: 1000
   appCountry: us
-  updated: 2025-08-25
-  version: 3.2.54
-  icon: org.bitcoinindia.Btciapp.jpg
-  meta: fewusers
+  updated: 2026-07-27
+  version: 3.2.55
+  meta: ok
   verdict: nosendreceive
   developerName: BITCOIN INDIA
 

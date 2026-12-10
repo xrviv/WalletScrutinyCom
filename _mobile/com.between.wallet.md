@@ -1,6 +1,6 @@
 ---
 title: Between Wallet
-date: 2026-01-16
+date: 2026-10-30
 authors:
 - danny
 website: https://betweenbits.io/
@@ -14,9 +14,8 @@ android:
   users: 1000
   appCountry: us
   released: 2025-04-22
-  updated: 2026-04-24
-  version: 1.2.1
-  icon: com.between.wallet.png
+  updated: 2026-07-22
+  version: 1.2.2
   meta: ok
   verdict: nosource
   developerName: BetweenBits Inc.

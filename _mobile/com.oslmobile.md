@@ -1,7 +1,6 @@
 ---
-wsId: oslMobile
 title: 'OSL HK: Buy Bitcoin & Crypto'
-date: 2025-02-28
+date: 2026-10-30
 authors:
 - danny
 website: https://osl.com
@@ -18,10 +17,9 @@ android:
   appId: com.oslmobile
   users: 10000
   appCountry: CN
-  updated: 2026-06-13
-  version: 3.6.23
-  reviews: 36
-  icon: com.oslmobile.png
+  updated: 2026-09-16
+  version: 3.7.5
+  reviews: 35
   meta: ok
   verdict: custodial
   developerName: BC Technology (HK) Limited
@@ -30,10 +28,9 @@ iphone:
   idd: '6468963677'
   appCountry: hk
   released: 2024-01-22
-  updated: 2026-06-17
-  version: 3.6.23
-  reviews: 528
-  icon: com.osl.mobile.OslMobile.jpg
+  updated: 2026-09-18
+  version: 3.7.5
+  reviews: 520
   meta: ok
   verdict: custodial
   developerName: BC Marketplace (HK) Limited
@@ -78,4 +75,4 @@ There is a high-probability that the apps mentioned above are indeed also owned 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

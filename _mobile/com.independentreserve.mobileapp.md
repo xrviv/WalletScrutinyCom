@@ -1,7 +1,6 @@
 ---
-wsId: independentReserveExchange
 title: Independent Reserve Buy Crypto
-date: 2023-07-01
+date: 2026-10-30
 authors:
 - danny
 website: https://www.independentreserve.com
@@ -24,10 +23,9 @@ android:
   users: 50000
   appCountry: us
   released: 2021-10-18
-  updated: 2026-06-10
-  version: 15.0.0
+  updated: 2026-09-27
+  version: 17.0.1
   reviews: 3
-  icon: com.independentreserve.mobileapp.png
   meta: ok
   verdict: custodial
   developerName: Independent Reserve
@@ -36,10 +34,9 @@ iphone:
   idd: '1566499416'
   appCountry: au
   released: 2021-10-18
-  updated: 2026-06-11
-  version: 15.0.0
-  reviews: 2285
-  icon: com.independentreserve.mobileapp.jpg
+  updated: 2026-09-27
+  version: 17.0.1
+  reviews: 2287
   meta: ok
   verdict: custodial
   developerName: Independent Reserve
@@ -76,7 +73,7 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="fingerprint" quote="Security is always our top priority: 2FA, biometric authentication and data encryption" source="Store" %}
 

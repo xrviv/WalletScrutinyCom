@@ -1,5 +1,28 @@
-import NDK, {NDKEvent, NDKRelaySet, NDKNip07Signer, NDKPublishError, NDKZapper, zapInvoiceFromEvent, getNip57ZapSpecFromLud} from "@nostr-dev-kit/ndk";
-import { nip19, nip57 } from 'nostr-tools';
+import * as nip19 from 'nostr-tools/nip19';
+import {
+  connectNostr,
+  getPool,
+  getRelayUrls,
+  fetchEvents as nostrFetchEvents,
+  fetchEvent as nostrFetchEvent,
+  fetchEventsWithPagination,
+  fetchEventsWithPaginationStatus,
+  signEvent,
+  publishEvent,
+  assertRequiredRelaysAccepted,
+  assertAnyRelayAccepted,
+  subscribeEvents,
+  createDeletionRequest,
+  createEncryptedDm,
+  createEventDraft,
+  getNip57ZapSpecFromLud,
+  fetchLnInvoice,
+  parseZapInvoiceFromReceipt,
+  getNip57,
+  getTagValue,
+  getMatchingTags,
+  getUserPubkeyFromSigner,
+} from './nostr-client.mjs';
 import DOMPurify from 'dompurify';
 import {
   assetRegistrationKind,
@@ -10,22 +33,39 @@ import {
   verificationCommentKind,
   codeSnippetKind,
   verificationReportKind,
-  explicitRelayUrls,
+  eventRelayUrls,
+  readRelayUrls,
   verificationEventsSinceTS,
   mainRelayUrl,
+  defaultRelayPaginationPageLimit,
+  relayPaginationPageLimits,
   nip89ClientTagD,
   wsBotPublicKey,
-  maxFileAttachmentContentLength
+  maxFileAttachmentContentLength,
+  siteAdminPubkeys,
+  isWalletScrutinySiteAdmin,
 } from "./nostr-constants.mjs";
-import { waitNostr } from 'nip07-awaiter';
-import { getFirstTagValue } from './verifications_common.mjs';
+import { hasExtension } from './nip07.mjs';
+import { getFirstTagValue, getStatusText, getVerificationReplaceableKey } from './verifications_common.mjs';
 import {
   assetRegistrationKinds,
   getAssetFileEntries,
   getAssetIndexHashes,
+  parseHashListInput,
+  buildVerificationHashTags,
 } from './asset-utils.mjs';
 import { formatDate } from './format-utils.mjs';
-import {decode} from "light-bolt11-decoder"
+import { getNostrProfile } from './nostr-profile.mjs';
+import {
+  saveEventsToIDB,
+  deleteCachedEventById,
+  getEventsFromIDB,
+  getEventFromIDB,
+  getNewestCachedAt,
+  readFullSyncAt,
+  writeFullSyncAt,
+} from './nostr-idb.mjs';
+import { isSha256Hex, stripHtmlTags } from './html-utils.mjs';
 
 // Configure DOMPurify to be more restrictive
 const purifyConfig = {
@@ -38,32 +78,19 @@ const purifyConfig = {
   RETURN_TRUSTED_TYPE: false
 };
 
-let ndk;
-let ndkConnectionPromise = null; // Promise to track NDK connection status
+let nostrConnectionPromise = null;
 let signerReadyPromise = null;
+let hasNip07Signer = false;
 let resolveNostrConnectInitiated;
 const nostrConnectInitiatedPromise = new Promise(resolve => {
   resolveNostrConnectInitiated = resolve;
 });
 
-const connectTimeout = 3;
-// Same upper bound as the previous 125 x 25ms polling loop.
-const nip07WaitTimeoutMs = 3125;
-
-export const getNdk = async () => {
-  await ensureNdkConnected();
-  return ndk;
-};
+const connectTimeout = 5;
 
 const assignSigner = async function() {
-  const nip07 = await waitNostr(nip07WaitTimeoutMs);
-  if (nip07) {
-    console.debug("Signer: Using browser extension");
-    ndk.signer = new NDKNip07Signer();
-    return;
-  }
-
-  console.debug("Signer: No browser extension available");
+  hasNip07Signer = await hasExtension();
+  console.debug(hasNip07Signer ? "Signer: Using browser extension" : "Signer: No browser extension available");
 };
 
 const nostrConnect = function () {
@@ -72,59 +99,49 @@ const nostrConnect = function () {
     resolveSignerReady = resolve;
   });
 
-  // Assign the connection logic to the promise immediately
-  ndkConnectionPromise = (async () => {
-    ndk = new NDK({
-      explicitRelayUrls: explicitRelayUrls,
-    });
-
-    // Add event listeners for connection monitoring
-    ndk.pool.on('relay:connect', (relay) => {
-      console.debug(`✅ Connected to relay: ${relay.url}`);
-    });
-
-    ndk.pool.on('relay:disconnect', (relay) => {
-      console.debug(`❌ Disconnected from relay: ${relay.url}`);
-    });
-
-    ndk.pool.on('relay:error', (relay, error) => {
-      console.error(`🔥 Relay error (${relay.url}):`, error);
-    });
-
+  nostrConnectionPromise = (async () => {
     try {
-      await ndk.connect(connectTimeout);
-      console.log("NDK connected successfully.");
+      await connectNostr({
+        relayUrls: eventRelayUrls,
+        readRelayUrls,
+        connectTimeoutMs: connectTimeout * 1000,
+        onRelayConnect: (relay) => {
+          console.debug(`Connected to relay: ${relay.url}`);
+        },
+        onRelayError: (relay, error) => {
+          console.debug(`Relay error (${relay.url}):`, error);
+        },
+      });
+      console.log("Nostr connected successfully.");
       void assignSigner().finally(() => resolveSignerReady());
     } catch (e) {
-      console.error("ndk connect failed", e);
+      console.error("nostr connect failed", e);
       if (typeof window !== 'undefined') {
         showToast('It was impossible to connect to Nostr. Please check your browser extension and try again.', 'error');
       }
       resolveSignerReady();
       throw e;
     }
-  })(); // Immediately invoke the async function
+  })();
 
-  // Signal that nostrConnect has been initiated and the promise is set
   resolveNostrConnectInitiated();
-  console.debug("nostrConnect initiated, ndkConnectionPromise is set.");
+  console.debug("nostrConnect initiated, nostrConnectionPromise is set.");
 
-  return ndkConnectionPromise; // Return the promise
+  return nostrConnectionPromise;
 };
 
-// Helper function to ensure NDK is connected before proceeding
-const ensureNdkConnected = async () => {
-  if (!ndkConnectionPromise) {
+const ensureNostrConnected = async () => {
+  if (!nostrConnectionPromise) {
     await nostrConnectInitiatedPromise;
   }
-  await ndkConnectionPromise;
-  if (!ndk) {
-    throw new Error("NDK object not initialized after connection.");
+  await nostrConnectionPromise;
+  if (!getPool()) {
+    throw new Error("Nostr pool not initialized after connection.");
   }
 };
 
 const ensureSignerReady = async () => {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   if (signerReadyPromise) {
     await signerReadyPromise;
   }
@@ -132,11 +149,10 @@ const ensureSignerReady = async () => {
 
 const getUserPubkey = async function() {
   await ensureSignerReady();
-  if (!ndk.signer) {
+  if (!hasNip07Signer) {
     throw new Error("No signer available");
   }
-  const user = await ndk.signer.user();
-  return user.pubkey;
+  return getUserPubkeyFromSigner();
 }
 
 const validateSHA256 = function(hashes) {
@@ -150,137 +166,6 @@ const validateSHA256 = function(hashes) {
   }
 }
 
-/**
- * Save profile to IDB
- * @param {string} pubkey - User's public key
- * @param {Object} profile - Profile data
- */
-const saveProfileToIDB = async (pubkey, profile) => {
-  const db = await initDB().catch(() => null);
-  if (!db) return;
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([profilesStoreName], "readwrite");
-    const objectStore = transaction.objectStore(profilesStoreName);
-
-    const profileData = {
-      pubkey,
-      profile,
-      cached_at: Math.floor(Date.now() / 1000)
-    };
-
-    const request = objectStore.put(profileData);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject("Error saving profile to IDB");
-  });
-};
-
-// Profile cache TTLs. Negative results expire faster so a verifier who later
-// publishes a kind-0 gets picked up within a few hours instead of a day, but
-// we still avoid re-hitting relays for every missing profile on every page load.
-const PROFILE_HIT_MAX_AGE = 24 * 60 * 60;
-const PROFILE_MISS_MAX_AGE = 4 * 60 * 60;
-
-/**
- * Get profile from IDB
- * @param {string} pubkey - User's public key
- * @returns {Promise<{found: boolean, profile: Object|null}|null>}
- *   - { found: true, profile } if we have a fresh non-empty cached profile
- *   - { found: false, profile: null } if we have a fresh negative cache entry
- *   - null if there is no fresh cache entry (caller should hit the network)
- */
-const getProfileFromIDB = async (pubkey) => {
-  const db = await initDB().catch(() => null);
-  if (!db) return null;
-
-  return new Promise((resolve) => {
-    const transaction = db.transaction([profilesStoreName], "readonly");
-    const objectStore = transaction.objectStore(profilesStoreName);
-
-    const request = objectStore.get(pubkey);
-    request.onsuccess = () => {
-      const result = request.result;
-      if (!result) {
-        resolve(null);
-        return;
-      }
-
-      const now = Math.floor(Date.now() / 1000);
-      const age = now - result.cached_at;
-      const isEmpty = !result.profile || Object.keys(result.profile).length === 0;
-      const maxAge = isEmpty ? PROFILE_MISS_MAX_AGE : PROFILE_HIT_MAX_AGE;
-
-      if (age > maxAge) {
-        resolve(null);
-      } else if (isEmpty) {
-        resolve({ found: false, profile: null });
-      } else {
-        resolve({ found: true, profile: result.profile });
-      }
-    };
-    request.onerror = () => resolve(null);
-  });
-};
-
-// Dedupe in-flight network fetches so concurrent callers asking for the same
-// pubkey (e.g. the current-month and prior-month tables on /verifiers/) share
-// one round-trip instead of racing.
-const inFlightProfileFetches = new Map();
-
-const getNostrProfile = async function (pubkey) {
-  if (!pubkey || pubkey.length !== 64) {
-    console.info("getNostrProfile: Invalid pubkey", pubkey);
-    return null;
-  }
-
-  const cached = await getProfileFromIDB(pubkey).catch(() => null);
-  if (cached) {
-    return cached.profile;
-  }
-
-  if (inFlightProfileFetches.has(pubkey)) {
-    return inFlightProfileFetches.get(pubkey);
-  }
-
-  const fetchPromise = (async () => {
-    let profile;
-    try {
-      await ensureNdkConnected();
-      const user = ndk.getUser({ pubkey });
-      profile = await user.fetchProfile();
-    } catch (e) {
-      // NDK can throw if the remote profile content is not valid JSON.
-      // Treat this as "profile not available" rather than a hard failure.
-      console.debug(
-        `Nostr profile fetch failed for ${pubkey.substring(0, 8)}...`,
-        e && e.message ? e.message : e
-      );
-      profile = null;
-    }
-
-    if (!profile || typeof profile !== 'object' || Object.keys(profile).length === 0) {
-      // Cache the miss with a short TTL so we don't re-hit relays for every
-      // missing profile on every page load. See PROFILE_MISS_MAX_AGE.
-      saveProfileToIDB(pubkey, {}).catch(e => console.warn("Failed to save profile miss to IDB", e));
-      return null;
-    }
-
-    const sanitizedProfile = {};
-    Object.keys(profile).forEach(key => {
-      sanitizedProfile[key] = DOMPurify.sanitize(String(profile[key] ?? ""));
-    });
-
-    saveProfileToIDB(pubkey, sanitizedProfile).catch(e => console.warn("Failed to save profile to IDB", e));
-
-    return sanitizedProfile;
-  })().finally(() => {
-    inFlightProfileFetches.delete(pubkey);
-  });
-
-  inFlightProfileFetches.set(pubkey, fetchPromise);
-  return fetchPromise;
-}
-
 const getNpubFromPubkey = function (pubkey) {
   return nip19.npubEncode(pubkey);
 }
@@ -290,51 +175,6 @@ const shortenNpub = function (npub) {
   return `${npub.substring(0, 10)}…${npub.substring(npub.length - 6)}`;
 }
 
-const getProfileDisplayName = function (profile, pubkey) {
-  const candidate = profile && (profile.name || profile.displayName || profile.display_name);
-  if (candidate && String(candidate).trim()) return String(candidate).trim();
-  try {
-    return shortenNpub(getNpubFromPubkey(pubkey));
-  } catch (e) {
-    return pubkey ? `${pubkey.substring(0, 8)}…` : '';
-  }
-}
-
-// Served as a real file rather than a data: URL so it works under the
-// production CSP (img-src *; — wildcards exclude data:/blob:/filesystem:).
-const PROFILE_PLACEHOLDER_IMAGE = '/images/profile-placeholder.svg';
-
-const getProfileImageUrl = function (profile) {
-  const url = profile?.image;
-  return url && String(url).trim() ? String(url).trim() : PROFILE_PLACEHOLDER_IMAGE;
-};
-
-const renderProfileCardHtml = function (pubkey, profile) {
-  const displayName = getProfileDisplayName(profile, pubkey);
-  const imageUrl = getProfileImageUrl(profile);
-  return `
-    <div class="profile-card" onclick="window.location.href='/verifier/?pubkey=${pubkey}'" style="cursor:pointer">
-      <img src="${imageUrl}" class="profile-image" alt="" onerror="this.onerror=null;this.src='${PROFILE_PLACEHOLDER_IMAGE}'"/>
-      <div class="profile-info">
-        <div>${displayName}</div>
-        ${profile?.nip05 ? `<div class="profile-nip05">${profile.nip05}</div>` : ''}
-      </div>
-    </div>
-  `;
-};
-
-const renderBigProfileCardHtml = function (pubkey, profile) {
-  const displayName = getProfileDisplayName(profile, pubkey);
-  const imageUrl = getProfileImageUrl(profile);
-  return `
-    <div class="big-profile-card">
-      <img src="${imageUrl}" alt="Profile Picture" style="width: 200px; height: 200px; border-radius: 50%; margin-bottom: 10px; object-fit: cover;" onerror="this.onerror=null;this.src='${PROFILE_PLACEHOLDER_IMAGE}'"/>
-      <div style="font-size: 1.5em; font-weight: bold;">${displayName}</div>
-      ${profile?.nip05 ? `<div class="profile-nip05">${profile.nip05}</div>` : ''}
-    </div>
-  `;
-};
-
 const getWSClientTags = function() {
   return [
     ["client", "WalletScrutiny.com", `31990:${wsBotPublicKey}:${nip89ClientTagD}`, mainRelayUrl],
@@ -342,31 +182,42 @@ const getWSClientTags = function() {
   ];
 }
 
-async function publishNdkEvent(ndkEvent, eventType = 'event') {
-  try {
-    const publishedToRelays = await ndkEvent.publish();
-    console.debug(`Published ${eventType} (id: ${ndkEvent.id}) to ${publishedToRelays.size} relays`);
-    return ndkEvent;
-  } catch (error) {
-    console.error(`Error publishing ${eventType} to relays`, error);
+/**
+ * WalletScrutiny events are read from the project relay only (readRelayUrls),
+ * so a publish only counts when that relay accepted the event. Public relays
+ * still receive it, but their answers do not decide success.
+ */
+const requiredPublishRelayUrls = [mainRelayUrl];
 
-    if (error instanceof NDKPublishError) {
-      for (const [relay, err] of error.errors) {
-        console.error(`Error publishing ${eventType} to relay ${relay.url}`, err);
-      }
-    }
-
-    return null;
-  }
+async function signAndPublish(eventDraft, eventType = 'event', { requiredRelayUrls = requiredPublishRelayUrls } = {}) {
+  await ensureSignerReady();
+  const signed = await signEvent(eventDraft);
+  const summary = await publishEvent(signed, undefined, { requiredRelayUrls });
+  assertRequiredRelaysAccepted(summary, eventType);
+  assertAnyRelayAccepted(summary, eventType);
+  console.debug(`Published ${eventType} (id: ${signed.id}) to ${summary.successful} relays`);
+  return signed;
 }
 
-function createNdkEvent(kind, content, tags = [], createdAt = null) {
-  const ndkEvent = new NDKEvent(ndk);
-  ndkEvent.kind = kind;
-  ndkEvent.content = content;
-  ndkEvent.created_at = getCreatedAt(createdAt);
-  ndkEvent.tags = [...tags, ...getWSClientTags()];
-  return ndkEvent;
+/**
+ * Signs and publishes a kind-5 deletion request for `targetEvent`. Like
+ * signAndPublish, the project relay must accept it: it is the only relay the
+ * site reads, so a deletion it rejects leaves the event visible to everyone.
+ */
+async function publishDeletionRequest(targetEvent, reason) {
+  const signed = await createDeletionRequest(targetEvent, reason, false);
+  const summary = await publishEvent(signed, undefined, { requiredRelayUrls: requiredPublishRelayUrls });
+  assertRequiredRelaysAccepted(summary, 'deletion request');
+  return signed;
+}
+
+function createNostrEvent(kind, content, tags = [], createdAt = null) {
+  return createEventDraft({
+    kind,
+    content,
+    tags: [...tags, ...getWSClientTags()],
+    created_at: getCreatedAt(createdAt),
+  });
 }
 
 function validateParameterLengths(params) {
@@ -399,7 +250,7 @@ const createAssetRegistration = async function ({
                                                   fileName,
                                                   createdAt = null
                                                 }) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   validateSHA256([sha256]);
 
   if (!appId || !version || !description) {
@@ -421,11 +272,10 @@ const createAssetRegistration = async function ({
     tags.push(["file-name", fileName]);
   }
 
-  const ndkEvent = createNdkEvent(assetRegistrationKind, description, tags, createdAt);
-  eventSanitize(ndkEvent);
+  const eventDraft = createNostrEvent(assetRegistrationKind, description, tags, createdAt);
+  eventSanitize(eventDraft);
 
-  await publishNdkEvent(ndkEvent, 'asset registration');
-  return ndkEvent;
+  return await signAndPublish(eventDraft, 'asset registration');
 }
 
 const createAssetBundleRegistration = async function ({
@@ -436,7 +286,7 @@ const createAssetBundleRegistration = async function ({
   description,
   createdAt = null
 }) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
 
   if (!Array.isArray(files) || files.length === 0) {
     throw new Error('At least one file is required');
@@ -465,17 +315,15 @@ const createAssetBundleRegistration = async function ({
     tags.push(['platform', platform]);
   }
   for (const file of files) {
-    if (!file.fileName) {
-      throw new Error('Each file must have a fileName');
-    }
-    tags.push(['x', file.sha256, file.fileName]);
+    // File names are optional; they show up next to the hash on the assets table when present.
+    const fileName = typeof file.fileName === 'string' ? file.fileName.trim() : '';
+    tags.push(fileName ? ['x', file.sha256, fileName] : ['x', file.sha256]);
   }
 
-  const ndkEvent = createNdkEvent(assetBundleRegistrationKind, description, tags, createdAt);
-  eventSanitize(ndkEvent);
+  const eventDraft = createNostrEvent(assetBundleRegistrationKind, description, tags, createdAt);
+  eventSanitize(eventDraft);
 
-  await publishNdkEvent(ndkEvent, 'asset bundle registration');
-  return ndkEvent;
+  return await signAndPublish(eventDraft, 'asset bundle registration');
 }
 
 const createVerification = async function ({
@@ -493,10 +341,18 @@ const createVerification = async function ({
                                              uploadedFileData = [],
                                              reusedFileIds = [],
                                              outputFiles = [],
-                                             basedOn = null
+                                             basedOn = null,
+                                             fileNames = null
                                            }) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   validateSHA256(hashes);
+
+  const hashTags = buildVerificationHashTags(hashes, fileNames);
+  for (const tag of hashTags) {
+    if (tag[2]) {
+      validateParameterLengths({ fileName: tag[2] });
+    }
+  }
 
   if (!content || !status) {
     throw new Error("Missing required parameters");
@@ -544,16 +400,7 @@ const createVerification = async function ({
     content: content,
   });
 
-  const tags = [["status", status]];
-
-  if (isDraft) {
-    let draftKey = '';
-    if (appId) {
-      draftKey += `${appId}:`;
-    }
-    draftKey += `${version}:${platform}`;
-    tags.push(["d", draftKey]);
-  }
+  const tags = [["status", status], ["d", getVerificationReplaceableKey(appId, version, platform, hashes)]];
 
   if (appId) {
     tags.push(["i", appId]);
@@ -564,9 +411,7 @@ const createVerification = async function ({
   if (platform) {
     tags.push(["platform", platform]);
   }
-  hashes.forEach(hash => {
-    tags.push(["x", hash]);
-  });
+  tags.push(...hashTags);
 
   // Add file event IDs as tags
   if (fileEventIds.length > 0) {
@@ -594,67 +439,146 @@ const createVerification = async function ({
     tags.push(["based-on", basedOn]);
   }
 
-  const ndkEvent = createNdkEvent(
+  const eventDraft = createNostrEvent(
     isDraft ? verificationDraftKind : verificationKind,
     fullContent,
     tags,
     createdAt
   );
-  eventSanitize(ndkEvent);
+  eventSanitize(eventDraft);
 
-  await publishNdkEvent(ndkEvent, 'verification');
+  const published = await signAndPublish(eventDraft, 'verification');
 
   if (!isDraft && draftVerificationEventId) {
     const draftVerificationEvent = await getVerificationEvent(draftVerificationEventId);
     if (draftVerificationEvent) {
-      await draftVerificationEvent.delete('deleting draft, as verification was published', true);
+      // The verification is already out; a failed draft cleanup must not read as a failed publish.
+      try {
+        await publishDeletionRequest(draftVerificationEvent, 'deleting draft, as verification was published');
+      } catch (error) {
+        console.error('Verification published, but the draft could not be deleted', error);
+        showToast(`Verification published, but the draft could not be deleted: ${error.message}`, 'warning');
+      }
     }
     await deleteCachedEventById(draftVerificationEventId);
   }
 
-  return ndkEvent;
+  return published;
 }
 
-const REPORT_REASONS = new Set(['spam', 'incorrect']);
+/** Admin report reasons that hide the verification from the site. */
+const HIDE_REPORT_REASONS = new Set(['spam', 'incorrect']);
+/**
+ * Admin report reason that keeps the verification visible but labels it as
+ * signed by a developer of the app (the signer controls the release key, so
+ * it is not an independent reproduction).
+ */
+const SELF_ATTESTATION_REPORT_REASON = 'self_attestation';
+const REPORT_REASONS = new Set([...HIDE_REPORT_REASONS, SELF_ATTESTATION_REPORT_REASON]);
+const EVENT_ID_HEX_RE = /^[0-9a-f]{64}$/i;
 
 /**
- * Fetches kind-1984 (NIP-56) reports that reference the given verification event ids.
- * Any author is considered for hiding matching verifications on the site.
- * @param {string[]} verificationEventIds
- * @returns {Promise<Set<string>>}
+ * Verification ids to hide from admin verification-report events.
+ * Non-admin authors, unknown reasons, and e tags outside requestedIds are ignored.
+ * `reasons` selects which report reasons count; the default is the hide set.
  */
-async function fetchReportsForVerificationIds(verificationEventIds) {
+function reportedIdsFromReports(reportEvents, requestedIds, reasons = HIDE_REPORT_REASONS) {
+  const requested = new Set(requestedIds);
   const reported = new Set();
-  if (!verificationEventIds.length) {
+  if (!requested.size) {
     return reported;
   }
-  await ensureNdkConnected();
-  const CHUNK = 30;
-  for (let i = 0; i < verificationEventIds.length; i += CHUNK) {
-    const chunk = verificationEventIds.slice(i, i + CHUNK);
-    try {
-      const batch = await ndk.fetchEvents({
-        kinds: [verificationReportKind],
-        '#e': chunk,
-        since: verificationEventsSinceTS
-      });
-      for (const ev of batch) {
-        const eTags = ev.tags?.filter(t => t[0] === 'e') || [];
-        for (const t of eTags) {
-          if (t[1] && /^[0-9a-f]{64}$/i.test(t[1])) {
-            reported.add(t[1]);
-          }
-        }
+
+  for (const ev of reportEvents) {
+    if (!isWalletScrutinySiteAdmin(ev.pubkey)) {
+      continue;
+    }
+    if (!reasons.has(getFirstTagValue(ev, 'r', null))) {
+      continue;
+    }
+    for (const t of ev.tags || []) {
+      if (t[0] !== 'e') {
+        continue;
       }
-    } catch (e) {
-      console.warn('fetchReportsForVerificationIds: chunk failed', e);
+      const eventId = t[1];
+      if (eventId && EVENT_ID_HEX_RE.test(eventId) && requested.has(eventId)) {
+        reported.add(eventId);
+      }
     }
   }
   return reported;
 }
 
-function shouldLoadAdminVerificationReports({ appId, sha256, pubkey }) {
-  return Boolean(appId || sha256 || pubkey);
+/** Verification ids that site admins marked as self-attestations (shown, not hidden). */
+function selfAttestedIdsFromReports(reportEvents, requestedIds) {
+  return reportedIdsFromReports(reportEvents, requestedIds, new Set([SELF_ATTESTATION_REPORT_REASON]));
+}
+
+/** The cached admin reports. None when the cache cannot be read. */
+async function readCachedAdminReports() {
+  try {
+    return await getEventsFromIDB({ kinds: [verificationReportKind], since: verificationEventsSinceTS });
+  } catch (e) {
+    console.warn('Failed to load cached verification reports from IDB', e);
+    return [];
+  }
+}
+
+/**
+ * Every admin report about a verification, in one request. There are few of
+ * them, so the page asks for all and looks up its verification ids in the answer
+ * instead of asking per id. The `#r` filter leaves out the opinion decisions,
+ * which are the same kind from the same authors (src/opinions/moderation.mjs).
+ * The author filter is an optimization; pubkey and reason are checked again when read.
+ */
+async function fetchAdminReports() {
+  await ensureNostrConnected();
+  const reports = await fetchEventsWithPagination({
+    kinds: [verificationReportKind],
+    authors: siteAdminPubkeys,
+    '#r': [...REPORT_REASONS],
+    since: verificationEventsSinceTS,
+  }, mainRelayPaginationOptions);
+  if (reports.size > 0) {
+    await saveEventsToIDB(reports).catch((e) => {
+      console.warn('Failed to save verification reports to IDB', e);
+    });
+  }
+  return [...reports];
+}
+
+/** One request for the admin reports per page, shared by the loads that run on it. */
+let adminReportsFetch = null;
+function fetchAdminReportsOnce() {
+  adminReportsFetch ??= fetchAdminReports().catch((e) => {
+    console.warn('Failed to fetch verification reports', e);
+    return [];
+  });
+  return adminReportsFetch;
+}
+
+/** Which of the verifications the reports hide, and which they label as self-attestations. */
+function applyAdminReports(reports, verificationEventIds) {
+  return {
+    hidden: reportedIdsFromReports(reports, verificationEventIds),
+    selfAttested: selfAttestedIdsFromReports(reports, verificationEventIds),
+  };
+}
+
+/**
+ * True when a site admin reported this verification (cache first, then the
+ * relay). Used by the direct-link modal open, which bypasses the report
+ * filtering of the table maps.
+ */
+async function isVerificationReported(verificationEventId) {
+  if (!verificationEventId) {
+    return false;
+  }
+  const ids = [verificationEventId];
+  if (reportedIdsFromReports(await readCachedAdminReports(), ids).size > 0) {
+    return true;
+  }
+  return reportedIdsFromReports(await fetchAdminReportsOnce(), ids).size > 0;
 }
 
 const createVerificationReport = async function ({
@@ -662,12 +586,16 @@ const createVerificationReport = async function ({
   reportedPubkey,
   reason
 }) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   if (!verificationEventId || !reportedPubkey) {
     throw new Error('Missing required parameters');
   }
   if (!REPORT_REASONS.has(reason)) {
     throw new Error('Invalid report reason');
+  }
+  const authorPubkey = await getUserPubkey();
+  if (!isWalletScrutinySiteAdmin(authorPubkey)) {
+    throw new Error('Only site admins can publish verification reports');
   }
 
   const tags = [
@@ -676,14 +604,17 @@ const createVerificationReport = async function ({
     ['r', reason]
   ];
   const body = `WalletScrutiny.com admin report: verification ${verificationEventId} as ${reason}.`;
-  const ndkEvent = createNdkEvent(verificationReportKind, body, tags);
-  eventSanitize(ndkEvent);
-  await publishNdkEvent(ndkEvent, 'verification report');
-  return ndkEvent;
+  const eventDraft = createNostrEvent(verificationReportKind, body, tags);
+  eventSanitize(eventDraft);
+  const reportEvent = await signAndPublish(eventDraft, 'verification report');
+  await saveEventsToIDB([reportEvent]).catch(e => {
+    console.warn('Failed to save verification report to IDB', e);
+  });
+  return reportEvent;
 };
 
 const createEndorsement = async function ({validity = null, verificationEventId, endorserNpubkey}) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   console.debug("Creating attestation (endorsement) for verification: ", verificationEventId);
 
   if (validity !== null && typeof validity !== 'boolean') {
@@ -700,18 +631,12 @@ const createEndorsement = async function ({validity = null, verificationEventId,
     ["validity", validity ? "valid" : "invalid"],
   ];
 
-  const ndkEvent = createNdkEvent(endorsementKind, '', tags);
-  await publishNdkEvent(ndkEvent, 'endorsement');
+  const eventDraft = createNostrEvent(endorsementKind, '', tags);
+  await signAndPublish(eventDraft, 'endorsement');
 }
 
 function getCreatedAt(createdAt) {
   return createdAt ? Math.floor(new Date(createdAt).getTime() / 1000) : Math.floor(new Date().getTime() / 1000);
-}
-
-const getTimestampMonthsAgo = function(months = 6) {
-  const date = new Date();
-  date.setMonth(date.getMonth() - months);
-  return Math.floor(date.getTime() / 1000); // Convert to Unix timestamp (seconds)
 }
 
 function isValidJSONObject(str) {
@@ -724,49 +649,35 @@ function isValidJSONObject(str) {
 }
 
 /**
- * Sanitizes HTML content by removing potentially dangerous tags.
- * This allows various formatting tags to be kept, which is useful for rich content,
- * while mitigating risks from tags that can execute scripts or handle form submissions.
- * @param {string} content The HTML string to sanitize.
- * @returns {string} The sanitized HTML string.
+ * Markdown body of a verification is sanitized at render time (marked → sanitizeRichHtml).
+ * At ingest we only length-limit so legitimate markdown syntax is preserved.
  */
-function sanitizeDangerousHTML(content) {
+function sanitizeVerificationMarkdownContent(content) {
   if (!content) {
     return content;
   }
-
-  const forbiddenTags = [
-    'script', 'iframe', 'object', 'embed', 'form', 'input',
-    'textarea', 'select', 'button', 'img', 'style', 'link', 'image'
-  ];
-
-  let sanitizedContent = content;
-
-  forbiddenTags.forEach(tag => {
-    // This regex targets tags that enclose content, like <script>...</script>.
-    // It's case-insensitive (i) and global (g) to catch all occurrences.
-    // The 's' flag allows '.' to match newlines, to handle multi-line content.
-    const contentTagRegex = new RegExp(`<${tag}\\b[^>]*>.*?<\\/${tag}>`, 'gis');
-    sanitizedContent = sanitizedContent.replace(contentTagRegex, '');
-
-    // This second regex is for self-closing or standalone tags like <img ...> or <link ...>.
-    // It finds the tag and removes it. This is run after the first regex
-    // to clean up any remaining opening tags that didn't have a matching closing tag.
-    const selfClosingTagRegex = new RegExp(`<${tag}\\b[^>]*>`, 'gi');
-    sanitizedContent = sanitizedContent.replace(selfClosingTagRegex, '');
-  });
-
-  return sanitizedContent;
+  return String(content).substring(0, 60000);
 }
 
 const sanitizedEvents = new WeakSet();
+
+function canUseDomPurify() {
+  // linkedom can expose a sanitize() that is a no-op when isSupported is not true
+  return Boolean(DOMPurify?.isSupported && typeof DOMPurify.sanitize === 'function');
+}
+
+function purifyText(value) {
+  if (canUseDomPurify()) {
+    return DOMPurify.sanitize(value, purifyConfig);
+  }
+  // No DOM for DOMPurify (unit tests): strip tags, keep ordinary punctuation.
+  return stripHtmlTags(value);
+}
 
 function eventSanitize(event) {
   if (sanitizedEvents.has(event)) {
     return;
   }
-
-  const isBrowser = typeof window !== 'undefined';
 
   // Sanitize content
   if (isValidJSONObject(event.content)) {
@@ -775,18 +686,14 @@ function eventSanitize(event) {
     Object.keys(contentObject).forEach(key => {
       let sanitizedContent;
       if (key === 'content') {
-        // For 'content', sanitize to remove dangerous tags
-        // like <script>, but allow other (XML?) tags
-        sanitizedContent = sanitizeDangerousHTML(contentObject[key]);
+        sanitizedContent = sanitizeVerificationMarkdownContent(contentObject[key]);
       } else {
         // For other fields like 'description', sanitize to strip any HTML.
-        sanitizedContent = isBrowser ? DOMPurify.sanitize(contentObject[key], purifyConfig) : contentObject[key];
+        sanitizedContent = purifyText(contentObject[key]);
       }
 
       if (key === 'description') {
         sanitizedContent = sanitizedContent.substring(0, 120);
-      } else if (key === 'content') {
-        sanitizedContent = sanitizedContent.substring(0, 60000);
       }
 
       contentObject[key] = sanitizedContent;
@@ -794,16 +701,20 @@ function eventSanitize(event) {
 
     event.content = JSON.stringify(contentObject);
   } else {
-    event.content = isBrowser ? DOMPurify.sanitize(event.content, purifyConfig) : event.content;
+    event.content = purifyText(event.content);
     event.content = event.content.substring(0, 120);
   }
 
-  // Sanitize tags
+  // Sanitize tags (attribute-bound values: neutralize quote breakout chars)
   event.tags.forEach(tag => {
-    let sanitizedTag = isBrowser ? DOMPurify.sanitize(tag[1], purifyConfig) : tag[1];
+    if (tag[1] == null) {
+      return;
+    }
+    let sanitizedTag = purifyText(tag[1]);
 
-    // Remove any remaining double quotes from the sanitized tag
-    sanitizedTag = sanitizedTag.replace(/"/g, '');
+    // Tags are interpolated into HTML attributes / handlers historically; strip both
+    // quote types. Do not apply this to JSON content fields (see description above).
+    sanitizedTag = sanitizedTag.replace(/["']/g, '');
 
     if (tag[0] === 'i') {
       sanitizedTag = sanitizedTag.substring(0, 75);
@@ -824,14 +735,12 @@ function eventSanitize(event) {
 }
 
 const getFileAttachmentIDsForVerificationEvent = function(event) {
-  const tags = event.getMatchingTags
-    ? event.getMatchingTags('file-attachment')
-    : (event.tags?.filter(t => t[0] === 'file-attachment') ?? []);
+  const tags = getMatchingTags(event, 'file-attachment');
   return tags.map(tag => tag[1]).filter(id => id?.length === 64);
 }
 
 const uploadFileAttachment = async function({ fileName, fileType, fileSize, base64Data }) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
 
   if (!fileName || !fileType || !base64Data) {
     throw new Error("Missing required parameters for file upload");
@@ -851,11 +760,11 @@ const uploadFileAttachment = async function({ fileName, fileType, fileSize, base
     ["size", fileSize.toString()]
   ];
 
-  const ndkEvent = createNdkEvent(codeSnippetKind, base64Data, tags);
+  const eventDraft = createNostrEvent(codeSnippetKind, base64Data, tags);
 
   try {
-    await publishNdkEvent(ndkEvent, `file ${fileName}`);
-    return { success: true, eventId: ndkEvent.id, fileName: fileName };
+    const published = await signAndPublish(eventDraft, `file ${fileName}`);
+    return { success: true, eventId: published.id, fileName: fileName };
   } catch (error) {
     console.error(`Error uploading file ${fileName}`, error);
     return { success: false, error: error, fileName: fileName };
@@ -863,7 +772,7 @@ const uploadFileAttachment = async function({ fileName, fileType, fileSize, base
 }
 
 const getEventsFromEventIds = async function(eventIds) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
 
   if (!eventIds || eventIds.length === 0) {
     console.debug(`No event-ids found on verification event ${eventIds}.`);
@@ -872,14 +781,14 @@ const getEventsFromEventIds = async function(eventIds) {
 
   console.debug(`Fetching ${eventIds.length} events: ${eventIds.join(', ')}`);
 
-  return await ndk.fetchEvents({
+  return await nostrFetchEvents({
     ids: eventIds
   });
 }
 
 const getEndorsementsFromVerificationEventIds = async function(verificationEventIds) {
-  await ensureNdkConnected();
-  const endorsements = await ndk.fetchEvents({
+  await ensureNostrConnected();
+  const endorsements = await nostrFetchEvents({
     kinds: [endorsementKind],
     '#e': verificationEventIds
   });
@@ -932,492 +841,123 @@ const getAllAttachmentsForAppId = async function(appId, appAssetInformation = nu
   return attachments;
 }
 
-/**
- * Fetches events with pagination support for multiple filters
- * @param {Object} ndkInstance - NDK instance to use for fetching events
- * @param {Array<Object>} filters - Array of filter objects to fetch events for
- * @returns {Promise<Set>} - Set of events
- */
-const fetchEventsWithPagination = async function(ndkInstance, filter) {
-  const allEvents = new Set();
-  let hasMoreEvents = true;
-  let pageCount = 0;
-
-  while (hasMoreEvents) {
-    pageCount++;
-    try {
-      const pageEvents = await ndkInstance.fetchEvents(filter);
-
-      if (pageEvents.size === 0) {
-        hasMoreEvents = false;
-        console.debug('No more events found.');
-        break;
-      }
-
-      // Add events to the set and find the oldest created_at in the same loop
-      let oldestCreatedAt = Infinity;
-      pageEvents.forEach(event => {
-        allEvents.add(event);
-        if (event.created_at < oldestCreatedAt) {
-          oldestCreatedAt = event.created_at;
-        }
-      });
-
-      filter.until = oldestCreatedAt - 1;
-
-      console.debug(`Fetched page ${pageCount}: ${pageEvents.size} events, oldest created_at: ${oldestCreatedAt}`);
-    } catch (error) {
-      console.error(`Error fetching page ${pageCount}:`, error);
-      break;
-    }
-  }
-
-  console.debug(`Total pages fetched: ${pageCount}, total events: ${allEvents.size}`);
-  return allEvents;
-};
-
-// IndexedDB Helper Functions
-const dbName = 'WalletScrutinyDB';
-const dbVersion = 3;
-const eventsStoreName = 'events';
-const profilesStoreName = 'profiles';
-
-let dbOpenPromise = null;
-
-const initDB = () => {
-  if (dbOpenPromise) {
-    return dbOpenPromise;
-  }
-
-  dbOpenPromise = new Promise((resolve, reject) => {
-    if (typeof window === 'undefined' || !window.indexedDB) {
-      dbOpenPromise = null;
-      reject(new Error("IndexedDB is not available"));
-      return;
-    }
-    const request = window.indexedDB.open(dbName, dbVersion);
-    request.onerror = (event) => {
-      dbOpenPromise = null;
-      reject("IndexedDB error: " + event.target.errorCode);
-    };
-    request.onsuccess = (event) => resolve(event.target.result);
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-
-      // Create events store with indexes
-      if (!db.objectStoreNames.contains(eventsStoreName)) {
-        const eventsStore = db.createObjectStore(eventsStoreName, { keyPath: 'id' });
-        eventsStore.createIndex('created_at', 'created_at', { unique: false });
-        eventsStore.createIndex('kind', 'kind', { unique: false });
-        eventsStore.createIndex('kind_createdAt', ['kind', 'created_at'], { unique: false });
-        eventsStore.createIndex('pubkey', 'pubkey', { unique: false });
-        console.log('Created events object store with indexes');
-      }
-
-      // Create profiles store
-      if (!db.objectStoreNames.contains(profilesStoreName)) {
-        const profilesStore = db.createObjectStore(profilesStoreName, { keyPath: 'pubkey' });
-        profilesStore.createIndex('cached_at', 'cached_at', { unique: false });
-        console.log('Created profiles object store');
-      }
-    };
-  });
-
-  return dbOpenPromise;
-};
-
-/**
- * Save events to IDB - stores all events as-is
- * Deduplication is done application-side when reading (for verifications: by hash+pubkey)
- * @param {Array|Set} events - Events to save
- * @returns {Promise<number>} Number of events saved
- */
-const saveEventsToIDB = async (events) => {
-  const db = await initDB().catch(() => null);
-  if (!db) return 0;
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([eventsStoreName], "readwrite");
-    const objectStore = transaction.objectStore(eventsStoreName);
-
-    let savedCount = 0;
-    const eventsArray = Array.isArray(events) ? events : Array.from(events);
-
-    eventsArray.forEach(event => {
-      const rawEvent = event.rawEvent ? event.rawEvent() : (event.toNostrEvent ? event.toNostrEvent() : event);
-      const request = objectStore.put(rawEvent);
-      request.onsuccess = () => savedCount++;
-    });
-
-    transaction.oncomplete = () => {
-      console.debug(`Saved ${savedCount} events to IDB`);
-      resolve(savedCount);
-    };
-    transaction.onerror = () => reject("Error saving events to IDB");
-  });
-};
-
-/**
- * Removes a single Nostr event from the IndexedDB cache (events store keyPath: id).
- * Used after publishing a deletion (kind 5) so reload does not resurrect stale data.
- */
-const deleteCachedEventById = async (eventId) => {
-  if (!eventId) {
-    return;
-  }
-  const db = await initDB().catch(() => null);
-  if (!db) {
-    return;
-  }
-
-  return new Promise((resolve) => {
-    const transaction = db.transaction([eventsStoreName], 'readwrite');
-    const objectStore = transaction.objectStore(eventsStoreName);
-    const request = objectStore.delete(eventId);
-    request.onerror = () => {
-      console.warn('Failed to remove event from IDB cache:', eventId, request.error);
-    };
-    transaction.oncomplete = () => {
-      console.debug(`Removed event ${eventId} from IDB cache`);
-      resolve();
-    };
-    transaction.onerror = () => {
-      console.warn('IDB transaction error removing cached event:', eventId);
-      resolve();
-    };
-  });
-};
-
-/**
- * Get events from IDB with optional filtering
- * @param {Object} options - Filter options
- * @param {Array<number>} options.kinds - Event kinds to filter
- * @param {number} options.since - Timestamp to filter from (inclusive)
- * @param {number} options.until - Timestamp to filter until (inclusive)
- * @param {number} options.limit - Max number of events to return
- * @returns {Promise<Array>} Array of raw event objects sorted by created_at DESC (newest first)
- */
-const getEventsFromIDB = async ({ kinds = null, since = null, until = null, limit = null } = {}) => {
-  const db = await initDB().catch(() => null);
-  if (!db) return [];
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([eventsStoreName], "readonly");
-    const objectStore = transaction.objectStore(eventsStoreName);
-    const results = [];
-
-    // Use created_at index to iterate in descending order (newest first)
-    const index = objectStore.index('created_at');
-
-    // Build IDBKeyRange based on since/until
-    let range = null;
-    if (since !== null && until !== null) {
-      range = IDBKeyRange.bound(since, until);
-    } else if (since !== null) {
-      range = IDBKeyRange.lowerBound(since);
-    } else if (until !== null) {
-      range = IDBKeyRange.upperBound(until);
-    }
-
-    // Open cursor in descending order (prev = newest first)
-    const request = index.openCursor(range, 'prev');
-
-    request.onsuccess = (event) => {
-      const cursor = event.target.result;
-      if (cursor) {
-        const eventData = cursor.value;
-
-        // Apply kind filter
-        let include = true;
-        if (kinds && !kinds.includes(eventData.kind)) {
-          include = false;
-        }
-
-        if (include) {
-          results.push(eventData);
-
-          // Stop if we've hit the limit
-          if (limit && results.length >= limit) {
-            resolve(results);
-            return;
-          }
-        }
-
-        cursor.continue();
-      } else {
-        // No more results, return what we have
-        resolve(results);
-      }
-    };
-
-    request.onerror = () => reject("Error reading events from IDB");
-  });
-};
-
-/**
- * Get timestamp range of cached events in IDB
- * @param {Array<number>} kinds - Optional kinds to check
- * @returns {Promise<{oldest: number|null, newest: number|null, count: number}>}
- */
-const getIDBEventRange = async (kinds = null) => {
-  const db = await initDB().catch(() => null);
-  if (!db) return { oldest: null, newest: null, count: 0 };
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([eventsStoreName], "readonly");
-    const objectStore = transaction.objectStore(eventsStoreName);
-    const index = objectStore.index('created_at');
-
-    let oldest = null;
-    let newest = null;
-    let count = 0;
-
-    const countRequest = objectStore.count();
-    countRequest.onsuccess = () => {
-      count = countRequest.result;
-    };
-
-    // Get oldest
-    const oldestRequest = index.openCursor(null, 'next');
-    oldestRequest.onsuccess = (event) => {
-      const cursor = event.target.result;
-      if (cursor) {
-        const eventData = cursor.value;
-        if (!kinds || kinds.includes(eventData.kind)) {
-          oldest = eventData.created_at;
-        } else {
-          cursor.continue();
-          return;
-        }
-      }
-
-      // Get newest
-      const newestRequest = index.openCursor(null, 'prev');
-      newestRequest.onsuccess = (event) => {
-        const cursor = event.target.result;
-        if (cursor) {
-          const eventData = cursor.value;
-          if (!kinds || kinds.includes(eventData.kind)) {
-            newest = eventData.created_at;
-          } else {
-            cursor.continue();
-            return;
-          }
-        }
-
-        resolve({ oldest, newest, count });
-      };
-      newestRequest.onerror = () => reject("Error reading newest event");
-    };
-    oldestRequest.onerror = () => reject("Error reading oldest event");
-  });
-};
-
-
-/**
- * Background sync to keep IDB cache fresh - fetches ALL relevant event kinds
- * Runs in background after page is idle
- */
-const backgroundSyncEvents = async function() {
-  try {
-    await ensureNdkConnected();
-    console.log('🔄 Background sync starting...');
-
-    const SYNC_LIMIT = 500; // Max events per query (relay limit)
-
-    // 1. Sync verifications and drafts (newer events)
-    const { newest: newestVerification } = await getIDBEventRange([verificationKind, verificationDraftKind]);
-
-    if (newestVerification) {
-      const newVerifications = await fetchEventsWithPagination(ndk, {
-        kinds: [verificationKind, verificationDraftKind],
-        since: newestVerification + 1,
-        limit: SYNC_LIMIT
-      });
-
-      if (newVerifications.size > 0) {
-        await saveEventsToIDB(newVerifications);
-        console.log(`✅ Background sync: Saved ${newVerifications.size} new verifications`);
-      }
-    } else {
-      // First time sync - fetch all verifications
-      const allVerifications = await fetchEventsWithPagination(ndk, {
-        kinds: [verificationKind, verificationDraftKind],
-        since: verificationEventsSinceTS,
-        limit: SYNC_LIMIT
-      });
-
-      if (allVerifications.size > 0) {
-        await saveEventsToIDB(allVerifications);
-        console.log(`✅ Background sync: Initial load of ${allVerifications.size} verifications`);
-      }
-    }
-
-    // 2. Fill gaps (older events that might have been missed due to interruption)
-    const { oldest: oldestVerification } = await getIDBEventRange([verificationKind, verificationDraftKind]);
-
-    if (oldestVerification && oldestVerification > verificationEventsSinceTS) {
-      const olderVerifications = await fetchEventsWithPagination(ndk, {
-        kinds: [verificationKind, verificationDraftKind],
-        since: verificationEventsSinceTS,
-        until: oldestVerification - 1,
-        limit: SYNC_LIMIT
-      });
-
-      if (olderVerifications.size > 0) {
-        await saveEventsToIDB(olderVerifications);
-        console.log(`✅ Background sync: Filled gap with ${olderVerifications.size} older verifications`);
-      }
-    }
-
-    // 3. Get all appIds and verification event IDs from cached verifications
-    const allCachedVerifications = await getEventsFromIDB({
-      kinds: [verificationKind, verificationDraftKind]
-    });
-
-    const appIds = new Set();
-    const verificationEventIds = [];
-    allCachedVerifications.forEach(v => {
-      const appId = v.tags?.find(t => t[0] === 'i')?.[1];
-      if (appId) {
-        appIds.add(appId);
-      }
-      verificationEventIds.push(v.id);
-    });
-
-    // 4. Sync asset registrations for these appIds only
-    if (appIds.size > 0) {
-      const { newest: newestAsset } = await getIDBEventRange(assetRegistrationKinds);
-
-      const newAssets = await fetchEventsWithPagination(ndk, {
-        kinds: assetRegistrationKinds,
-        '#i': Array.from(appIds),
-        since: newestAsset ? newestAsset + 1 : verificationEventsSinceTS,
-        limit: SYNC_LIMIT
-      });
-
-      if (newAssets.size > 0) {
-        await saveEventsToIDB(newAssets);
-        console.log(`✅ Background sync: Saved ${newAssets.size} new asset registrations`);
-      }
-
-      // 5. Fill gaps for asset registrations
-      const { oldest: oldestAsset } = await getIDBEventRange(assetRegistrationKinds);
-
-      if (oldestAsset && oldestAsset > verificationEventsSinceTS) {
-        const olderAssets = await fetchEventsWithPagination(ndk, {
-          kinds: assetRegistrationKinds,
-          '#i': Array.from(appIds),
-          since: verificationEventsSinceTS,
-          until: oldestAsset - 1,
-          limit: SYNC_LIMIT
-        });
-
-        if (olderAssets.size > 0) {
-          await saveEventsToIDB(olderAssets);
-          console.log(`✅ Background sync: Filled gap with ${olderAssets.size} older assets`);
-        }
-      }
-    }
-
-    // 6. Fetch and cache profiles for all verifiers
-    const uniquePubkeys = new Set();
-    allCachedVerifications.forEach(v => {
-      if (v.pubkey) uniquePubkeys.add(v.pubkey);
-    });
-
-    console.log(`🔄 Fetching profiles for ${uniquePubkeys.size} verifiers...`);
-    for (const pubkey of uniquePubkeys) {
-      try {
-        await getNostrProfile(pubkey);
-      } catch (e) {
-        console.warn(
-          `Failed to fetch profile for ${pubkey.substring(0, 8)}...`,
-          e && e.message ? e.message : e
-        );
-      }
-    }
-
-    // 7. Sync endorsements for cached verifications
-    if (verificationEventIds.length > 0) {
-      const { newest: newestEndorsement } = await getIDBEventRange([endorsementKind]);
-
-      // Fetch in batches of 100 verification IDs (relay limit)
-      const batchSize = 100;
-      for (let i = 0; i < verificationEventIds.length; i += batchSize) {
-        const batch = verificationEventIds.slice(i, i + batchSize);
-
-        const newEndorsements = await ndk.fetchEvents({
-          kinds: [endorsementKind],
-          '#e': batch,
-          since: newestEndorsement ? newestEndorsement + 1 : verificationEventsSinceTS,
-          limit: SYNC_LIMIT
-        });
-
-        if (newEndorsements.size > 0) {
-          await saveEventsToIDB(newEndorsements);
-          console.log(`✅ Background sync: Saved ${newEndorsements.size} new endorsements (batch ${Math.floor(i/batchSize) + 1})`);
-        }
-      }
-    }
-
-    // 8. Sync comments for cached verifications (using 'v' tag)
-    if (verificationEventIds.length > 0) {
-      const { newest: newestComment } = await getIDBEventRange([verificationCommentKind]);
-
-      // Comments use 'v' tag, not 'e' tag
-      const batchSize = 100;
-      for (let i = 0; i < verificationEventIds.length; i += batchSize) {
-        const batch = verificationEventIds.slice(i, i + batchSize);
-
-        const newComments = await ndk.fetchEvents({
-          kinds: [verificationCommentKind],
-          '#v': batch,
-          since: newestComment ? newestComment + 1 : verificationEventsSinceTS,
-          limit: SYNC_LIMIT
-        });
-
-        if (newComments.size > 0) {
-          await saveEventsToIDB(newComments);
-          console.log(`✅ Background sync: Saved ${newComments.size} new comments (batch ${Math.floor(i/batchSize) + 1})`);
-        }
-      }
-    }
-
-    // 9. Sync code snippets (file attachments) - these are referenced by verifications
-    // We'll fetch them on-demand when verifications are loaded, but cache what we find
-    const { newest: newestSnippet } = await getIDBEventRange([codeSnippetKind]);
-
-    const newSnippets = await ndk.fetchEvents({
-      kinds: [codeSnippetKind],
-      since: newestSnippet ? newestSnippet + 1 : verificationEventsSinceTS,
-      limit: SYNC_LIMIT
-    });
-
-    if (newSnippets.size > 0) {
-      await saveEventsToIDB(newSnippets);
-      console.log(`✅ Background sync: Saved ${newSnippets.size} new code snippets`);
-    }
-
-    console.log('✅ Background sync complete - ALL event kinds synced');
-  } catch (error) {
-    console.warn('Background sync error:', error);
-  }
-};
-
-/**
- * Helper function to process raw NDK events into our application structure
- * Applies deduplication: For verifications, keeps only newest per (hash, pubkey) pair
- */
-function getVerificationHashList(event) {
-  const hashes = event.tags
-    ?.filter(tag => tag[0] === 'x')
-    .map(tag => tag[1])
-    .filter(id => id?.length === 64) ?? [];
-  return hashes.length > 0 ? hashes : [getFirstTagValue(event, 'x', null)].filter(Boolean);
+function buildRelayPaginationOptions(relayUrls) {
+  return {
+    relayUrls,
+    relayPageLimits: relayPaginationPageLimits,
+    pageLimit: defaultRelayPaginationPageLimit,
+  };
 }
 
-function processEventsToResult(events, oldestEventTimestamp, reportedVerificationIds = null) {
+async function fetchVerificationEventsWithPagination(baseFilter, options) {
+  const kindFilters = [verificationKind, verificationDraftKind].map(kind => ({
+    ...baseFilter,
+    kinds: [kind],
+  }));
+
+  const pages = await Promise.all(
+    kindFilters.map(kindFilter => fetchEventsWithPaginationStatus(kindFilter, options))
+  );
+
+  const merged = new Set();
+  for (const page of pages) {
+    for (const event of page.events) {
+      merged.add(event);
+    }
+  }
+  return { events: merged, complete: pages.every(page => page.complete) };
+}
+
+// The project relay ends every answer with EOSE, so a page without one was cut
+// off by a slow connection and the rest of it is still worth asking for.
+const mainRelayPaginationOptions = {
+  ...buildRelayPaginationOptions(readRelayUrls),
+  continueCutPages: true,
+};
+
+function verificationIdsFromEvents(events) {
+  return [...events].filter(
+    e => e.kind === verificationKind || e.kind === verificationDraftKind
+  ).map(e => e.id);
+}
+
+const deletionRequestKind = 5;
+
+/*
+ * Incremental syncs re-ask for a window before the last sync (or the newest
+ * cached event). An event can reach the relays after newer ones were cached;
+ * asking only for "newer than newest" left such an event out of the cache for
+ * good. The cache stores by id, so the overlap only re-saves what it already has.
+ */
+const SYNC_OVERLAP_SECONDS = 14 * 86400;
+const syncSince = (newest, floor = verificationEventsSinceTS) =>
+  newest ? Math.max(newest - SYNC_OVERLAP_SECONDS, floor) : floor;
+
+/**
+ * Removes cached events named by e tags of kind-5 deletion requests, when the
+ * request was signed by the author of the cached event (NIP-09). Returns their ids.
+ */
+async function applyDeletionRequestsToCache(deletionEvents) {
+  const removed = new Set();
+  for (const deletion of deletionEvents) {
+    for (const tag of deletion.tags ?? []) {
+      if (tag[0] !== 'e' || !EVENT_ID_HEX_RE.test(tag[1] ?? '')) {
+        continue;
+      }
+      const target = await getEventFromIDB(tag[1]);
+      if (!target || target.pubkey !== deletion.pubkey) {
+        continue;
+      }
+      await deleteCachedEventById(tag[1]);
+      removed.add(tag[1]);
+    }
+  }
+  return removed;
+}
+
+/**
+ * The browser that deletes an event drops it from its own cache; every other
+ * visitor's cache only learns about it through the kind-5 requests on the relay.
+ * Returns the ids of the cached events that the requests removed.
+ */
+const syncDeletionRequests = async function() {
+  const deletions = await fetchEventsWithPagination({
+    kinds: [deletionRequestKind],
+    since: syncSince(await getNewestCachedAt([deletionRequestKind])),
+  }, mainRelayPaginationOptions);
+  if (deletions.size === 0) {
+    return new Set();
+  }
+  const removed = await applyDeletionRequestsToCache(deletions);
+  await saveEventsToIDB(deletions).catch((e) => {
+    console.warn('Failed to save deletion requests to IDB', e);
+  });
+  console.log(`Applied ${deletions.size} deletion request(s), removed ${removed.size} cached event(s)`);
+  return removed;
+};
+
+/** One look for deletion requests per page, shared by the loads that run on it. */
+let deletionSync = null;
+function syncDeletionRequestsOnce() {
+  deletionSync ??= syncDeletionRequests().catch((e) => {
+    console.warn("Failed to sync deletion requests", e);
+    return new Set();
+  });
+  return deletionSync;
+}
+
+export function getVerificationHashList(event) {
+  return (event.tags ?? [])
+    .filter(tag => tag[0] === 'x' && isSha256Hex(tag[1]))
+    .map(tag => tag[1]);
+}
+
+/**
+ * Groups events by file hash into the structure the pages read. Of the
+ * verifications only the newest per (hash, pubkey) pair is kept, and none
+ * that an admin report hides.
+ */
+function processEventsToResult(events, reportedVerificationIds = null, selfAttestedVerificationIds = null) {
   const reported = reportedVerificationIds?.size ? reportedVerificationIds : null;
 
   const assetsMap = new Map();
@@ -1425,9 +965,13 @@ function processEventsToResult(events, oldestEventTimestamp, reportedVerificatio
   const draftVerificationsMap = new Map();
   const verificationDeduplicationMap = new Map();
   let verificationCount = 0;
+  let oldestEventTimestamp = null;
 
   for (const event of events) {
     eventSanitize(event);
+    if (event.created_at && (oldestEventTimestamp === null || event.created_at < oldestEventTimestamp)) {
+      oldestEventTimestamp = event.created_at;
+    }
     const kind = event.kind;
 
     if (assetRegistrationKinds.includes(kind)) {
@@ -1479,265 +1023,171 @@ function processEventsToResult(events, oldestEventTimestamp, reportedVerificatio
     assets: assetsMap,
     verifications: verificationsMap,
     draftVerifications: draftVerificationsMap,
+    selfAttestedVerificationIds: new Set(selfAttestedVerificationIds || []),
     oldestEventTimestamp: oldestEventTimestamp
   };
 }
 
-const getAllAssetInformation = async function({ months,
-                                                pubkey,
-                                                appId,
-                                                sha256,
-                                                since,
-                                                until,
-                                                singleBatch = false,
-                                                kinds = null,
-                                                limit = null,
-                                                onCachedDataLoaded = null,
-                                                getDrafts = true
-                                              }) {
-  const randomNumber = Math.floor(Math.random() * 100);
-  console.time('getAllAssetInformation' + randomNumber);
-
-  const resolveReportedVerificationIds = async (eventSet) => {
-    if (!shouldLoadAdminVerificationReports({ appId, sha256, pubkey })) {
-      return new Set();
-    }
-    const verificationEventIds = [...eventSet].filter(
-      e => e.kind === verificationKind || e.kind === verificationDraftKind
-    ).map(e => e.id);
-    return fetchReportsForVerificationIds(verificationEventIds);
-  };
-
-  let events = new Set();
-  let loadedFromIDB = false;
-  let oldestEventTimestamp = null;
-  let newestEventTimestamp = 0;
-
-  const targetKinds = kinds || (getDrafts
-    ? [...assetRegistrationKinds, verificationKind, verificationDraftKind]
-    : [...assetRegistrationKinds, verificationKind]);
-  let baseSince = verificationEventsSinceTS;
-  if (months) {
-    console.debug(`Getting events from last ${months} months`);
-    baseSince = getTimestampMonthsAgo(months);
-  } else if (since) {
-    console.debug(`Getting events from ${since} onwards`);
-    baseSince = since;
+/** Whether an event is about the app(s), the file hash and the author a load asks for. */
+function matchesScope(event, { appId, sha256, pubkey }) {
+  if (appId && ![].concat(appId).includes(event.tags?.find(t => t[0] === 'i')?.[1])) {
+    return false;
   }
+  if (sha256 && !event.tags?.some(t => t[0] === 'x' && t[1] === sha256)) {
+    return false;
+  }
+  return !pubkey || event.pubkey === pubkey;
+}
 
-  // 1. Load from IDB
+/** The cached events a load starts from. None when the cache cannot be read. */
+async function readCachedEvents(kinds, scope) {
   try {
-    const cachedEvents = await getEventsFromIDB({ kinds: targetKinds, since: baseSince });
-    if (cachedEvents && cachedEvents.length > 0) {
-      console.debug(`Loaded ${cachedEvents.length} events from IDB (since ${baseSince})`);
-
-      cachedEvents.forEach(eventData => {
-        // Filter relevant events based on request parameters
-        let includeEvent = true;
-
-        // Filter by appId if specified
-        if (appId) {
-          const appIds = Array.isArray(appId) ? appId : [appId];
-          const eventAppId = eventData.tags?.find(t => t[0] === 'i')?.[1];
-          if (!eventAppId || !appIds.includes(eventAppId)) {
-            includeEvent = false;
-          }
-        }
-
-        // Filter by sha256 if specified
-        if (includeEvent && sha256) {
-          const eventHashes = eventData.tags?.filter(t => t[0] === 'x').map(t => t[1]) || [];
-          if (!eventHashes.includes(sha256)) {
-            includeEvent = false;
-          }
-        }
-
-        // Filter by pubkey if specified
-        if (includeEvent && pubkey && eventData.pubkey !== pubkey) {
-          includeEvent = false;
-        }
-
-        if (includeEvent) {
-          events.add(eventData);
-
-          if (eventData.created_at) {
-            if (newestEventTimestamp < eventData.created_at) {
-              newestEventTimestamp = eventData.created_at;
-            }
-            if (oldestEventTimestamp === null || eventData.created_at < oldestEventTimestamp) {
-              oldestEventTimestamp = eventData.created_at;
-            }
-          }
-        }
-      });
-
-      loadedFromIDB = events.size > 0;
-
-      if (loadedFromIDB && onCachedDataLoaded) {
-        console.debug('Triggering onCachedDataLoaded callback with IDB data');
-        const quickResult = processEventsToResult(new Set(events), oldestEventTimestamp, new Set());
-        onCachedDataLoaded(quickResult);
-      }
-    }
+    const cached = await getEventsFromIDB({
+      kinds,
+      since: verificationEventsSinceTS,
+      appId: scope.appId,
+      pubkey: scope.pubkey,
+    });
+    return cached.filter(event => matchesScope(event, scope));
   } catch (e) {
     console.warn("Failed to load from IDB", e);
+    return [];
   }
+}
 
-  // 2. Determine what to fetch from network
-  const filter = { kinds: targetKinds };
-
-  // Smart sync: fetch newer events
-  if (loadedFromIDB && !until && !singleBatch) {
-    // Fetch newer events (incremental sync)
-    filter.since = newestEventTimestamp + 1;
-    console.debug(`Incremental sync: Fetching events newer than ${newestEventTimestamp}`);
-
-    // Also check if we need to fetch older events (gap filling)
-    const DAY_IN_SECONDS = 86400;
-    if (oldestEventTimestamp && oldestEventTimestamp > baseSince + DAY_IN_SECONDS) {
-      console.debug(`Gap detected: IDB oldest=${oldestEventTimestamp}, expected=${baseSince}. Will fetch older events after new ones.`);
-    }
-  } else {
-    filter.since = baseSince;
-  }
-
-  if (until) {
-    filter.until = until;
-  }
-  if (limit) {
-    filter.limit = limit;
-  }
+/**
+ * Everything the relay has for one app, file hash or author. That is a small
+ * answer, so it is asked for whole every time. `singleBatch` asks once with a
+ * short wait instead of paginating.
+ */
+async function fetchScopedEvents(kinds, { appId, sha256, pubkey }, singleBatch) {
+  const filter = { kinds, since: verificationEventsSinceTS };
   if (pubkey) {
     filter.authors = [pubkey];
   }
   if (appId) {
-    filter["#i"] = Array.isArray(appId) ? appId : [appId];
+    filter['#i'] = [].concat(appId);
   }
   if (sha256) {
-    filter["#x"] = [sha256];
+    filter['#x'] = [sha256];
   }
+  return singleBatch
+    ? nostrFetchEvents(filter)
+    : fetchEventsWithPagination(filter, mainRelayPaginationOptions);
+}
 
-  // 3. Fetch from Network
-  let newEvents = new Set();
-  await ensureNdkConnected();
+/**
+ * The verifications of every app since `since`, then the asset registrations
+ * of the apps that have one. `complete` says whether the relay answered all of it.
+ */
+async function fetchSiteWideEvents(since) {
+  const verifications = await fetchVerificationEventsWithPagination({ since }, mainRelayPaginationOptions);
+  const events = new Set(verifications.events);
 
-  // Strategy: First fetch verifications, then fetch related assets and other events
-  // Only fetch assets for appIds that have verifications
-
-  // Step 3a: Fetch verifications first
-  if (!appId && !sha256 && !pubkey) {
-    // General query - fetch verifications first, then assets for those appIds only
-    const verificationFilter = {
-      kinds: [verificationKind, verificationDraftKind],
-      since: filter.since
-    };
-    if (filter.until) verificationFilter.until = filter.until;
-    if (filter.limit) verificationFilter.limit = filter.limit;
-
-    try {
-      const newVerifications = singleBatch
-        ? await ndk.fetchEvents(verificationFilter)
-        : await fetchEventsWithPagination(ndk, verificationFilter);
-
-      newVerifications.forEach(e => newEvents.add(e));
-      console.log(`Fetched ${newVerifications.size} verifications from network`);
-
-      // Extract appIds from these verifications
-      const verificationAppIds = new Set();
-      newVerifications.forEach(v => {
-        const vAppId = v.tags?.find(t => t[0] === 'i')?.[1];
-        if (vAppId) verificationAppIds.add(vAppId);
-      });
-
-      // Now fetch assets only for these appIds
-      if (verificationAppIds.size > 0) {
-        const assetFilter = {
-          kinds: assetRegistrationKinds,
-          '#i': Array.from(verificationAppIds),
-          since: filter.since
-        };
-        if (filter.until) assetFilter.until = filter.until;
-
-        const newAssets = singleBatch
-          ? await ndk.fetchEvents(assetFilter)
-          : await fetchEventsWithPagination(ndk, assetFilter);
-
-        newAssets.forEach(e => newEvents.add(e));
-        console.log(`Fetched ${newAssets.size} assets for ${verificationAppIds.size} appIds from network`);
-      }
-    } catch(e) {
-      console.error("Error fetching events:", e);
-      if (!loadedFromIDB) throw e;
-    }
-  } else {
-    // Specific query with appId/sha256/pubkey filters - use original filter
-    try {
-      if (singleBatch) {
-        console.debug(`Fetching single batch with filter:`, filter);
-        newEvents = await ndk.fetchEvents(filter);
-      } else {
-        newEvents = await fetchEventsWithPagination(ndk, filter);
-      }
-
-      console.log(`Fetched ${newEvents.size} new events from network`);
-    } catch(e) {
-      console.error("Error fetching events:", e);
-      if (!loadedFromIDB) throw e;
+  const appIds = new Set();
+  for (const verification of verifications.events) {
+    const appId = verification.tags?.find(t => t[0] === 'i')?.[1];
+    if (appId) {
+      appIds.add(appId);
     }
   }
-
-  // 4. Fetch older events to fill gaps (if needed and not limited by params)
-  if (loadedFromIDB && !until && !singleBatch && !pubkey && !appId && !sha256 && !months && !since) {
-    const DAY_IN_SECONDS = 86400;
-    if (oldestEventTimestamp && oldestEventTimestamp > baseSince + DAY_IN_SECONDS) {
-      console.debug(`Filling gap: fetching events between ${baseSince} and ${oldestEventTimestamp - 1}`);
-
-      const gapFilter = {
-        kinds: targetKinds,
-        since: baseSince,
-        until: oldestEventTimestamp - 1
-      };
-
-      try {
-        const gapEvents = await fetchEventsWithPagination(ndk, gapFilter);
-        console.log(`Gap fill: fetched ${gapEvents.size} older events`);
-        gapEvents.forEach(e => newEvents.add(e));
-      } catch(e) {
-        console.warn("Error fetching gap events:", e);
-      }
-    }
+  if (appIds.size === 0) {
+    return { events, complete: verifications.complete };
   }
 
-  // 5. Merge new events and update IDB
-  if (newEvents.size > 0) {
-    newEvents.forEach(e => {
-      events.add(e);
-      if (oldestEventTimestamp === null || e.created_at < oldestEventTimestamp) {
-        oldestEventTimestamp = e.created_at;
-      }
-      if (newestEventTimestamp < e.created_at) {
-        newestEventTimestamp = e.created_at;
-      }
-    });
+  const assets = await fetchEventsWithPaginationStatus({
+    kinds: assetRegistrationKinds,
+    '#i': [...appIds],
+    since,
+  }, mainRelayPaginationOptions);
+  assets.events.forEach(event => events.add(event));
 
-    // Save to IDB
+  return { events, complete: verifications.complete && assets.complete };
+}
+
+/**
+ * Verifications, drafts and asset registrations, from the cache and the relay.
+ * With `appId`, `sha256` or `pubkey` only those of that app, file or author;
+ * without any of them it is the site-wide load.
+ * `onCachedDataLoaded` gets what the cache holds before the relay answers.
+ * `singleBatch`: see fetchScopedEvents. `getDrafts: false` leaves the drafts out.
+ */
+const getAllAssetInformation = async function({
+  pubkey,
+  appId,
+  sha256,
+  singleBatch = false,
+  onCachedDataLoaded = null,
+  getDrafts = true,
+} = {}) {
+  const scope = { pubkey, appId, sha256 };
+  const siteWide = !pubkey && !appId && !sha256;
+  const kinds = [...assetRegistrationKinds, verificationKind, ...(getDrafts ? [verificationDraftKind] : [])];
+
+  // 1. Cache. The events are kept by id: the relay sends most of them again.
+  const events = new Map();
+  for (const event of await readCachedEvents(kinds, scope)) {
+    events.set(event.id, event);
+  }
+  const hasCache = events.size > 0;
+  if (hasCache && onCachedDataLoaded) {
+    const cachedReports = applyAdminReports(await readCachedAdminReports(), verificationIdsFromEvents(events.values()));
+    onCachedDataLoaded(processEventsToResult([...events.values()], cachedReports.hidden, cachedReports.selfAttested));
+  }
+
+  // 2. Relay. Only the site-wide load syncs incrementally, and only after a load
+  // like it fetched everything and the cache still holds events.
+  await ensureNostrConnected();
+  const syncStartedAt = Math.floor(Date.now() / 1000);
+  const lastFullSyncAt = siteWide && hasCache ? readFullSyncAt() : null;
+  const deletedIds = syncDeletionRequestsOnce();
+  const relayReports = fetchAdminReportsOnce();
+  let fetched = { events: new Set(), complete: false };
+  try {
+    fetched = siteWide
+      ? await fetchSiteWideEvents(syncSince(lastFullSyncAt))
+      : { events: await fetchScopedEvents(kinds, scope, singleBatch), complete: false };
+    console.log(`Fetched ${fetched.events.size} events from network`);
+  } catch (e) {
+    console.error("Error fetching events:", e);
+    if (!hasCache) throw e;
+  }
+
+  // 3. Merge and save (0 saved: there is no cache to save to)
+  let savedToIDB = true;
+  if (fetched.events.size > 0) {
+    for (const event of fetched.events) {
+      if (kinds.includes(event.kind) && !events.has(event.id)) {
+        events.set(event.id, event);
+      }
+    }
     try {
-      await saveEventsToIDB(newEvents);
-      console.debug(`Saved ${newEvents.size} new events to IDB`);
+      savedToIDB = await saveEventsToIDB(fetched.events) > 0;
     } catch (e) {
+      savedToIDB = false;
       console.warn("Failed to save to IDB", e);
     }
   }
 
-  console.debug(`Total unique events (IDB + Network): ${events.size}`);
+  // The cache was read before the deletion requests were applied to it.
+  for (const id of await deletedIds) {
+    events.delete(id);
+  }
 
-  const reportedVerificationIds = await resolveReportedVerificationIds(events);
-  const finalResult = processEventsToResult(events, oldestEventTimestamp, reportedVerificationIds);
+  // A fetch that stopped partway leaves the marker alone, so the next load asks again.
+  if (siteWide && fetched.complete && savedToIDB) {
+    writeFullSyncAt(syncStartedAt);
+  }
 
-  console.log(`Final result: ${finalResult.verifications.size} verifications, ${finalResult.assets.size} assets`);
-  console.timeEnd('getAllAssetInformation' + randomNumber);
+  // 4. Admin reports, then the result. The cached ones still count when the relay did not answer.
+  const reports = applyAdminReports(
+    [...await relayReports, ...await readCachedAdminReports()],
+    verificationIdsFromEvents(events.values())
+  );
+  const result = processEventsToResult([...events.values()], reports.hidden, reports.selfAttested);
 
-  return finalResult;
+  console.log(`Final result: ${result.verifications.size} verifications, ${result.assets.size} assets`);
+  return result;
 }
 
 function getAppInfoFromEventInfo(eventInfo) {
@@ -1795,7 +1245,13 @@ function showToast(message, type = 'success', duration = 4000) {
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.style.backgroundColor = color;
-    toast.textContent = message;
+    // A string is shown as plain text, never parsed as HTML; a message that
+    // needs markup (a link) is passed as a DOM node.
+    if (message instanceof Node) {
+      toast.append(message);
+    } else {
+      toast.textContent = message;
+    }
     document.body.appendChild(toast);
 
     // Show toast
@@ -1810,30 +1266,35 @@ function showToast(message, type = 'success', duration = 4000) {
   });
 }
 
+/**
+ * "Share on Nostr": a plain note (kind 1) for the public relays. The project
+ * relay does not store users' notes (external/configs/strfry/kind-policy.py)
+ * and the site never reads the note back, so its OK is not required here: the
+ * share succeeded when any relay accepted it.
+ */
 const createNostrNote = async function (message) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
   if (!message) {
     throw new Error("Message is required");
   }
 
-  const ndkEvent = createNdkEvent(1, message);
-  await publishNdkEvent(ndkEvent, 'note');
-  return ndkEvent.id;
+  const eventDraft = createNostrEvent(1, message);
+  const published = await signAndPublish(eventDraft, 'note', { requiredRelayUrls: [] });
+  return published.id;
 }
 
 const createNostrCommentToVerification = async function(verificationKey, comment, commentAuthorPubkeys, messageCounter) {
-  await ensureNdkConnected();
+  await ensureNostrConnected();
 
-  const ndkEvent = createNdkEvent(verificationCommentKind, comment);
-  ndkEvent.tags.push(['v', verificationKey]);
+  const eventDraft = createNostrEvent(verificationCommentKind, comment);
+  eventDraft.tags.push(['v', verificationKey]);
   commentAuthorPubkeys.forEach(pubkey => {
-    ndkEvent.tags.push(['p', pubkey]);
+    eventDraft.tags.push(['p', pubkey]);
   });
-  ndkEvent.tags.push(['d', verificationKey + '-' + messageCounter.toString()]);
+  eventDraft.tags.push(['d', verificationKey + '-' + messageCounter.toString()]);
 
-  await publishNdkEvent(ndkEvent, 'comment to verification');
-
-  return ndkEvent.id;
+  const published = await signAndPublish(eventDraft, 'comment to verification');
+  return published.id;
 }
 
 const getCommentsForVerification = async function(verificationKey) {
@@ -1847,17 +1308,11 @@ const getCommentsForVerification = async function(verificationKey) {
   // Remove last part of the verificationKey (the event id)
   const verificationKeyWithoutEventId = verificationKey.split(':').slice(0, -1).join(':');
 
-  await ensureNdkConnected();
-  const comments = await ndk.fetchEvents([
-    {
-      kinds: [verificationCommentKind],
-      '#v': [verificationKey]
-    },
-    {
-      kinds: [verificationCommentKind],
-      '#v': [verificationKeyWithoutEventId]
-    }
-  ]);
+  await ensureNostrConnected();
+  const comments = await nostrFetchEvents({
+    kinds: [verificationCommentKind],
+    '#v': [verificationKey, verificationKeyWithoutEventId]
+  });
 
   comments.forEach(comment => {
     comment.content = DOMPurify.sanitize(comment.content);
@@ -1870,30 +1325,21 @@ const getCommentsForVerification = async function(verificationKey) {
 }
 
 const sendPrivateMessageToVerifier = async function(verifierPubkey, commentText) {
-  await ensureNdkConnected();
+  await ensureSignerReady();
 
   if (!verifierPubkey || !commentText) {
     throw new Error("Missing required parameters: verifierPubkey and commentText are required");
   }
 
-  // Validate pubkey format
   if (!/^[0-9a-f]{64}$/i.test(verifierPubkey)) {
     throw new Error("Invalid verifier pubkey format");
   }
 
-  const ndkEvent = new NDKEvent(ndk);
-  ndkEvent.kind = 4;
-  ndkEvent.pubkey = await getUserPubkey();
-  ndkEvent.created_at = getCreatedAt();
-  ndkEvent.tags = [['p', verifierPubkey]];
-  ndkEvent.content = commentText;
-
   try {
-    const recipient = ndk.getUser({ pubkey: verifierPubkey });
-    await ndkEvent.encrypt(recipient, null, "nip04");
-    await ndkEvent.sign();
-    await publishNdkEvent(ndkEvent, 'private message to verifier');
-    return ndkEvent.id;
+    const authorPubkey = await getUserPubkey();
+    const signed = await createEncryptedDm(verifierPubkey, commentText, authorPubkey);
+    await publishEvent(signed);
+    return signed.id;
   } catch (error) {
     console.error('Error encrypting or publishing private message:', error);
     throw new Error(`Failed to send private message: ${error.message}`);
@@ -1904,13 +1350,25 @@ function setupAppIdAutocomplete(firstTime = true) {
   const appIdInput = document.getElementById('appId');
   const suggestionsContainer = document.getElementById('appIdSuggestions');
 
+  // A mobile listing covers both stores, and each store has its own app ID
+  // (com.gemwallet.android, com.gemwallet.ios), so offer one entry per platform.
+  function suggestionEntries(wallet) {
+    if (wallet.folder === 'mobile' && (wallet.androidAppId || wallet.iphoneAppId)) {
+      return [
+        wallet.androidAppId && { wallet, appId: wallet.androidAppId, label: 'Android', platform: 'android' },
+        wallet.iphoneAppId && { wallet, appId: wallet.iphoneAppId, label: 'iPhone', platform: 'iphone' },
+      ].filter(Boolean);
+    }
+    return [{ wallet, appId: wallet.appId, label: wallet.folder, platform: null }];
+  }
+
   function filterWallets(searchText) {
     if (!window.wallets) return [];
-    return window.wallets.filter(wallet => {
-      const searchLower = searchText.toLowerCase();
-      return wallet.appId.toLowerCase().includes(searchLower) ||
-        wallet.title.toLowerCase().includes(searchLower);
-    });
+    const searchLower = searchText.toLowerCase();
+    return window.wallets.flatMap(suggestionEntries).filter(entry =>
+      entry.appId.toLowerCase().includes(searchLower) ||
+      entry.wallet.title.toLowerCase().includes(searchLower)
+    );
   }
 
   // Helper function to decode HTML entities
@@ -1929,15 +1387,20 @@ function setupAppIdAutocomplete(firstTime = true) {
 
     const fragment = document.createDocumentFragment();
 
-    suggestions.forEach(wallet => {
+    suggestions.forEach(({ wallet, appId, label, platform }) => {
       const div = document.createElement('div');
       div.className = 'suggestion-item';
       // Decode HTML entities in the title before displaying
       const decodedTitle = decodeHtmlEntities(wallet.title);
-      div.textContent = `${decodedTitle}${wallet.folder ? ' (' + wallet.folder + ')' : ''} - ${wallet.appId}`;
+      div.textContent = `${decodedTitle}${label ? ' (' + label + ')' : ''} - ${appId}`;
       div.onclick = () => {
-        appIdInput.value = wallet.appId;
+        appIdInput.value = appId;
         suggestionsContainer.style.display = 'none';
+        const platformSelect = document.getElementById('platform');
+        if (platform && platformSelect?.querySelector(`option[value="${platform}"]`)) {
+          platformSelect.value = platform;
+          platformSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         appIdInput.dispatchEvent(new Event('input', { bubbles: true }));  // Manually trigger the input event after setting the value
       };
       fragment.appendChild(div);
@@ -1967,34 +1430,13 @@ function setupAppIdAutocomplete(firstTime = true) {
   }
 }
 
-function getStatusText(status, short = false) {
-  switch (status) {
-    case 'reproducible':
-      return 'Reproducible when tested';
-    case 'not_reproducible':
-      return short ? 'Not reproducible' : 'Not reproducible from source provided, or differences are significant';
-    case 'ftbfs':
-      return short ? 'Failed to build from source' : 'Failed to build from source provided';
-    case 'notag':
-      return short ? 'Git revision not clear' : 'The git revision to compile is not clear';
-    case 'nosource':
-      return short ? 'Source not found' : 'Source for this version was not found or repository was taken down';
-    case 'obfuscated':
-      return short ? 'Source obfuscated' : 'Source code is obfuscated';
-    case 'warning':
-      return 'Warning';
-    default:
-      return status;
-  }
-}
-
 const getVerificationEvent = async function(verificationEventId) {
   if (!verificationEventId) {
     throw new Error('No verification event ID provided');
   }
 
-  await ensureNdkConnected();
-  return await ndk.fetchEvent(verificationEventId);
+  await ensureNostrConnected();
+  return await nostrFetchEvent(verificationEventId);
 }
 
 const deleteDraftVerification = async function(draftVerificationEventId, moveToURL = null, reason = 'user deleted draft verification') {
@@ -2007,7 +1449,7 @@ const deleteDraftVerification = async function(draftVerificationEventId, moveToU
     try {
       const draftVerificationEvent = await getVerificationEvent(draftVerificationEventId);
       if (draftVerificationEvent) {
-        await draftVerificationEvent.delete(reason, true);
+        await publishDeletionRequest(draftVerificationEvent, reason);
       }
 
       await deleteCachedEventById(draftVerificationEventId);
@@ -2036,7 +1478,7 @@ const deletePublishedVerification = async function(verificationEventId, reason =
   }
 
   try {
-    await ensureNdkConnected();
+    await ensureNostrConnected();
     const verificationEvent = await getVerificationEvent(verificationEventId);
     if (!verificationEvent) {
       showToast('Verification event not found on relays', 'error');
@@ -2061,7 +1503,7 @@ const deletePublishedVerification = async function(verificationEventId, reason =
       return;
     }
 
-    await verificationEvent.delete(reason, true);
+    await publishDeletionRequest(verificationEvent, reason);
     await deleteCachedEventById(verificationEventId);
     showToast('Verification deleted successfully');
     window.location.reload();
@@ -2081,8 +1523,8 @@ const deleteVerificationComment = async function(commentEventId, reason = 'User 
   }
 
   try {
-    await ensureNdkConnected();
-    const commentEvent = await ndk.fetchEvent(commentEventId);
+    await ensureNostrConnected();
+    const commentEvent = await nostrFetchEvent(commentEventId);
     if (!commentEvent) {
       showToast('Comment not found on relays', 'error');
       return false;
@@ -2106,10 +1548,8 @@ const deleteVerificationComment = async function(commentEventId, reason = 'User 
       return false;
     }
 
-    const deletionRequestEvent = await commentEvent.delete(reason, false);
-    const relaySet = NDKRelaySet.fromRelayUrls(explicitRelayUrls, ndk);
     void showToast('Deleting comment, please wait...', 'info', 5000);
-    await deletionRequestEvent.publish(relaySet, 5000, 1);
+    await publishDeletionRequest(commentEvent, reason);
     showToast('Comment deleted successfully');
     await deleteCachedEventById(commentEventId);
 
@@ -2121,10 +1561,44 @@ const deleteVerificationComment = async function(commentEventId, reason = 'User 
   }
 };
 
+/**
+ * Shows the masthead items marked data-site-admin-only when `pubkey` is a
+ * site admin. The greedy nav measures its links on resize, so a resize event
+ * lets it fit the new item.
+ */
+export function showSiteAdminMenuItems(pubkey, root = document) {
+  if (!isWalletScrutinySiteAdmin(pubkey)) {
+    return false;
+  }
+  const items = root.querySelectorAll('[data-site-admin-only]');
+  for (const item of items) {
+    item.style.display = '';
+  }
+  if (items.length) {
+    window.dispatchEvent(new window.Event('resize'));
+  }
+  return items.length > 0;
+}
+
+const loadSiteAdminMenu = async function () {
+  if (!document.querySelector('[data-site-admin-only]')) {
+    return;
+  }
+  try {
+    showSiteAdminMenuItems(await getUserPubkey());
+  } catch {
+    // No extension, or it did not share an account: the items stay hidden.
+  }
+};
+
 const loadDraftVerificationsNotifications = async function () {
-  const myPubkey = await getUserPubkey();
+  let myPubkey;
+  try {
+    myPubkey = await getUserPubkey();
+  } catch {
+    return;
+  }
   if (!myPubkey) {
-    console.error('No pubkey found');
     return;
   }
 
@@ -2140,6 +1614,7 @@ const loadDraftVerificationsNotifications = async function () {
   }
 
   if (myDraftVerifications && myDraftVerifications.length > 0) {
+    ensureDraftNotificationClickHandler();
     myDraftVerifications.forEach(verification => {
       const identifier = getFirstTagValue(verification, 'i', 'Unknown');
       const version = getFirstTagValue(verification, 'version', null);
@@ -2151,10 +1626,26 @@ const loadDraftVerificationsNotifications = async function () {
       addNotificationToIndicator('Unpublished Verification',
         `${walletTitle} - ${version ? version+' -' : ''} ${formatDate(verification.created_at)} ${statusIcon}
         <br>
-        <button class="edit-button" onclick="doDraftVerificationAction('${verification.id}', 'edit')">Edit</button>
-        <button class="delete-button" onclick="doDraftVerificationAction('${verification.id}', 'delete')">Delete</button>`,'info')
+        ${isSha256Hex(verification.id) ? `<button class="edit-button" data-draft-id="${verification.id}" data-draft-action="edit">Edit</button>
+        <button class="delete-button" data-draft-id="${verification.id}" data-draft-action="delete">Delete</button>` : ''}`,'info')
     });
   }
+}
+
+function ensureDraftNotificationClickHandler() {
+  const list = document.querySelector('.notifications-list');
+  if (!list || list.dataset.draftActionsWired === '1') {
+    return;
+  }
+  list.dataset.draftActionsWired = '1';
+  list.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-draft-id][data-draft-action]');
+    if (!btn) {
+      return;
+    }
+    event.preventDefault();
+    doDraftVerificationAction(btn.dataset.draftId, btn.dataset.draftAction);
+  });
 }
 
 function doDraftVerificationAction(draftVerificationEventId, action) {
@@ -2184,7 +1675,54 @@ function compareVersions(a, b) {
   return 0;
 }
 
-function getMaxAssetVersion(getAllAssetInformationResult, appId = null) {
+// Events grouped by their `i` (appId) tag, in the same order as a walk over
+// `verifications.values()` then `assets.values()`. The search dropdown looks
+// up one app per rendered row and two per sort comparison; without the index
+// each lookup walked every event (thousands), which froze phones while
+// typing. Cached per allAssetInformation object: loader.js swaps in a new
+// object when fresh relay data replaces the cached copy. The map sizes are
+// part of the key in case entries are ever added in place.
+const assetInformationIndexCache = new WeakMap();
+
+function getAssetInformationIndex(info) {
+  const signature = `${info.verifications.size}/${info.assets ? info.assets.size : 0}`;
+  const cached = assetInformationIndexCache.get(info);
+  if (cached && cached.signature === signature) {
+    return cached;
+  }
+  const verificationsByAppId = new Map();
+  const assetsByAppId = new Map();
+  const add = (map, event) => {
+    const appId = getFirstTagValue(event, 'i');
+    let list = map.get(appId);
+    if (!list) {
+      list = [];
+      map.set(appId, list);
+    }
+    list.push(event);
+  };
+  for (const events of info.verifications.values()) {
+    for (const event of events) add(verificationsByAppId, event);
+  }
+  if (info.assets) {
+    for (const events of info.assets.values()) {
+      for (const event of events) add(assetsByAppId, event);
+    }
+  }
+  const index = {
+    signature,
+    verificationsByAppId,
+    assetsByAppId,
+    // memoised answers of the two lookups below; the sort comparator asks
+    // for the same apps thousands of times per search
+    lastStatusByAppIdPlatform: new Map(),
+    weightByAppId: new Map(),
+  };
+  assetInformationIndexCache.set(info, index);
+  return index;
+}
+
+function getMaxAssetVersion(getAllAssetInformationResult, appId = null, platform = null) {
   // Check if getAllAssetInformationResult.verifications is defined
   if (!getAllAssetInformationResult.verifications) {
     throw new Error('getAllAssetInformationResult.verifications is not defined');
@@ -2195,12 +1733,19 @@ function getMaxAssetVersion(getAllAssetInformationResult, appId = null) {
   let verifiedVersion = null;
   let verifiedDate = null;
 
-  const allAssetArrays = [...getAllAssetInformationResult.verifications.values(), ...getAllAssetInformationResult.assets.values()];
+  let allAssetArrays;
+  if (appId) {
+    const index = getAssetInformationIndex(getAllAssetInformationResult);
+    allAssetArrays = [index.verificationsByAppId.get(appId) || [], index.assetsByAppId.get(appId) || []];
+  } else {
+    allAssetArrays = [...getAllAssetInformationResult.verifications.values(), ...getAllAssetInformationResult.assets.values()];
+  }
   for (const assetArray of allAssetArrays) {
     for (const asset of assetArray) {
       const version = getFirstTagValue(asset, 'version');
-      const appIdFromTag = getFirstTagValue(asset, 'i');
-      if (version && (!appId || appIdFromTag === appId)) {
+      const platformFromTag = getFirstTagValue(asset, 'platform');
+      const platformMatches = !platform || isSamePlatform(platform, platformFromTag);
+      if (version && platformMatches) {
         if (!maxVersion || compareVersions(version, maxVersion) > 0) {
           maxVersion = version;
           maxDate = formatDate(asset.created_at, true);
@@ -2226,27 +1771,39 @@ function getMaxAssetVersion(getAllAssetInformationResult, appId = null) {
 // This function is made to mitigate the mess caused
 // by the fact that in the .md files we have 'desktop',
 // but in the assets/verifications we have 'linux', 'windows', 'macos'.
+// Events tagged 'desktop' exist too, so an exact match always counts.
 function isSamePlatform(platform1, platform2) {
+  if (platform1 === platform2) {
+    return true;
+  }
   if (platform1 === 'desktop') {
     return platform2 === 'linux' || platform2 === 'windows' || platform2 === 'macos';
   }
-  return platform1 === platform2;
+  return false;
 }
 
-function getLastVerificationStatusForAppId(appId, platform) {
+function getLastVerificationStatusForAppId(appId, platform, info = window.allAssetInformation) {
+  const index = getAssetInformationIndex(info);
+  const memoKey = `${appId}\0${platform}`;
+  if (index.lastStatusByAppIdPlatform.has(memoKey)) {
+    return index.lastStatusByAppIdPlatform.get(memoKey);
+  }
+  const status = findLastVerificationStatus(index.verificationsByAppId.get(appId) || [], platform);
+  index.lastStatusByAppIdPlatform.set(memoKey, status);
+  return status;
+}
+
+function findLastVerificationStatus(verifications, platform) {
   let verification = null;
   let maxVersion = null;
 
-  for (const assetArray of window.allAssetInformation.verifications.values()) {
-    for (const asset of assetArray) {
-      const version = getFirstTagValue(asset, 'version', null);
-      const appIdFromTag = getFirstTagValue(asset, 'i');
-      const platformFromTag = getFirstTagValue(asset, 'platform');
-      if (version && (appIdFromTag === appId) && isSamePlatform(platform, platformFromTag)) {
-        if (!maxVersion || compareVersions(version, maxVersion) > 0) {
-          verification = asset;
-          maxVersion = version;
-        }
+  for (const asset of verifications) {
+    const version = getFirstTagValue(asset, 'version', null);
+    const platformFromTag = getFirstTagValue(asset, 'platform');
+    if (version && isSamePlatform(platform, platformFromTag)) {
+      if (!maxVersion || compareVersions(version, maxVersion) > 0) {
+        verification = asset;
+        maxVersion = version;
       }
     }
   }
@@ -2258,28 +1815,27 @@ function getLastVerificationStatusForAppId(appId, platform) {
   return null;
 }
 
-function getWeightForAppFromAssetInformation(appId) {
-  if (!window.allAssetInformation) {
+function getWeightForAppFromAssetInformation(appId, info = window.allAssetInformation) {
+  if (!info) {
     throw new Error('window.allAssetInformation is not defined yet');
   }
 
-  const { lastVersion, lastVersionDate, lastVerifiedVersion, lastVerifiedVersionDate } = getMaxAssetVersion(window.allAssetInformation, appId);
+  const index = getAssetInformationIndex(info);
+  if (index.weightByAppId.has(appId)) {
+    return index.weightByAppId.get(appId);
+  }
+
+  const { lastVersion, lastVerifiedVersion } = getMaxAssetVersion(info, appId);
 
   let numberOfVerifications = 0;
   let numberOfReproducibleVerifications = 0;
 
-  for (const verifications of window.allAssetInformation.verifications.values()) {
-    for (const verification of verifications) {
-      const appIdCurrentVerification = getFirstTagValue(verification, 'i');
-      const status = getFirstTagValue(verification, 'status');
+  const verifications = index.verificationsByAppId.get(appId) || [];
+  for (const verification of verifications) {
+    numberOfVerifications += 1;
 
-      if (appIdCurrentVerification === appId) {
-        numberOfVerifications += 1;
-
-        if (status === 'reproducible') {
-          numberOfReproducibleVerifications += 1;
-        }
-      }
+    if (getFirstTagValue(verification, 'status') === 'reproducible') {
+      numberOfReproducibleVerifications += 1;
     }
   }
 
@@ -2288,77 +1844,35 @@ function getWeightForAppFromAssetInformation(appId) {
     weight = 0;
   }
 
-  return {
+  const result = {
     weight,
     lastVersionVerified: (lastVerifiedVersion && (lastVerifiedVersion === lastVersion)) ? 1 : -1
   };
+  index.weightByAppId.set(appId, result);
+  return result;
 }
 
-const cleanupNdkConnections = function() {
-  if (ndk) {
-    try {
-      // Close all relay connections
-      let closedConnections = 0;
-      for (const relay of ndk.pool.relays.values()) {
-        if (relay.connectivity.status === 5) { // Connected
-          console.warn(`🔌 Closing relay connection: ${relay.url}`);
-          relay.disconnect();
-          closedConnections++;
-        }
-      }
-
-      console.warn(`🔌 Closed ${closedConnections} relay connections`);
-
-      // Clear the pool
-      ndk.pool.relays.clear();
-      console.warn("🧹 NDK pool cleared");
-    } catch (error) {
-      console.error("❌ Error during NDK cleanup:", error);
-    }
-    ndk = null;
-    ndkConnectionPromise = null;
-    signerReadyPromise = null;
-    console.warn("✅ NDK cleanup completed");
-  }
-};
-
 /**
- * Creates and sends a zap using NDKZapper
- * @param {Object} params
- * @param {Object} params.event - Nostr event object
- * @param {number} params.amount - Amount in sats
- * @param {string} [params.comment] - Optional comment
- * @returns {Promise<void>} - Promise that resolves when the zap is sent
+ * Build and sign a NIP-57 zap request.
  */
+async function buildZapRequestEvent(lnurlSpec, recipientPubkey, amountMsat, relays, comment, extraTags) {
+  const nip57Module = await getNip57();
 
-/**
- * Build and sign a NIP-57 zap request. NDK's generateZapRequest passes `profile`
- * to nostr-tools makeZapRequest, but current nostr-tools expects `pubkey` when
- * event is omitted, which causes "Cannot read properties of null (reading 'pubkey')".
- */
-async function buildZapRequestEvent(ndk, lnurlSpec, recipientPubkey, amountMsat, relays, comment, extraTags, signer) {
-  const zapEndpoint = lnurlSpec.callback;
-
-  // Do not pass the verification event to makeZapRequest: published verifications
-  // (kind 30301) are addressable but often lack a "d" tag, and NDK's referenceTags
-  // path is incompatible with current nostr-tools. e/p tags come from zapper.tags
-  // and createZap post-processing below.
-  const zapRequest = nip57.makeZapRequest({
+  const zapRequest = nip57Module.makeZapRequest({
     pubkey: recipientPubkey,
     amount: amountMsat,
     comment: comment || '',
     relays: (relays || []).slice(0, 4),
   });
 
-  zapRequest.tags.push(['lnurl', zapEndpoint]);
-  const zapRequestEvent = new NDKEvent(ndk, zapRequest);
+  zapRequest.tags.push(['lnurl', lnurlSpec.callback]);
   if (extraTags) {
-    zapRequestEvent.tags = zapRequestEvent.tags.concat(extraTags);
+    zapRequest.tags = zapRequest.tags.concat(extraTags);
   }
 
   const eTaggedEvents = new Set();
   const aTaggedEvents = new Set();
-  for (const tag of zapRequestEvent.tags) {
+  for (const tag of zapRequest.tags) {
     if (tag[0] === 'e') {
       eTaggedEvents.add(tag[1]);
     } else if (tag[0] === 'a') {
@@ -2372,20 +1886,18 @@ async function buildZapRequestEvent(ndk, lnurlSpec, recipientPubkey, amountMsat,
     throw new Error('Only one a-tag is allowed');
   }
 
-  zapRequestEvent.tags = zapRequestEvent.tags.filter((tag) => tag[0] !== 'p');
-  zapRequestEvent.tags.push(['p', recipientPubkey]);
-  await zapRequestEvent.sign(signer ?? ndk.signer);
-  return zapRequestEvent;
+  zapRequest.tags = zapRequest.tags.filter((tag) => tag[0] !== 'p');
+  zapRequest.tags.push(['p', recipientPubkey]);
+  return signEvent(zapRequest);
 }
 
 const createZap = async function ({ event, amount, comment = '' }) {
   await ensureSignerReady();
-  if (!ndk.signer) {
+  if (!hasNip07Signer) {
     throw new Error('You must connect a Nostr extension to send a zap');
   }
 
-  const rawEvent = event instanceof NDKEvent ? event.rawEvent() : event;
-  const zapTarget = new NDKEvent(ndk, rawEvent);
+  const zapTarget = event?.id ? event : null;
   if (!zapTarget?.pubkey || !zapTarget?.id) {
     throw new Error('Invalid verification event for zap');
   }
@@ -2395,33 +1907,25 @@ const createZap = async function ({ event, amount, comment = '' }) {
     throw new Error('The user doesn\'t have a nostr profile or a LN address to receive sats');
   }
 
-  const lnurlSpec = await getNip57ZapSpecFromLud({lud06: profile.lud06, lud16: profile.lud16}, ndk);
+  const lnurlSpec = await getNip57ZapSpecFromLud({ lud06: profile.lud06, lud16: profile.lud16 });
 
   if (!lnurlSpec) {
     throw new Error('The user doesn\'t have a LN address to receive sats');
   }
 
-  const zapper = new NDKZapper(zapTarget, amount * 1000, "msat", {
-    comment,
-    ndk,
-    signer: ndk.signer,
-    tags: [
-      ["p", zapTarget.pubkey],
-      ["e", zapTarget.id]
-    ],
-  });
-
-  const relays = await zapper.relays(zapTarget.pubkey);
+  const relays = getRelayUrls().slice(0, 4);
+  const extraTags = [
+    ['p', zapTarget.pubkey],
+    ['e', zapTarget.id],
+  ];
 
   const zapRequestEvent = await buildZapRequestEvent(
-    ndk,
     lnurlSpec,
     zapTarget.pubkey,
     amount * 1000,
     relays,
     comment,
-    zapper.tags,
-    ndk.signer
+    extraTags,
   ).catch((err) => {
     console.log('Error: An error occurred in generating zap request!', err);
     return null;
@@ -2430,15 +1934,12 @@ const createZap = async function ({ event, amount, comment = '' }) {
   zapRequestEvent.content = comment;
   console.debug('createZap - zapRequestEvent', zapRequestEvent);
 
-  // Removing these tags to be more like Primal, as that makes the Zaps
-  // work correctly for WalletOfSatoshi, where they were failing previously.
-  // Then, we re-add the tag e with value event.id.
   zapRequestEvent.tags = zapRequestEvent.tags.filter(tag => tag[0] !== 'lnurl');
   zapRequestEvent.tags = zapRequestEvent.tags.filter(tag => tag[0] !== 'a');
   zapRequestEvent.tags = zapRequestEvent.tags.filter(tag => tag[0] !== 'e');
   zapRequestEvent.tags.push(['e', zapTarget.id]);
 
-  const invoice = await zapper.getLnInvoice(zapRequestEvent, amount * 1000, lnurlSpec).catch((err) => {
+  const invoice = await fetchLnInvoice(zapRequestEvent, amount * 1000, lnurlSpec).catch((err) => {
     console.log('Error: An error occurred in getting LnInvoice!', err);
     return null;
   });
@@ -2448,71 +1949,63 @@ const createZap = async function ({ event, amount, comment = '' }) {
   return invoice;
 }
 
-const subscribeToZapReceipts = async function(zapEvent, currentZapInvoice, receiptReceivedCallback) {
+/**
+ * Listens for zap receipts of `zapEvent`. With `currentZapInvoice` it closes itself
+ * once that invoice is paid. Returns the subscription (or null when subscribing
+ * failed): the caller closes it when it stops listening.
+ */
+const subscribeToZapReceipts = function(zapEvent, currentZapInvoice, receiptReceivedCallback) {
   try {
-    let filter = {
+    const filter = {
       kinds: [9735],
-      ["#e"]: [zapEvent.id]
-    }
-    const sub = ndk.subscribe(filter);
-
-    sub?.on("event", async (event) => {
-      console.debug('subscribeToZapReceipts - Zap receipt event received:', event);
-      if (currentZapInvoice) {
-        if (event.tagValue("bolt11") === currentZapInvoice) {
-          sub.stop()  // Only one zap receipt is expected, so close the subscription after receiving it
-        } else {
-          console.debug('    - subscribeToZapReceipts - a zap invoice was received that is not the current zap invoice we are waiting for, so skipping it');
-          return;
+      '#e': [zapEvent.id],
+    };
+    const sub = subscribeEvents(filter, {
+      onevent: async (event) => {
+        console.debug('subscribeToZapReceipts - Zap receipt event received:', event);
+        if (currentZapInvoice) {
+          if (getTagValue(event, 'bolt11') === currentZapInvoice) {
+            sub.close();
+          } else {
+            console.debug('    - subscribeToZapReceipts - a zap invoice was received that is not the current zap invoice we are waiting for, so skipping it');
+            return;
+          }
         }
-      }
-      const zapReceiptInvoice = event.tagValue("bolt11")
-      console.debug('    - subscribeToZapReceipts - zapReceiptInvoice', zapReceiptInvoice, 'currentZapInvoice', currentZapInvoice);
-      if (zapReceiptInvoice) {
-        const decodedInvoice = decode(zapReceiptInvoice)
-        console.debug('    - subscribeToZapReceipts - decodedInvoice', decodedInvoice);
-        const zapRequest = zapInvoiceFromEvent(event)
-        event.zapRequest = zapRequest;
-        console.debug('    - zapRequest (zapInvoiceFromEvent)', zapRequest);
+        const zapReceiptInvoice = getTagValue(event, 'bolt11');
+        console.debug('    - subscribeToZapReceipts - zapReceiptInvoice', zapReceiptInvoice, 'currentZapInvoice', currentZapInvoice);
+        if (zapReceiptInvoice) {
+          const nip57Module = await getNip57();
+          const amountPaid = nip57Module.getSatoshisAmountFromBolt11(zapReceiptInvoice);
+          const zapRequest = await parseZapInvoiceFromReceipt(event);
+          event.zapRequest = zapRequest;
+          console.debug('    - zapRequest (parseZapInvoiceFromReceipt)', zapRequest);
 
-        const amountSection = decodedInvoice.sections.find(
-          (section) => section.name === "amount"
-        )
+          const amountRequested = zapRequest?.amount ? zapRequest.amount / 1000 : -1;
 
-        const amountPaid =
-          amountSection && "value" in amountSection
-            ? Math.floor(parseInt(amountSection.value) / 1000)
-            : 0
-        const amountRequested = zapRequest?.amount ? zapRequest.amount / 1000 : -1
+          if (amountPaid === amountRequested) {
+            receiptReceivedCallback(event);
+            return;
+          }
 
-        if (amountPaid === amountRequested) {
-          receiptReceivedCallback(event);
-          return;
+          receiptReceivedCallback(null);
         }
-
-        receiptReceivedCallback(null);
-      }
-    })
+      },
+    });
+    return sub;
   } catch (error) {
-    console.warn("Unable to fetch zap receipt", error)
+    console.warn("Unable to fetch zap receipt", error);
+    return null;
   }
-}
+};
 
-const getNostrProfileEventFromProfileInfo = async function(profileInfo) {
-  const profileEvent = JSON.parse(profileInfo.profileEvent);
-  const ndkEvent = new NDKEvent(ndk, profileEvent);
-  return ndkEvent;
-}
-
-// Create and sign an authorization event
 const createAuthorizationEvent = async function(verb, content, xTags = [], serverUrl = '', tags = []) {
-  const ndk = await getNdk();
+  await ensureNostrConnected();
   const eventObject = {
     kind: 24242,
     created_at: Math.floor(Date.now() / 1000),
     tags: [
       ['t', verb],
-      ['expiration', (Math.floor(Date.now() / 1000) + 3600).toString()], // Expires in 1 hour
+      ['expiration', (Math.floor(Date.now() / 1000) + 3600).toString()],
     ],
     content: content,
   };
@@ -2531,10 +2024,8 @@ const createAuthorizationEvent = async function(verb, content, xTags = [], serve
   }
 
   await ensureSignerReady();
-  const event = new NDKEvent(ndk, eventObject);
-  await event.sign();
-  return event;
-}
+  return signEvent(eventObject);
+};
 
 if (typeof window !== 'undefined') {
   window.DOMPurify = DOMPurify;
@@ -2545,24 +2036,19 @@ if (typeof window !== 'undefined') {
   window.createEndorsement = createEndorsement;
   window.createVerificationReport = createVerificationReport;
   window.createNostrNote = createNostrNote;
-  window.getNostrProfile = getNostrProfile;
   window.getAllAssetInformation = getAllAssetInformation;
-  window.backgroundSyncEvents = backgroundSyncEvents;
   window.verificationKind = verificationKind;
   window.getUserPubkey = getUserPubkey;
   window.showToast = showToast;
   window.getNpubFromPubkey = getNpubFromPubkey;
   window.shortenNpub = shortenNpub;
-  window.getProfileDisplayName = getProfileDisplayName;
-  window.getProfileImageUrl = getProfileImageUrl;
-  window.renderProfileCardHtml = renderProfileCardHtml;
-  window.renderBigProfileCardHtml = renderBigProfileCardHtml;
   window.setupAppIdAutocomplete = setupAppIdAutocomplete;
   window.getAppInfoFromEventInfo = getAppInfoFromEventInfo;
   window.nip19 = nip19;
   window.purifyConfig = purifyConfig;
   window.getStatusText = getStatusText;
   window.loadDraftVerificationsNotifications = loadDraftVerificationsNotifications;
+  window.loadSiteAdminMenu = loadSiteAdminMenu;
   window.doDraftVerificationAction = doDraftVerificationAction;
   window.getVerificationEvent = getVerificationEvent;
   window.deleteDraftVerification = deleteDraftVerification;
@@ -2575,18 +2061,15 @@ if (typeof window !== 'undefined') {
   window.getMaxAssetVersion = getMaxAssetVersion;
   window.getLastVerificationStatusForAppId = getLastVerificationStatusForAppId;
   window.getWeightForAppFromAssetInformation = getWeightForAppFromAssetInformation;
-  window.cleanupNdkConnections = cleanupNdkConnections;
   window.createNostrCommentToVerification = createNostrCommentToVerification;
   window.getCommentsForVerification = getCommentsForVerification;
   window.sendPrivateMessageToVerifier = sendPrivateMessageToVerifier;
   window.getEndorsementsFromVerificationEventIds = getEndorsementsFromVerificationEventIds;
   window.createZap = createZap;
-  window.getNostrProfileEventFromProfileInfo = getNostrProfileEventFromProfileInfo;
   window.subscribeToZapReceipts = subscribeToZapReceipts;
   window.createAuthorizationEvent = createAuthorizationEvent;
-  window.addEventListener('beforeunload', () => {
-    cleanupNdkConnections();
-  });
+  window.getTagValue = getTagValue;
+  window.parseHashListInput = parseHashListInput;
 }
 
 export {
@@ -2603,10 +2086,6 @@ export {
   showToast,
   getNpubFromPubkey,
   shortenNpub,
-  getProfileDisplayName,
-  getProfileImageUrl,
-  renderProfileCardHtml,
-  renderBigProfileCardHtml,
   setupAppIdAutocomplete,
   getAppInfoFromEventInfo,
   nip19,
@@ -2623,11 +2102,19 @@ export {
   getEventsFromEventIds,
   getAllAttachmentsForAppId,
   getMaxAssetVersion,
+  getLastVerificationStatusForAppId,
+  getWeightForAppFromAssetInformation,
+  isSamePlatform,
   createNostrCommentToVerification,
   getCommentsForVerification,
   sendPrivateMessageToVerifier,
   getEndorsementsFromVerificationEventIds,
   createZap,
   subscribeToZapReceipts,
-  createAuthorizationEvent
+  createAuthorizationEvent,
+  reportedIdsFromReports,
+  selfAttestedIdsFromReports,
+  SELF_ATTESTATION_REPORT_REASON,
+  eventSanitize,
+  isVerificationReported,
 };

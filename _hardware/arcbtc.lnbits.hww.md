@@ -5,8 +5,8 @@ authors:
 - danny
 released: 2022-07-22
 discontinued: 
-updated: 2022-12-12
-version: '0.2'
+updated: 2026-09-13
+version: 0.8.3
 binaries: 
 dimensions: 
 weight: 
@@ -17,11 +17,10 @@ shop: https://shop.lnbits.com/product/lnbits-bitcoin-hardware-wallet
 country: UK
 price: 20 GBP
 repository: https://github.com/lnbits/hardware-wallet
-icon: arcbtc.lnbits.hww.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: arcbtc
 social: 

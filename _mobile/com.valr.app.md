@@ -1,7 +1,6 @@
 ---
-wsId: valr
-title: VALR Crypto Exchange
-date: 2021-04-13
+title: VALR Crypto Exchange & Wallet
+date: 2026-10-30
 authors:
 - kiwilamb
 - leo
@@ -18,10 +17,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2019-09-13
-  updated: 2026-06-19
-  version: 1.1.45
+  updated: 2026-09-29
+  version: 1.1.60
   reviews: 38
-  icon: com.valr.app.png
   meta: ok
   verdict: custodial
   developerName: VALR
@@ -30,10 +28,9 @@ iphone:
   idd: 1453499428
   appCountry: jp
   released: 2019-09-27
-  updated: 2026-06-12
-  version: 1.1.44
-  reviews: 1
-  icon: com.valr.mobile.jpg
+  updated: 2026-09-30
+  version: 1.1.60
+  reviews: 2
   meta: ok
   verdict: custodial
   developerName: VALR Pty Ltd

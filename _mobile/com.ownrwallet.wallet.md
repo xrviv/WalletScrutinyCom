@@ -1,7 +1,6 @@
 ---
-wsId: ownrDigitalWallet
 title: OWNR Digital Wallet
-date: 2025-09-03
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -19,11 +18,10 @@ android:
   users: 100000
   appCountry: us
   released: 2019-05-20
-  updated: 2023-09-20
-  version: 1.72.0
-  reviews: 107
-  icon: com.ownrwallet.wallet.png
-  meta: obsolete
+  updated: 2026-09-19
+  version: 2.2.3
+  reviews: 106
+  meta: ok
   verdict: nosource
   developerName: OWNR WALLET OU
 iphone:
@@ -31,10 +29,9 @@ iphone:
   idd: '1459364947'
   appCountry: us
   released: 2019-05-21
-  updated: 2026-06-17
-  version: 2.1.5
+  updated: 2026-06-25
+  version: 2.2.0
   reviews: 115
-  icon: com.ownrwallet.wallet.jpg
   meta: ok
   verdict: nosource
   developerName: OWNR WALLET OU
@@ -81,4 +78,4 @@ code, we remain with a verdict of **not verifiable**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,0 +1,67 @@
+{
+  "release": "4.8.3",
+  "rules": [
+    {
+      "files": "contrib/android/buildozer*.spec",
+      "belongs_to": "android",
+      "why": "This spec lists what goes into the Android app and points at the recipes that pin it, such as PyQt6, Qt, OpenSSL and SQLite.",
+      "proof": [
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/android/buildozer_qml.spec#L73-L83",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/android/buildozer_qml.spec#L239",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/android/buildozer_qml.spec#L245"
+      ]
+    },
+    {
+      "files": "**/requirements-build-android.txt",
+      "belongs_to": "android",
+      "why": "Only the Android build reads this file.",
+      "proof": [
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/android/Dockerfile#L191-L196"
+      ]
+    },
+    {
+      "files": [
+        "**/requirements-binaries-mac.txt",
+        "**/requirements-binaries.txt",
+        "**/requirements-build-mac.txt",
+        "**/requirements-build-appimage.txt",
+        "**/requirements-build-wine.txt",
+        "**/requirements-hw.txt"
+      ],
+      "belongs_to": "desktop",
+      "why": "The desktop builds read these. The Android build reads requirements.txt, build-base and build-android instead. Android pins its own PyQt6 and Qt in recipes, which the buildozer spec's rule above covers.",
+      "proof": [
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/android/Dockerfile#L191-L196",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/make_packages.sh#L59",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/build-linux/appimage/make_appimage.sh#L137",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/build-linux/appimage/make_appimage.sh#L151-L153",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/osx/make_osx.sh#L84",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/osx/make_osx.sh#L196-L202",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/build-wine/prepare-wine.sh#L52",
+        "https://github.com/spesmilo/electrum/blob/b774e151de7ec1150cf5df3b846d8441e75adc50/contrib/build-wine/build-electrum-git.sh#L45-L49"
+      ]
+    }
+  ],
+  "pinned_pairs": [
+    {
+      "source": "contrib/requirements/",
+      "pinned": "contrib/deterministic-build/",
+      "script": "contrib/freeze_packages.sh",
+      "script_sha256": [
+        "fc60851d49122a34454a472b8643f18b1b65ee1f40f78ab54b609c40bd32cdcc"
+      ],
+      "always_direct": [
+        "pip",
+        "setuptools",
+        "wheel"
+      ],
+      "why": "freeze_packages.sh installs each file of contrib/requirements into a fresh venv, then writes everything installed, with hashes, to the file of the same name in contrib/deterministic-build. So a package the source file names is one Electrum asks for; any other pinned package came in with them. It installs pip, setuptools and wheel itself, for every file. Checked at 4.8.4; another version of the script needs a new review.",
+      "proof": [
+        "https://github.com/spesmilo/electrum/blob/54ff65dfe1b77ef6e00f00f296a557d86c454ca0/contrib/freeze_packages.sh#L21-L22",
+        "https://github.com/spesmilo/electrum/blob/54ff65dfe1b77ef6e00f00f296a557d86c454ca0/contrib/freeze_packages.sh#L35",
+        "https://github.com/spesmilo/electrum/blob/54ff65dfe1b77ef6e00f00f296a557d86c454ca0/contrib/freeze_packages.sh#L42",
+        "https://github.com/spesmilo/electrum/blob/54ff65dfe1b77ef6e00f00f296a557d86c454ca0/contrib/freeze_packages.sh#L46-L79"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 ---
-wsId: Mixin
 title: Mixin - Private Crypto Wallet
-date: 2021-11-17
+date: 2026-10-30
 authors:
 - danny
 - emanuel
@@ -20,10 +19,9 @@ android:
   users: 100000
   appCountry: us
   released: 2018-05-24
-  updated: 2026-06-17
-  version: 5.0.0
+  updated: 2026-10-13
+  version: 6.3.3
   reviews: 153
-  icon: one.mixin.messenger.png
   meta: ok
   verdict: sourceavailable
   developerName: Mixin Ltd
@@ -33,14 +31,13 @@ iphone:
   idd: 1322324266
   appCountry: us
   released: 2018-01-20
-  updated: 2026-06-17
-  version: 5.0.0
-  reviews: 1158
-  icon: one.mixin.messenger.jpg
+  updated: 2026-10-10
+  version: 6.3.3
+  reviews: 1156
   meta: ok
   verdict: sourceavailable
   developerName: Mixin Ltd
-  repository: https://github.com/MixinNetwork/android-app
+  repository: https://github.com/MixinNetwork/ios-app
 
 ---
 
@@ -65,8 +62,6 @@ Also relevant:
 
 > Mixin Messenger is built on Mixin Network, it's a PoS second layer solution for other blockchains. Mixin Network is a distributed second layer ledger, so you own your crypto assets. Because of this second layer, it's normal that you can't check your BTC address balance on a Bitcoin blockchain explorer.
 
-More information about how its wallet functions can be found on this Zendesk article ["Guides for Wallet"](https://mixinmessenger.zendesk.com/hc/en-us/sections/360002664251-Guides-for-Wallet)
-
 We emailed the Mixin development team on September 16, 2021, to verify whether they have custody of the private keys. We await their response.
 
 The [repository](https://github.com/MixinNetwork) is linked in the description.
@@ -83,8 +78,10 @@ An issue has been opened at [https://github.com/MixinNetwork/android-app/issues/
 
 ## iPhone
 
+**Update 2026-10-30:** The iPhone app's source is in a separate [iOS repository](https://github.com/MixinNetwork/ios-app); the listing used to point at the Android repository, which we corrected.
+
 **Note:** iPhone products are not verifiable.
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 An issue has been opened at [https://github.com/MixinNetwork/android-app/issues/2559](https://github.com/MixinNetwork/android-app/issues/2559)

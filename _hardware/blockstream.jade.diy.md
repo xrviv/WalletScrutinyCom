@@ -1,7 +1,6 @@
 ---
 title: Blockstream Jade DIY
 appId: blockstream.jade.diy
-bitcoinOrgId: jade
 authors:
 - danny
 released: 2023-04-23
@@ -18,11 +17,10 @@ shop:
 country: 
 price: 
 repository: https://github.com/epiccurious/jade-diy
-icon: blockstream.jade.diy.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: epic_curious
 social: 

@@ -1,6 +1,6 @@
 ---
 title: Econobit
-date: 2025-11-05
+date: 2026-10-30
 redirect_from:
 - /android/com.econobit.app/
 android:
@@ -10,8 +10,7 @@ android:
   released: 2020-01-29
   updated: 2023-11-06
   version: 0.1.8
-  icon: com.econobit.app.png
-  meta: obsolete
+  meta: removed
   verdict: wip
   developerName: Econobit
 

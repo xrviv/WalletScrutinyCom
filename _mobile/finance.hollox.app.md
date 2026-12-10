@@ -1,7 +1,6 @@
 ---
-wsId: holloxWallet
-title: Hollox:Bitcoin & Crypto Wallet
-date: 2025-04-01
+title: 'Hollox: Crypto, Naira & Loans'
+date: 2026-10-30
 authors:
 - danny
 website: https://hollox.finance/
@@ -9,7 +8,6 @@ twitter: Holloxintl
 social:
 - https://www.facebook.com/holloxintl
 - https://www.instagram.com/holloxintl
-- https://hollox.finance/
 redirect_from:
 - /android/finance.hollox.app/
 - /iphone/finance.hollox/
@@ -18,11 +16,10 @@ android:
   users: 5000
   appCountry: us
   released: 2022-11-13
-  updated: 2024-10-04
-  version: 6.0.4
+  updated: 2026-08-14
+  version: 12.5.0
   reviews: 8
-  icon: finance.hollox.app.png
-  meta: stale
+  meta: ok
   verdict: custodial
   developerName: XOXO TECHNOLOGIES LIMITED
 iphone:
@@ -30,10 +27,9 @@ iphone:
   idd: '6444396340'
   appCountry: us
   released: 2022-11-21
-  updated: 2026-06-18
-  version: 9.5.0
-  reviews: 30
-  icon: finance.hollox.jpg
+  updated: 2026-08-25
+  version: 12.5.0
+  reviews: 31
   meta: ok
   verdict: custodial
   developerName: XOXO TECHNOLOGIES LIMITED
@@ -62,4 +58,4 @@ Although we could not find explicit evidence in its terms or on the website that
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

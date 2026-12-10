@@ -1,7 +1,6 @@
 ---
-wsId: ZenGo
 title: 'Zengo: Crypto & Bitcoin Wallet'
-date: 2020-04-27
+date: 2026-10-30
 authors:
 - leo
 - emanuel
@@ -18,10 +17,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2020-01-19
-  updated: 2026-06-16
-  version: 10.0.4
-  reviews: 600
-  icon: com.zengo.wallet.png
+  updated: 2026-10-05
+  version: 10.2.1
+  reviews: 607
   meta: ok
   verdict: nosource
   developerName: ZenGo
@@ -30,10 +28,9 @@ iphone:
   idd: 1440147115
   appCountry: us
   released: 2019-06-07
-  updated: 2026-06-17
-  version: 10.0.4
-  reviews: 4386
-  icon: kzencorp.mobile.ios.jpg
+  updated: 2026-10-05
+  version: 10.2.1
+  reviews: 4397
   meta: ok
   verdict: nosource
   developerName: ZenGo Ltd.

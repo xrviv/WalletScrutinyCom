@@ -1,7 +1,6 @@
 ---
-wsId: Koshelek
 title: Koshelek. Crypto wallet & p2p
-date: 2023-10-14
+date: 2026-10-30
 authors:
 - danny
 website: https://koshelek.ru/
@@ -17,10 +16,9 @@ android:
   users: 10000
   appCountry: ru
   released: 2020-07-28
-  updated: 2026-05-29
-  version: 2.3.7
-  reviews: 149
-  icon: ru.koshelek.png
+  updated: 2026-10-05
+  version: 2.4.2
+  reviews: 152
   meta: ok
   verdict: custodial
   developerName: Кошелёк.ру
@@ -29,11 +27,10 @@ iphone:
   idd: 1524167720
   appCountry: ru
   released: 2020-08-05
-  updated: 2026-05-30
-  version: 2.3.7
-  reviews: 117
-  icon: dev.spedn.ru.jpg
-  meta: ok
+  updated: 2026-06-23
+  version: 2.3.8
+  reviews: 122
+  meta: removed
   verdict: custodial
   developerName: Кошелёк.ру
 
@@ -110,4 +107,4 @@ Judging this app was difficult as it has many features. At its most basic, **it 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

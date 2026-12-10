@@ -1,17 +1,16 @@
 ---
 title: Language Translator Pro
-date: 2026-02-02
+date: 2026-10-30
 redirect_from:
 - /android/com.stss.bloxxwop/
 android:
   appId: com.stss.bloxxwop
-  users: 10
+  users: 50
   appCountry: us
   released: 2021-05-10
   updated: 2025-07-07
   version: '1.1'
-  icon: com.stss.bloxxwop.png
-  meta: fewusers
+  meta: stale
   verdict: wip
   developerName: STSS Apps
 

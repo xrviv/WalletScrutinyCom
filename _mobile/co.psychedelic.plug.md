@@ -1,7 +1,6 @@
 ---
-wsId: plugCrypto
 title: Plug - Crypto Wallet
-date: 2026-01-15
+date: 2026-10-30
 authors:
 - danny
 website: https://plugwallet.ooo
@@ -20,10 +19,9 @@ android:
   users: 100000
   appCountry: us
   released: 2022-07-01
-  updated: 2026-05-06
-  version: 2.8.0
+  updated: 2026-08-03
+  version: 2.9.1
   reviews: 17
-  icon: co.psychedelic.plug.png
   meta: ok
   verdict: custodial
   developerName: Funded Labs
@@ -32,10 +30,9 @@ iphone:
   idd: '1599570197'
   appCountry: us
   released: 2022-05-09
-  updated: 2026-05-07
-  version: 2.8.0
-  reviews: 37
-  icon: co.psychedelic.plug.jpg
+  updated: 2026-08-26
+  version: 2.9.1
+  reviews: 36
   meta: ok
   verdict: custodial
   developerName: Crowd IC Ltd
@@ -62,7 +59,7 @@ Thus, we cannot claim true self-custody and have to give a **custodial** assessm
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="tradeAlts" quote="Swap across chains directly in-app" source="Store" %}
 

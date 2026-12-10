@@ -1,6 +1,6 @@
 ---
 title: SmartCash Transact
-date: 2023-06-10
+date: 2026-10-30
 authors:
 - danny
 website: https://mysmartcash.tech
@@ -20,8 +20,8 @@ android:
   released: 2018-12-31
   updated: 2025-07-12
   version: '200'
-  icon: com.wongeta.smartcashtransact.png
-  meta: ok
+  reviews: 1
+  meta: stale
   verdict: custodial
   developerName: Wongeta
 

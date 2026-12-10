@@ -2,10 +2,20 @@ import fs from 'fs';
 import https from 'https';
 import { fileTypeFromFile } from 'file-type';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import yaml from 'js-yaml';
-import dateFormat from 'dateformat';
 
 process.env.TZ = 'UTC'; // fix timezone issues
+
+// Every stored icon is a WebP of at most 512 px (see updateImages.sh, which derives small/ and tiny/ from it).
+// Store downloads arrive as PNG, JPEG or WebP; this re-encodes them with the same ImageMagick settings as
+// updateImages.sh, keeping the ICC profile (it changes how the icon renders) and dropping the EXIF/XMP/Photoshop
+// blocks that on some store icons weigh more than the image itself.
+function convertIconToWebp (sourcePath, targetPath) {
+  execFileSync('convert', [
+    sourcePath, '+profile', '!icc,*', '-resize', '512x512>', '-quality', '85', '-define', 'webp:method=6', targetPath
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+}
 
 function downloadImageFile (url, iconPath, callback) {
   const finish = (iconExtension) => {
@@ -32,29 +42,26 @@ function downloadImageFile (url, iconPath, callback) {
       return;
     }
     response.pipe(iconFile);
-    response.on('end', () => {
+    // 'finish' on the file stream, not 'end' on the response: the last chunk may still be in flight when the
+    // response ends, and the conversion below reads the file from disk.
+    iconFile.on('finish', () => {
       (async () => {
         try {
           const mimetype = ((await fileTypeFromFile(iconPath)) || { mime: 'undefined' }).mime;
-          let iconExtension = null;
-          if (mimetype === 'image/png') {
-            iconExtension = 'png';
-          } else if (mimetype === 'image/jpg' || mimetype === 'image/jpeg') {
-            iconExtension = 'jpg';
-          } else {
+          if (!['image/png', 'image/jpg', 'image/jpeg', 'image/webp'].includes(mimetype)) {
             console.error(`Icon wrong mime type ${mimetype} for ${iconPath}. Keeping previous icon.`);
             fs.unlink(iconPath, () => {});
             finish(null);
             return;
           }
-          fs.rename(iconPath, `${iconPath}.${iconExtension}`, err => {
-            if (err) {
-              console.error(`ERROR renaming icon ${iconPath}: ${err}`);
-              finish(null);
-              return;
-            }
-            finish(iconExtension);
-          });
+          try {
+            convertIconToWebp(iconPath, `${iconPath}.webp`);
+          } catch (err) {
+            console.error(`ERROR converting icon ${iconPath} to WebP: ${err.message}. Keeping previous icon.`);
+            fs.unlink(iconPath, () => finish(null));
+            return;
+          }
+          fs.unlink(iconPath, () => finish('webp'));
         } catch (err) {
           console.error(`Icon processing failed for ${iconPath}: ${err}`);
           fs.unlink(iconPath, () => finish(null));
@@ -164,7 +171,7 @@ function loadFromFile (file, outHeaderAndBody = { header: {}, body: '' }) {
 
 function dateOrEmpty (d) {
   return d
-    ? dateFormat(d, 'yyyy-mm-dd')
+    ? new Date(d).toISOString().slice(0, 10)
     : '';
 }
 
@@ -250,6 +257,47 @@ function writeResult (folder, header, body) {
   fs
     .createWriteStream(`${folder}${header.appId}.md`)
     .write(getResult(header, body));
+}
+
+export function parseCliFlags (argv, { boolean = [], string = [], alias = {} } = {}) {
+  const values = {};
+  const canonical = key => {
+    if (boolean.includes(key) || string.includes(key)) return key;
+    for (const [short, long] of Object.entries(alias)) {
+      if (key === short || key === long) return long;
+    }
+    return null;
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (!arg.startsWith('-')) continue;
+    const key = canonical(arg.replace(/^-{1,2}/, ''));
+    if (!key) continue;
+    values[key] = string.includes(key) ? argv[++i] : true;
+  }
+  return values;
+}
+
+export class Semaphore {
+  constructor (concurrency) {
+    this._free = concurrency;
+    this._queue = [];
+  }
+
+  acquire () {
+    const grant = () => {
+      this._free--;
+      return [this._free, () => {
+        this._free++;
+        if (this._queue.length > 0) {
+          this._queue.shift()();
+        }
+      }];
+    };
+    return this._free > 0
+      ? Promise.resolve(grant())
+      : new Promise(resolve => this._queue.push(() => resolve(grant())));
+  }
 }
 
 export default {

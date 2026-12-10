@@ -1,7 +1,6 @@
 ---
-wsId: FreeWalletIO
 title: FreeWallet
-date: 2021-10-01
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -24,8 +23,7 @@ android:
   released: 2016-09-01
   updated: 2019-03-17
   version: 0.1.9
-  reviews: 30
-  icon: io.freewallet.mobile.jpg
+  reviews: 31
   meta: obsolete
   verdict: sourceavailable
   developerName: Jeremy Johnson
@@ -38,7 +36,6 @@ iphone:
   updated: 2019-03-18
   version: 1.0.9
   reviews: 38
-  icon: io.freewallet.mobile.jpg
   meta: obsolete
   verdict: sourceavailable
   developerName: Jeremy Johnson

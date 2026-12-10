@@ -1,7 +1,6 @@
 ---
-wsId: weexTrade
 title: WEEX - Buy Bitcoin & Crypto
-date: 2023-08-17
+date: 2026-10-30
 authors:
 - danny
 website: https://www.weex.com
@@ -21,11 +20,10 @@ android:
   users: 1000000
   appCountry: us
   released: 2022-02-23
-  updated: 2026-06-09
-  version: 4.5.26
-  reviews: 356
-  icon: com.wake.weexprd.png
-  meta: ok
+  updated: 2026-06-23
+  version: 4.5.28
+  reviews: 360
+  meta: removed
   verdict: custodial
   developerName: WEEX PRO
 iphone:
@@ -33,10 +31,9 @@ iphone:
   idd: '1609350789'
   appCountry: us
   released: 2022-03-04
-  updated: 2026-06-11
-  version: 4.5.27
-  reviews: 1928
-  icon: com.wake.weexprd.jpg
+  updated: 2026-10-14
+  version: 4.5.45
+  reviews: 2157
   meta: ok
   verdict: custodial
   developerName: Weex Virtual Currency Exchange LLC
@@ -65,7 +62,7 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="buyWithCC" quote="Buy crypto via Apple Pay, Google Pay, Visa, Mastercard, bank transfers, and global fiat on-ramps" source="Store" %}
 

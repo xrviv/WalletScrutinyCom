@@ -1,7 +1,6 @@
 ---
-wsId: ivanFGWallet
 title: FG Wallet
-date: 2022-06-30
+date: 2026-10-30
 authors:
 - danny
 website: http://www.srsfc.com
@@ -16,9 +15,8 @@ android:
   users: 10000
   appCountry: us
   released: 2017-12-28
-  updated: 2026-06-11
-  version: 5.0.7
-  icon: com.ivan.fgwallet.png
+  updated: 2026-09-29
+  version: 5.1.7
   meta: ok
   verdict: nosource
   developerName: BIB Holdings (M) Sdn Bhd
@@ -27,10 +25,9 @@ iphone:
   idd: '1338808692'
   appCountry: us
   released: 2018-02-27
-  updated: 2026-06-12
-  version: 4.2.0
+  updated: 2026-09-26
+  version: 4.2.7
   reviews: 2
-  icon: com.sfc.fgwallet.jpg
   meta: ok
   verdict: nosource
   developerName: SRS FINTECH COMMERCE LTD
@@ -57,4 +54,4 @@ We were **not able to find links to a repository**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

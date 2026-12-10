@@ -1,6 +1,6 @@
 ---
-title: 'Backpack: Buy SOL, BTC, Crypto'
-date: 2025-11-09
+title: 'Backpack: Trade, Invest & Earn'
+date: 2026-10-30
 authors:
 - danny
 website: https://backpack.app
@@ -9,13 +9,12 @@ redirect_from:
 - /iphone/app.backpack.mobile/
 android:
   appId: app.backpack.mobile
-  users: 100000
+  users: 500000
   appCountry: us
   released: 2023-11-02
-  updated: 2026-06-10
-  version: 2.76.0
-  reviews: 67
-  icon: app.backpack.mobile.png
+  updated: 2026-10-12
+  version: 2.89.2
+  reviews: 74
   meta: ok
   verdict: custodial
   developerName: Backpack App
@@ -24,12 +23,11 @@ iphone:
   idd: '6445964121'
   appCountry: us
   released: 2023-10-26
-  updated: 2026-06-19
-  version: 2.77.0
-  reviews: 221
-  icon: app.backpack.mobile.jpg
+  updated: 2026-10-13
+  version: 2.89.2
+  reviews: 236
   meta: ok
-  verdict: wip
+  verdict: custodial
   developerName: Backpack Technologies Ltd.
 
 ---

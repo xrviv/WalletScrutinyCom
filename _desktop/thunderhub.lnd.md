@@ -5,21 +5,26 @@ authors:
 - danny
 released: 2020-04-09
 discontinued: 
-updated: 2026-05-29
-version: 0.18.4
+updated: 2026-08-28
+version: 0.19.0
 binaries: 
 provider: Thunderhub
 providerWebsite: 
 website: https://www.thunderhub.io
 repository: https://github.com/apotdevin/thunderhub
-icon: thunderhub.lnd.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-08
+date: 2026-11-03
 twitter: thunderhubio
 social: 
-builds: 
+builds:
+- arch: x86_64-linux
+  types:
+    standard:
+    - thunderhub-standard-*-amd64.tar
+    base:
+    - thunderhub-base-*-amd64.tar
 features:
 - foss
 - ln

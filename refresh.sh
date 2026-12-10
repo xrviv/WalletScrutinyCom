@@ -2,24 +2,29 @@
 
 # This script performs a full WalletScrutiny data/content refresh pipeline.
 # It updates app metadata from stores, syncs F-Droid alternativeStores on
-# Android source-available pages, syncs bitcoinOrgId from bitcoin.org _wallets,
+# Android source-available pages, keeps meta: removed for apps no channel ships
+# anymore, syncs bitcoinOrgId from bitcoin.org _wallets,
 # refreshes desktop/hardware sources,
-# updates donations data, regenerates derived assets, feature verification,
-# and more.
+# regenerates derived assets, feature verification, and more.
 #
 # You don't need to run this script unless you are actively testing or maintaining
 # a fork of WalletScrutiny. It can make broad repository changes, trigger external
 # API calls, and regenerate many files that are not intended for routine local work.
 #
 # Parameters:
-# -k <btcPayKey>   BTCPay API key used by refreshDonations.mjs.
 # -a <apps>        Comma-separated store IDs or mobile slugs to refresh explicitly
 #                  (example: android/xx.yy.zz,iphone/aa.bb.cc,mobile/app.slug).
 #                  If omitted, all mobile wallets are refreshed.
 # -g <githubToken> GitHub token required for desktop/hardware refresh tasks.
-#                  If omitted, desktop/hardware refresh is skipped.
+#                  If omitted, desktop/hardware refresh is skipped and the removed
+#                  check asks GitHub unauthenticated (rate-limited).
+#                  On a shared machine use GITHUB_TOKEN instead: other accounts
+#                  can read a command line.
 #
 # Environment:
+# GITHUB_TOKEN     Same as -g; -g wins if both are given. Only the three steps
+#                  that ask GitHub (removed check, desktop, hardware) get the
+#                  token, through their environment, never as an argument.
 # PPQ_API_KEY      Optional key that enables the feature verification step.
 
 set -e    # Enable strict mode: stop on any error
@@ -29,18 +34,21 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/scripts/refresh-ui.sh"
 
 # run this using Docker:
-# docker run --rm -v$PWD:/mnt --workdir=/mnt node bash ./refresh.sh -k $LN_KEY
+# docker run --rm -v$PWD:/mnt --workdir=/mnt node bash ./refresh.sh
 
-while getopts k:a:g: option
+githubToken=${GITHUB_TOKEN:-}
+while getopts a:g: option
 do
   case "${option}"
   in
-    k) btcPayKey=${OPTARG};;   # the api key for the BtcPayServer
     a) apps=${OPTARG};;        # android/xx.yy.zz, iphone/aa.bb.cc, mobile/slug
     g) githubToken=${OPTARG};; # GitHub token for Desktop and Hardware refresh
 
   esac
 done
+# Keep the token out of the environment of every other step (npm install and
+# its install scripts, the other checks); the three GitHub steps get it below.
+unset GITHUB_TOKEN
 
 print_refresh_section "Installing node packages"
 if ! npm install; then
@@ -85,6 +93,18 @@ if ! node scripts/fdroidSourceAvailableCheck.mjs; then
   exit 1
 fi
 
+print_refresh_section "Zapstore check (Android alternativeStores)"
+if ! node scripts/zapstoreCheck.mjs; then
+  echo "ERROR: Failed to run zapstoreCheck.mjs"
+  exit 1
+fi
+
+print_refresh_section "Removed check (Play delistings vs. F-Droid, Zapstore, GitHub releases)"
+if ! GITHUB_TOKEN="$githubToken" node scripts/removedCheck.mjs; then
+  echo "ERROR: Failed to run removedCheck.mjs"
+  exit 1
+fi
+
 print_refresh_section "Sync bitcoinOrgId from bitcoin.org _wallets"
 if ! node scripts/syncBitcoinOrgId.mjs; then
   echo "ERROR: Failed to run syncBitcoinOrgId.mjs"
@@ -93,7 +113,7 @@ fi
 
 print_refresh_section "Refreshing Desktop apps"
 if [ -n "$githubToken" ]; then
-  if ! node scripts/refreshDesktop.mjs -r -g "$githubToken"; then
+  if ! GITHUB_TOKEN="$githubToken" node scripts/refreshDesktop.mjs -r; then
     echo "ERROR: Failed to refresh Desktop apps"
     exit 1
   fi
@@ -103,18 +123,12 @@ fi
 
 print_refresh_section "Refreshing Hardware apps"
 if [ -n "$githubToken" ]; then
-  if ! node scripts/refreshHardware.mjs -g "$githubToken"; then
+  if ! GITHUB_TOKEN="$githubToken" node scripts/refreshHardware.mjs; then
     echo "ERROR: Failed to refresh Hardware apps"
     exit 1
   fi
 else
   print_refresh_note "Skipped — no GitHub token (-g) provided"
-fi
-
-print_refresh_section "Refreshing donations page from BTCPay"
-if ! node refreshDonations.mjs $btcPayKey; then
-  echo "ERROR: Failed to refresh donations page from BTCPay"
-  exit 1
 fi
 
 print_refresh_section "Update and resize images and icons"
@@ -134,7 +148,7 @@ if ! ./refreshResults.sh; then
 fi
 
 print_refresh_section "Generate allOpinions.json from Nostr"
-if ! node ./scripts/compileAllOpinions.js; then
+if ! node ./scripts/compileAllOpinions.mjs; then
   echo "ERROR: Failed to generate allOpinions.json from Nostr"
   exit 1
 fi

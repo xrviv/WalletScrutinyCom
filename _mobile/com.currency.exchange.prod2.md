@@ -1,7 +1,6 @@
 ---
-wsId: dzengi
-title: 'Dzengi.com: Buy BTC & Crypto'
-date: 2024-01-23
+title: 'Dzengi: Buy BTC & Crypto'
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -21,10 +20,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2019-04-15
-  updated: 2026-05-13
-  version: 2.20.2
-  reviews: 1
-  icon: com.currency.exchange.prod2.jpg
+  updated: 2026-08-13
+  version: 2.22.2
+  reviews: 2
   meta: ok
   verdict: custodial
   developerName: DI INVESTMENTS LLC
@@ -33,10 +31,9 @@ iphone:
   idd: 1458917114
   appCountry: by
   released: 2019-04-23
-  updated: 2026-05-14
-  version: 2.20.2
-  reviews: 4497
-  icon: com.currency.exchange.prod2.jpg
+  updated: 2026-08-13
+  version: 2.22.2
+  reviews: 4539
   meta: ok
   verdict: custodial
   developerName: DI INVESTMENTS LLC
@@ -67,8 +64,8 @@ The [terms and conditions](https://prod-img.dzengi.com/docs/dzengicom_terms_and_
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 Note 2022-01-09:
 >
-> According to the Android review, this app was falsely marked as wsId currencycominvesting and needs another close look.
+> According to the Android review, this app was falsely linked to the currencycominvesting listing and needs another close look.

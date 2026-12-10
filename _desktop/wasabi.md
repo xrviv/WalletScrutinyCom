@@ -6,18 +6,17 @@ authors:
 - danny
 released: 2018-08-01
 discontinued: 
-updated: 2025-11-17
-version: 2.7.2
+updated: 2026-10-13
+version: 2.8.4
 binaries: 
 provider: zkSNACKs Ltd.
 providerWebsite: https://zksnacks.com/
 website: https://wasabiwallet.io
 repository: https://github.com/WalletWasabi/WalletWasabi
-icon: wasabi.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-28
+date: 2026-10-30
 twitter: wasabiwallet
 social: 
 builds:

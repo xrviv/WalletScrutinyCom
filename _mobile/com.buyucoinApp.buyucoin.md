@@ -1,7 +1,6 @@
 ---
-wsId: buyucoin
 title: 'BuyUcoin: Bitcoin & Crypto App'
-date: 2025-02-04
+date: 2026-10-30
 authors:
 - leo
 website: https://www.buyucoin.com
@@ -23,7 +22,6 @@ android:
   updated: 2025-03-19
   version: '3.45'
   reviews: 12
-  icon: com.buyucoinApp.buyucoin.png
   meta: stale
   verdict: custodial
   developerName: Iblock Technologies Private Limited
@@ -34,8 +32,7 @@ iphone:
   released: 2020-11-17
   updated: 2023-02-13
   version: '1.33'
-  reviews: 960
-  icon: com.buyucoin.jpg
+  reviews: 958
   meta: obsolete
   verdict: custodial
   developerName: iBlock Technologies Private Limited

@@ -1,6 +1,6 @@
 ---
 title: 'Cryptomus: Wallet & Trading'
-date: 2025-11-14
+date: 2026-10-30
 authors:
 - danny
 website: https://cryptomus.com/
@@ -12,10 +12,9 @@ android:
   users: 50000
   appCountry: us
   released: 2024-12-19
-  updated: 2026-06-04
-  version: 2.9.3(205)
-  reviews: 71
-  icon: com.cryptomus.bundle.jpg
+  updated: 2026-10-08
+  version: 2.12.101000001
+  reviews: 72
   meta: ok
   verdict: custodial
   developerName: Padel West S.A.

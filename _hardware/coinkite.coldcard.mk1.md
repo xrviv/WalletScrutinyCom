@@ -1,11 +1,10 @@
 ---
 title: CoinKite Coldcard Mk 1
 appId: coinkite.coldcard.mk1
-bitcoinOrgId: coldcard
 authors:
 - danny
 released: 2018-07-25
-discontinued: 
+discontinued: 2019-04-06
 updated: 2019-12-19
 version: v3.0.6
 binaries: 
@@ -18,11 +17,10 @@ shop:
 country: CA
 price: 49.99USD
 repository: https://github.com/Coldcard/firmware
-icon: coinkite.coldcard.mk1.png
 bugbounty: https://coinkite.com/responsible-disclosure
 meta: discontinued
 verdict: sourceavailable
-date: 2022-11-24
+date: 2026-10-30
 signer: 
 twitter: COLDCARDwallet
 social:
@@ -35,6 +33,10 @@ features:
 - secEl
 
 ---
+
+<div class="infoBox"><div>
+2026-08-02: The Mk 1 is not named in <a href="https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/">Coinkite's seed-entropy advisory</a>, which covers the Mk 2, Mk 3, Mk 4, Mk 5 and Q. The affected firmware range begins at 4.0.1; this device is recorded here at v3.0.6. See the <a href="https://coldcard.com/docs/upgrade/">official firmware update instructions</a>.
+</div> </div>
 
 {% include featureEvidence.html feature="hd" source="[Website](https://coldcard.com/)" quote="the 24-word seed phrase for your BIP39 wallet" %}
 {% include featureEvidence.html feature="multiSig" source="[Website](https://coldcard.com/)" quote="setup a multisig wallet between multiple cosigners, entirely on-device, and air gapped" %}

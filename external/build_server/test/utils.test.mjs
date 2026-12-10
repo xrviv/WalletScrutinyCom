@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 
 import {
   toLegacyPlatform,
+  platformForBuildArch,
   compareVersions,
   getVersionMajor,
   findHighestVerificationInMajor,
@@ -69,7 +70,7 @@ function makeEvent({ id = 'evt', pubkey = 'pk', kind, tags = [], created_at = 0,
     tags,
     created_at,
     content,
-    // Mirror NDKEvent's helper used by the production code.
+    // Mirror the tag helper shape used by production code.
     getMatchingTags(name) {
       return this.tags.filter(tag => tag[0] === name);
     }
@@ -111,6 +112,28 @@ describe('sanitizeFilesystemSegment', () => {
 
   test('preserves dots and hyphens', () => {
     assert.equal(sanitizeFilesystemSegment('1.2.3-rc1'), '1.2.3-rc1');
+  });
+});
+
+// ---- platformForBuildArch -------------------------------------------------
+
+describe('platformForBuildArch', () => {
+  test('takes the OS from the architecture of a desktop build', () => {
+    assert.equal(platformForBuildArch('windows', 'x86_64-linux'), 'linux');
+    assert.equal(platformForBuildArch('windows', 'x86_64-linux-gnu'), 'linux');
+    assert.equal(platformForBuildArch('linux', 'x86_64-windows'), 'windows');
+    assert.equal(platformForBuildArch('linux', 'win64'), 'windows');
+    assert.equal(platformForBuildArch('linux', 'arm64-macos'), 'macos');
+  });
+
+  test('keeps the platform when the architecture names no OS', () => {
+    assert.equal(platformForBuildArch('windows', 'x86_64'), 'windows');
+    assert.equal(platformForBuildArch('linux', undefined), 'linux');
+  });
+
+  test('leaves non-desktop platforms alone', () => {
+    assert.equal(platformForBuildArch('hardware', 'x86_64-linux'), 'hardware');
+    assert.equal(platformForBuildArch('android', 'arm64-v8a'), 'android');
   });
 });
 
@@ -341,15 +364,15 @@ describe('filterAssetsWithoutVerification', () => {
     assert.deepEqual(filterAssetsWithoutVerification([splitAsset], verifiedByZipHash), []);
   });
 
-  test('honours DEBUG_APP_IDS.includeEvenWithVerification', () => {
+  test('honours DEBUG_APP_IDS.forceRebuild', () => {
     const asset = makeAsset({ appId: 'com.example', platform: 'linux', version: '1.2.3', hashes: [HASH_A] });
     const verifications = new Map([[HASH_A, [makeVerification({ appId: 'com.example', platform: 'linux', version: '1.2.3' })]]]);
 
-    DEBUG_APP_IDS.includeEvenWithVerification = [{ appId: 'com.example', version: '1.2.3' }];
+    DEBUG_APP_IDS.forceRebuild = [{ appId: 'com.example', version: '1.2.3' }];
     try {
       assert.deepEqual(filterAssetsWithoutVerification([asset], verifications), [asset]);
     } finally {
-      DEBUG_APP_IDS.includeEvenWithVerification = [];
+      DEBUG_APP_IDS.forceRebuild = [];
     }
   });
 
@@ -570,6 +593,13 @@ describe('getScriptsToReproduce', () => {
     const result = getScriptsToReproduce(candidates, 'a', 'linux');
     assert.equal(result.length, 3);
     assert.deepEqual(result.map(r => r.verification.id), ['4', '2', '3']);
+  });
+
+  test('takes an explicit limit, e.g. no limit before signer filtering', () => {
+    const candidates = [1, 2, 3, 4, 5].map(n =>
+      makeCandidate({ appId: 'a', platform: 'android', version: String(n), created_at: n, id: String(n) }));
+    assert.equal(getScriptsToReproduce(candidates, 'a', 'android', Infinity).length, 5);
+    assert.equal(getScriptsToReproduce(candidates, 'a', 'android', 1)[0].verification.id, '5');
   });
 
   test('returns an empty array when no candidate matches', () => {

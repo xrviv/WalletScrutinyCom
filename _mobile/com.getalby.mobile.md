@@ -1,7 +1,6 @@
 ---
-wsId: albyGo
 title: Alby Go
-date: 2025-09-09
+date: 2026-10-30
 authors:
 - danny
 website: https://getalby.com/
@@ -22,10 +21,11 @@ android:
   users: 5000
   appCountry: us
   released: 2024-09-16
-  updated: 2026-06-18
-  version: 2.0.2
-  reviews: 19
-  icon: com.getalby.mobile.png
+  updated: 2026-08-17
+  version: 2.1.0
+  reviews: 24
+  alternativeStores:
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Alby Inc.
@@ -35,10 +35,9 @@ iphone:
   idd: '6471335774'
   appCountry: us
   released: 2024-09-18
-  updated: 2026-01-22
-  version: 2.0.1
-  reviews: 23
-  icon: com.getalby.mobile.jpg
+  updated: 2026-08-20
+  version: 2.1.0
+  reviews: 25
   meta: ok
   verdict: sourceavailable
   developerName: Alby Inc.
@@ -70,7 +69,7 @@ The verdict of **sourceavailable** applies because Alby Go provides genuine wall
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="ln" quote="Instant, low-cost, global payments – sent directly from your phone in a self-custodial way." source="Store" %}
 

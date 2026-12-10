@@ -1,7 +1,6 @@
 ---
-wsId: tapProtocolWallet
 title: TAP Protocol Wallet
-date: 2026-05-02
+date: 2026-10-30
 authors:
 - danny
 website: https://tap-protocol.com
@@ -14,9 +13,8 @@ android:
   users: 1000
   appCountry: us
   released: 2025-07-24
-  updated: 2026-01-19
-  version: 1.0.29
-  icon: com.tapwalletmobile.png
+  updated: 2026-08-18
+  version: 1.0.32
   meta: ok
   verdict: nosource
   developerName: Trac Systems
@@ -25,10 +23,9 @@ iphone:
   idd: '6748963003'
   appCountry: us
   released: 2025-08-05
-  updated: 2026-01-20
-  version: 1.0.7
-  reviews: 7
-  icon: com.tap-protocol.tapwallet.jpg
+  updated: 2026-08-20
+  version: 1.0.10
+  reviews: 8
   meta: ok
   verdict: nosource
   developerName: Trac Systems UG (haftungsbeschrankt)
@@ -55,4 +52,4 @@ This app is **not source-available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

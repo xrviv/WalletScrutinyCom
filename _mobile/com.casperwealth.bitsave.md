@@ -1,7 +1,6 @@
 ---
-wsId: bitsaveBitcoin
 title: 'BitSave: Bitcoin & Crypto SIP'
-date: 2026-01-16
+date: 2026-10-30
 authors:
 - danny
 website: https://bitsave.club/
@@ -18,9 +17,8 @@ android:
   users: 10000
   appCountry: us
   released: 2024-04-01
-  updated: 2026-05-21
-  version: 1.29.1
-  icon: com.casperwealth.bitsave.jpg
+  updated: 2026-08-27
+  version: 1.30.1
   meta: ok
   verdict: custodial
   developerName: Casper Wealth
@@ -29,10 +27,9 @@ iphone:
   idd: '6446794637'
   appCountry: us
   released: 2023-04-13
-  updated: 2026-02-16
-  version: 1.28.0
+  updated: 2026-08-27
+  version: 1.30.1
   reviews: 0
-  icon: com.casperwealth.bitsaveios.jpg
   meta: ok
   verdict: custodial
   developerName: Casper Wealth Holdings Limited
@@ -55,4 +52,4 @@ BitSave [states](https://www.bitsave.club/post/bitsave-partners-up-with-liminal-
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

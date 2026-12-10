@@ -1,13 +1,5 @@
-import {
-  assetRegistrationKind,
-  assetBundleRegistrationKind,
-} from './nostr-constants.mjs';
-
-export const assetRegistrationKinds = [assetRegistrationKind, assetBundleRegistrationKind];
-
-export function isAssetRegistrationKind(kind) {
-  return assetRegistrationKinds.includes(kind);
-}
+import { createHash } from 'crypto';
+import { assetBundleRegistrationKind } from './nostr-constants.mjs';
 
 export function isAssetBundleRegistrationKind(kind) {
   return kind === assetBundleRegistrationKind;
@@ -82,6 +74,25 @@ export function getAssetBundleDedupKey(asset) {
   return `bundle:${hashes.join(':')}`;
 }
 
+/**
+ * Key identifying the exact set of files a build attempt was made for: the
+ * file hash for a single-file asset, or the sha256 of the sorted file hashes
+ * (comma-joined) when the asset has several files, e.g. split APKs. Two
+ * registrations of the same version with different split sets get different
+ * keys, so a failed attempt on one does not block the other.
+ * @returns {string|null}
+ */
+export function getAssetAttemptKey(asset) {
+  const hashes = getAssetFileEntries(asset).map(entry => entry.hash).sort();
+  if (hashes.length === 0) {
+    return null;
+  }
+  if (hashes.length === 1) {
+    return hashes[0];
+  }
+  return createHash('sha256').update(hashes.join(',')).digest('hex');
+}
+
 export function getLegacyAssetLookupHash(asset) {
   const hashes = asset.tags
     .filter(tag => tag[0] === 'x')
@@ -91,14 +102,6 @@ export function getLegacyAssetLookupHash(asset) {
     return null;
   }
   return hashes.length > 1 ? hashes[1] : hashes[0];
-}
-
-export function getAssetIndexHashes(asset) {
-  if (asset.kind === assetBundleRegistrationKind) {
-    return getAssetFileEntries(asset).map(entry => entry.hash);
-  }
-  const lookup = getLegacyAssetLookupHash(asset);
-  return lookup ? [lookup] : [];
 }
 
 export function bundleHasFullVerification(asset, verificationsMap) {

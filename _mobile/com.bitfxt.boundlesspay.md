@@ -1,7 +1,6 @@
 ---
-wsId: boundlessPay
 title: 'BoundlessPay: Buy& Sell Crypto'
-date: 2023-03-29
+date: 2026-10-30
 authors:
 - danny
 website: https://boundlesspay.com
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/com.boundless.boundlesspay/
 android:
   appId: com.bitfxt.boundlesspay
-  users: 10000
+  users: 50000
   appCountry: us
   released: 2021-09-19
-  updated: 2026-03-02
-  version: 2.5.6
-  reviews: 15
-  icon: com.bitfxt.boundlesspay.png
+  updated: 2026-07-07
+  version: 2.6.7
+  reviews: 14
   meta: ok
   verdict: custodial
   developerName: Boundless Nexus
@@ -29,10 +27,9 @@ iphone:
   idd: '1598547096'
   appCountry: ng
   released: 2021-12-28
-  updated: 2026-03-04
-  version: 2.3.9
+  updated: 2026-07-07
+  version: 2.4.2
   reviews: 73
-  icon: com.boundless.boundlesspay.jpg
   meta: ok
   verdict: custodial
   developerName: BOUNDLESS NEXUS LIMITED
@@ -69,4 +66,4 @@ As the provider itself mentioned, this is a custodial service.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

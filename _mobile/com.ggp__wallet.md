@@ -1,7 +1,6 @@
 ---
-wsId: ggpWallet
 title: GGP Wallet
-date: 2025-11-18
+date: 2026-10-30
 authors:
 - danny
 website: https://ggp.gg/
@@ -24,7 +23,6 @@ android:
   updated: 2026-06-09
   version: 1.5.9
   reviews: 16
-  icon: com.ggp__wallet.jpg
   meta: ok
   verdict: nosource
   developerName: Planet 9 Group Corporation
@@ -35,8 +33,7 @@ iphone:
   released: 2024-11-10
   updated: 2026-06-11
   version: 1.5.6
-  reviews: 9
-  icon: wallet.ggp.jpg
+  reviews: 10
   meta: ok
   verdict: nosource
   developerName: Planet 9 Corp.
@@ -77,7 +74,7 @@ This app is **not source-available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="buyWithCC" quote="Purchase crypto with Visa, Mastercard, or local payment providers. GGP Wallet integrates six fiat on-ramp services (MoonPay, Simplex, Banxa, and more), supporting multiple currencies, including USD, EUR, GBP, and others." source="Store" %}
 

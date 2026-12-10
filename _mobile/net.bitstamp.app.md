@@ -1,7 +1,6 @@
 ---
-wsId: Bitstamp
 title: 'Bitstamp by Robinhood: Buy BTC'
-date: 2020-05-29
+date: 2026-10-30
 authors:
 - leo
 website: https://www.bitstamp.net
@@ -21,10 +20,9 @@ android:
   users: 500000
   appCountry: us
   released: 2019-01-29
-  updated: 2026-06-08
-  version: 4.17.1
-  reviews: 677
-  icon: net.bitstamp.app.png
+  updated: 2026-09-24
+  version: 4.18.1
+  reviews: 678
   meta: ok
   verdict: custodial
   developerName: Bitstamp
@@ -33,15 +31,16 @@ iphone:
   idd: 1406825640
   appCountry: us
   released: 2019-01-30
-  updated: 2026-06-09
-  version: '4.17'
-  reviews: 7448
-  icon: net.bitstamp.jpg
+  updated: 2026-09-24
+  version: '4.18'
+  reviews: 7478
   meta: ok
   verdict: custodial
   developerName: Bitstamp Ltd.
 
 ---
+
+**Update 2026-10-30:** Robinhood [completed its acquisition of Bitstamp](https://www.coindesk.com/business/2025/06/03/robinhood-completes-200m-acquisition-of-crypto-exchange-bitstamp) in June 2025, and both apps are now called "Bitstamp by Robinhood".
 
 ## Android
 

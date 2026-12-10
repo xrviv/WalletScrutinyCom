@@ -17,11 +17,10 @@ shop:
 country: UK
 price: 59.99 GBP
 repository: 
-icon: bluenio.niocard.png
 bugbounty: 
 meta: ok
 verdict: vapor
-date: 2022-05-10
+date: 2026-10-30
 signer: 
 twitter: bluenio
 social: 

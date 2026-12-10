@@ -1,14 +1,13 @@
 ---
 title: Coldcard Q
 appId: coldcardQ1
-bitcoinOrgId: coldcardq
 authors:
 - danny
 - keraliss
 released: 2024-02-08
 discontinued: 
-updated: 2026-03-05
-version: 1.4.0Q
+updated: 2026-09-30
+version: 1.5.3Q
 binaries: https://coldcard.com/downloads/
 dimensions:
 - 120
@@ -22,11 +21,10 @@ shop: https://store.coinkite.com/store/cc-q1
 country: CA
 price: 239.99USD
 repository: https://github.com/Coldcard/firmware
-icon: coldcardQ1.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-09-26
+date: 2026-10-30
 signer: d840fa4e83ebc7b0f961f30f68d795bed61271e2314dda4ab0eb0b8bfe7192f4
 twitter: COLDCARDwallet
 social:
@@ -43,6 +41,10 @@ features:
 - secEl
 
 ---
+
+<div class="alertBox"><div>
+⚠️ Warning (2026-08-02): Seeds generated on this device with firmware before 1.5.0Q (Edge 6.6.0QX) have as little as ~72 bits of entropy instead of the intended 128 and may be predictable. Updating the firmware does not repair a seed that was already created — Coinkite advises updating, generating a new seed on the fixed firmware, and moving any funds to it. Seeds are not affected by this issue alone only if at least 50 fair, independent, private dice rolls were added when the seed was created, those rolls were never recorded or otherwise exposed, and the seed words used are the ones shown after adding them. You must roll physical dice yourself and enter each result — the device does not generate the rolls for you. See <a href="https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/">Coinkite's security advisory</a> and the <a href="https://coldcard.com/docs/upgrade/">official firmware update instructions</a>.
+</div> </div>
 
 ## Product Description 
 

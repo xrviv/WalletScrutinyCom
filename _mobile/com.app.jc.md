@@ -1,7 +1,6 @@
 ---
-wsId: juCom
 title: 'Ju.com : Buy BTC, DeFi & Web3'
-date: 2025-11-12
+date: 2026-10-30
 authors:
 - danny
 twitter: Jucom_Official
@@ -13,11 +12,10 @@ android:
   users: 100000
   appCountry: us
   released: 2025-01-13
-  updated: 2026-06-04
-  version: 3.3.17
+  updated: 2026-07-22
+  version: 3.3.18
   reviews: 12
-  icon: com.app.jc.png
-  meta: ok
+  meta: removed
   verdict: custodial
   developerName: RONKB
 iphone:
@@ -25,10 +23,9 @@ iphone:
   idd: '6748295209'
   appCountry: us
   released: 2025-08-06
-  updated: 2026-06-10
-  version: 3.3.17
-  reviews: 28
-  icon: io.jubit.pro.jpg
+  updated: 2026-07-29
+  version: 3.3.20
+  reviews: 29
   meta: ok
   verdict: custodial
   developerName: JuCoin Pro INC
@@ -53,4 +50,4 @@ This is a **custodial service**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

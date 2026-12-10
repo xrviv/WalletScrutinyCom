@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2022-07-20
 discontinued: 
-updated: 2026-04-17
-version: 14
+updated: 2026-08-01
+version: 15
 binaries: https://github.com/wizardsardine/liana/releases
 provider: Wizardsardine
 providerWebsite: 
 website: https://wizardsardine.com/liana
 repository: https://github.com/wizardsardine/liana
-icon: liana.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-11-07
+date: 2026-10-30
 twitter: Wizardsardine
 social:
 - https://discord.com/invite/mfu7TFbVFY

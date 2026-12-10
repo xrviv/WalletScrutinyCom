@@ -1,7 +1,6 @@
 ---
-wsId: rumbleWallet
 title: 'Rumble Wallet: Buy Crypto, BTC'
-date: 2026-01-12
+date: 2026-10-30
 authors:
 - danny
 website: https://wallet.rumble.com
@@ -17,13 +16,12 @@ redirect_from:
 - /iphone/com.rumble.wallet/
 android:
   appId: com.rumble.rumblewallet
-  users: 10000
+  users: 50000
   appCountry: us
   released: 2026-01-19
-  updated: 2026-05-29
-  version: 2.3.0
-  reviews: 16
-  icon: com.rumble.rumblewallet.png
+  updated: 2026-09-14
+  version: 2.8.0
+  reviews: 47
   meta: ok
   verdict: nosource
   developerName: Rumble Inc
@@ -32,10 +30,9 @@ iphone:
   idd: '6748149951'
   appCountry: us
   released: 2025-12-15
-  updated: 2026-06-01
-  version: 2.3.0
-  reviews: 48
-  icon: com.rumble.wallet.jpg
+  updated: 2026-09-15
+  version: 2.7.0
+  reviews: 225
   meta: ok
   verdict: nosource
   developerName: Rumble Inc.
@@ -68,7 +65,7 @@ This app is **not source available**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.
 
 {% include featureEvidence.html feature="hd" quote="Restore access to your crypto wallet and cryptocurrency assets with a 12-word seed phrase. You control your account, no middlemen." source="Store" %}
 

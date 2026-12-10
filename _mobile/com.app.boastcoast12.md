@@ -1,6 +1,6 @@
 ---
 title: BoastCoast
-date: 2026-02-02
+date: 2026-10-30
 website: https://boastcoast.com
 redirect_from:
 - /android/com.app.boastcoast12/
@@ -12,8 +12,7 @@ android:
   updated: 2022-05-31
   version: '1.0'
   reviews: 2
-  icon: com.app.boastcoast12.png
-  meta: obsolete
+  meta: removed
   verdict: wip
   developerName: BoastCoast.com
 

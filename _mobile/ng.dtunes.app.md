@@ -1,10 +1,9 @@
 ---
-wsId: dtunesCrypto
-title: Dtunes – Sell Crypto to Naira
-date: 2026-01-23
+title: Swapto ( Formerly Dtunes)
+date: 2026-10-30
 authors:
 - danny
-website: https://dtunes.ng
+website: https://useswapto.com
 social:
 - https://www.facebook.com/DtunesApp
 redirect_from:
@@ -15,22 +14,20 @@ android:
   users: 50000
   appCountry: us
   released: 2021-12-29
-  updated: 2026-04-28
-  version: 3.0.1
+  updated: 2026-09-09
+  version: 3.0.9
   reviews: 36
-  icon: ng.dtunes.app.png
   meta: ok
   verdict: nosendreceive
-  developerName: Dtunes NG
+  developerName: Swapto Inc
 iphone:
   appId: ng.dtunes.app
   idd: '1603827120'
   appCountry: ng
   released: 2022-08-02
-  updated: 2026-04-30
-  version: 3.0.1
-  reviews: 505
-  icon: ng.dtunes.app.jpg
+  updated: 2026-09-10
+  version: 3.0.9
+  reviews: 484
   meta: ok
   verdict: nosendreceive
   developerName: Crand Technologies LLC
@@ -57,4 +54,4 @@ We [tested](https://x.com/BitcoinWalletz/status/2014614160647299564) the app, an
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

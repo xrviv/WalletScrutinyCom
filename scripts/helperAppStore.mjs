@@ -1,7 +1,7 @@
 import { app } from '@perttu/app-store-scraper';
 import fs from 'fs/promises';
 import path from 'path';
-import helper from './helper.mjs';
+import helper, { Semaphore } from './helper.mjs';
 import {
   MOBILE_DIR,
   loadMobileFromFile,
@@ -11,8 +11,8 @@ import {
   metaUpdateContext,
   resolveIphoneFilenames,
   findMobileFileByIphoneAppId,
+  applyStoreWebsite,
 } from './mobileWalletStore.mjs';
-import { Semaphore } from 'async-mutex';
 
 process.env.TZ = 'UTC'; // fix timezone issues
 
@@ -24,9 +24,9 @@ const stats = {
 };
 
 const category = 'iphone';
-const headers = ('wsId title altTitle authors appId bitcoinOrgId appCountry idd released ' +
+const headers = ('title altTitle authors appId bitcoinOrgId appCountry idd released ' +
                 'updated version reviews website repository ' +
-                'icon bugbounty meta verdict signer ' +
+                'bugbounty meta verdict signer ' +
                 'twitter social features developerName').split(' ');
 
 async function refreshAll (ids, markRemoved) {
@@ -74,10 +74,7 @@ function refreshFile (fileName, content, markRemoved) {
         }
         const iconKey = appId || slug;
         const iconPath = `images/wIcons/iphone/${iconKey}`;
-        helper.downloadImageFile(`${appData.icon}`, iconPath, iconExtension => {
-          if (iconExtension && appId) {
-            iphone.icon = `${appId}.${iconExtension}`;
-          }
+        helper.downloadImageFile(`${appData.icon}`, iconPath, () => {
           stats.updated++;
           writeMobileFile(filePath, mobile, body);
           stats.remaining--;
@@ -125,9 +122,7 @@ function updateFromApp (iphone, app, mobile, storeCountry) {
     : new Date(app.updated);
   iphone.released = iphone.released || app.released || null;
   iphone.reviews = app.reviews;
-  if (app.developerWebsite && !mobile.android?.appId) {
-    mobile.website = app.developerWebsite;
-  }
+  applyStoreWebsite(mobile, 'iphone', app.developerWebsite);
   const metaCtx = metaUpdateContext(mobile, 'iphone');
   metaCtx.date = metaCtx.date || new Date();
   iphone.developerName = app.developer || iphone.developerName || 'Unknown Developer(s)';
@@ -152,11 +147,6 @@ function add (newIdds, options = {}) {
       if (loaded.mobile.iphone) {
         console.error(`Error: ${targetFile} already has an iphone block. Aborting --merge-into.`);
         return;
-      }
-      if (!loaded.mobile.redirect_from) loaded.mobile.redirect_from = [];
-      const redirectEntry = `/iphone/${appId}/`;
-      if (!loaded.mobile.redirect_from.includes(redirectEntry)) {
-        loaded.mobile.redirect_from.push(redirectEntry);
       }
       loaded.mobile.iphone = iphone;
       refreshFile(targetFile, loaded);

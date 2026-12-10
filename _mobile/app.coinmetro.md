@@ -1,7 +1,6 @@
 ---
-wsId: coinmetro
 title: 'Coinmetro: Buy BTC ETH SOL XRP'
-date: 2021-10-04
+date: 2026-10-30
 authors:
 - danny
 website: https://coinmetro.com/
@@ -18,10 +17,9 @@ android:
   users: 100000
   appCountry: us
   released: 2017-12-10
-  updated: 2026-05-19
-  version: 5.55.9
+  updated: 2026-09-07
+  version: 5.55.25
   reviews: 90
-  icon: app.coinmetro.png
   meta: ok
   verdict: custodial
   developerName: Coinmetro OU
@@ -30,15 +28,18 @@ iphone:
   idd: '1397585225'
   appCountry: us
   released: 2018-07-25
-  updated: 2026-05-20
-  version: 5.55.9
-  reviews: 367
-  icon: app.coinmetro.jpg
+  updated: 2026-09-08
+  version: 5.55.25
+  reviews: 370
   meta: ok
   verdict: custodial
   developerName: CoinMetro OU
 
 ---
+
+**⚠️ Warning:** Coinmetro OÜ [suspended registrations, deposits, withdrawals and trading on June 22, 2026](https://www.coinmetro.com/blog/announcement-onboarding-depositing-and-withdrawals) and applied for reorganisation in an Estonian court. Balances remain frozen.
+
+**Update 2026-10-30:** Both apps use the same frozen Coinmetro accounts. Its [reorganization hub](https://www.coinmetro.com/reorganization-status-and-information) said on September 25, 2026 that "deposits, withdrawals, trading and onboarding are still paused, and balances are still frozen".
 
 ## Android
 
@@ -85,4 +86,4 @@ Coinmetro is a **custodial** service and **not verifiable**
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

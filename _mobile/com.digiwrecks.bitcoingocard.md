@@ -1,6 +1,6 @@
 ---
 title: VR-BitcoinGoCard
-date: 2024-08-25
+date: 2026-10-30
 redirect_from:
 - /android/com.digiwrecks.bitcoingocard/
 android:
@@ -8,9 +8,8 @@ android:
   users: 100
   appCountry: us
   released: 2022-02-01
-  updated: 2025-07-29
-  version: 1.1.7
-  icon: com.digiwrecks.bitcoingocard.png
+  updated: 2026-08-15
+  version: 1.1.9
   meta: fewusers
   verdict: wip
   developerName: Die SW-Factory GmbH

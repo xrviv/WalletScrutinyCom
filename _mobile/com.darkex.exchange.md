@@ -1,7 +1,6 @@
 ---
-wsId: darkexExchange
 title: Darkex Crypto & Exchange
-date: 2025-11-14
+date: 2026-10-30
 authors:
 - danny
 website: https://darkex.com
@@ -13,9 +12,8 @@ android:
   appId: com.darkex.exchange
   users: 100000
   appCountry: us
-  updated: 2026-02-06
-  version: 7.0.0
-  icon: com.darkex.exchange.png
+  updated: 2026-06-26
+  version: 7.1.2
   meta: ok
   verdict: custodial
   developerName: DarkEx
@@ -24,10 +22,9 @@ iphone:
   idd: '6648790101'
   appCountry: al
   released: 2025-01-09
-  updated: 2026-06-06
-  version: 7.1.0
+  updated: 2026-06-30
+  version: 7.1.2
   reviews: 13
-  icon: com.darkex.darkex.jpg
   meta: ok
   verdict: custodial
   developerName: Darkex Exchange LLC
@@ -56,4 +53,4 @@ This is a centralized and **custodial** exchange.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -1,0 +1,395 @@
+#!/usr/bin/env bash
+# ws-buildlock: the exact dependency versions a reproducible build used.
+#
+# ws-depcheck.sh reads the lockfiles the checkout declares, before the build.
+# This step runs after the build and records what the build actually fetched:
+# for a verified build that is the most relevant list to check (Leo,
+# 2026-10-26), and for a project without lockfiles the only one there is.
+#
+#   gradle  every artifact in the Gradle module cache the build filled
+#           (caches/modules-2/files-2.1/<group>/<artifact>/<version>/<sha1>/<file>),
+#           with its sha256
+#   npm     one row per JavaScript package (issue 1045), from the list the
+#           package manager keeps of what it installed where there is one:
+#           npm's node_modules/.package-lock.json, Yarn 2+'s
+#           node_modules/.yarn-state.yml (hashes from yarn.lock), pnpm's
+#           node_modules/.pnpm/lock.yaml less what .modules.yaml skipped.
+#           Yarn 1 and bun keep no such list, so their rows come from
+#           yarn.lock and bun.lock as the build left them, and may name more
+#           than was installed. Each row says which file it came from.
+#   pub     pubspec.lock files as `pub get` left them
+#   cargo   Cargo.lock files as the build left them
+#   committed  every compiled file checked into the checkout (.so, .a, .jar,
+#           .aar, .dll, ...), with its sha256: no lockfile lists those, and
+#           leaving something out of the lockfile must not hide it (Leo,
+#           2026-10-26)
+#
+# The cache must belong to this build alone: a cache shared with other builds
+# lists their artifacts too. Mount a fresh directory as the container's
+# GRADLE_USER_HOME (see scripts/rb/README.md).
+#
+# The file says which build it belongs to (schema 2): the app, version and
+# platform from the flags, and the commit from --commit (or else --src). The dependency checker
+# and the verification form use a file only when all three flags were given.
+#
+# It reads files only and never changes the verdict; it exits 0 unless invoked wrongly.
+#
+# Usage: ws-buildlock.sh --out <dir> [--gradle-home <dir>]... [--src <checkout>]
+#                        [--app-id <id>] [--version <version>] [--platform <platform>] [--commit <sha>]
+#                        [--yaml <COMPARISON_RESULTS.yaml>]
+#   --out          where build-lock.json and the copied lockfiles are written; an
+#                  old build-lock.json there is removed first
+#   --gradle-home  a GRADLE_USER_HOME the build used (repeatable)
+#   --src          the checkout after the build, for the JavaScript, pub and cargo
+#                  lockfiles and the committed binaries (needs its .git)
+#   --app-id       the app ID, as in the verification's `i` tag
+#   --version      the version, as in the verification's `version` tag
+#   --platform     the platform, as in the verification's `platform` tag (android)
+#   --commit       the full 40-hex commit the build was made from, for builds that
+#                  clone inside the container; without it, the HEAD of --src
+#   --yaml         COMPARISON_RESULTS.yaml to append a `build_lock:` block to (optional)
+set -u
+
+export WS_BUILDLOCK_VERSION="0.4.0"
+
+OUT="" SRC="" YAML="" APP_ID="" APP_VERSION="" PLATFORM="" COMMIT_FLAG=""
+GRADLE_HOMES=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) OUT="${2:-}"; shift 2 ;;
+    --src) SRC="${2:-}"; shift 2 ;;
+    --yaml) YAML="${2:-}"; shift 2 ;;
+    --app-id) APP_ID="${2:-}"; shift 2 ;;
+    --version) APP_VERSION="${2:-}"; shift 2 ;;
+    --platform) PLATFORM="${2:-}"; shift 2 ;;
+    --commit) COMMIT_FLAG="${2:-}"; shift 2 ;;
+    --gradle-home) GRADLE_HOMES+=("${2:-}"); shift 2 ;;
+    *) echo "ws-buildlock: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+if [ -z "$OUT" ] || { [ ${#GRADLE_HOMES[@]} -eq 0 ] && [ -z "$SRC" ]; }; then
+  echo "Usage: ws-buildlock.sh --out <dir> [--gradle-home <dir>]... [--src <checkout>] [--app-id <id>] [--version <version>] [--platform <platform>] [--commit <sha>] [--yaml <file>]" >&2
+  exit 2
+fi
+# A previous run's file must not survive this one: uploaded by mistake, it
+# would describe another build.
+rm -f "$OUT/build-lock.json"
+mkdir -p "$OUT/lockfiles" || exit 2
+
+json_str() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
+# a string, or null when empty
+json_opt() { if [ -n "$1" ]; then json_str "$1"; else printf 'null'; fi; }
+
+MISSING=()
+[ -n "$APP_ID" ] || MISSING+=(--app-id)
+[ -n "$APP_VERSION" ] || MISSING+=(--version)
+[ -n "$PLATFORM" ] || MISSING+=(--platform)
+SRC_COMMIT=""
+if [ -n "$SRC" ]; then
+  SRC_COMMIT=$(git -C "$SRC" rev-parse HEAD 2>/dev/null) || SRC_COMMIT=""
+fi
+# --commit names the build when the checkout it came from is gone (a clone
+# inside the container); a tag or a short sha would not tie the file to it.
+COMMIT="$SRC_COMMIT"
+if [ -n "$COMMIT_FLAG" ]; then
+  if [[ "$COMMIT_FLAG" =~ ^[0-9a-fA-F]{40}$ ]]; then
+    COMMIT=$(printf '%s' "$COMMIT_FLAG" | tr 'A-F' 'a-f')
+    if [ -n "$SRC_COMMIT" ] && [ "$SRC_COMMIT" != "$COMMIT" ]; then
+      echo "[WARN] ws-buildlock: --commit $COMMIT differs from the HEAD of --src ($SRC_COMMIT); the file names --commit"
+    fi
+  else
+    COMMIT=""
+    echo "[WARN] ws-buildlock: --commit $COMMIT_FLAG is not a full 40-hex commit; the file names no commit"
+  fi
+fi
+
+ENTRIES="$OUT/.entries"
+: > "$ENTRIES"
+gradle_count=0
+for home in "${GRADLE_HOMES[@]}"; do
+  cache="$home/caches/modules-2/files-2.1"
+  [ -d "$cache" ] || { echo "[WARN] ws-buildlock: no Gradle module cache in $home"; continue; }
+  # <group>/<artifact>/<version>/<sha1>/<file>, relative to the cache
+  while IFS= read -r rel; do
+    IFS=/ read -r group artifact version sha1 file <<< "$rel"
+    sha256=$(sha256sum "$cache/$rel" | cut -d' ' -f1)
+    printf '{"ecosystem":"gradle","name":%s,"version":%s,"file":%s,"sha1":%s,"sha256":"%s"}\n' \
+      "$(json_str "$group:$artifact")" "$(json_str "$version")" "$(json_str "$file")" "$(json_str "$sha1")" "$sha256" >> "$ENTRIES"
+    gradle_count=$((gradle_count + 1))
+  done < <(cd "$cache" && find . -mindepth 5 -maxdepth 5 -type f | sed 's|^\./||' | LC_ALL=C sort)
+done
+
+# The awk programs below write one JSON line per JavaScript package: name,
+# version, what the file says it was resolved from (a URL, a yarn berry
+# locator, a git reference, or empty) and its integrity hash (yarn berry: its
+# checksum). Plain POSIX awk, so they run in any build image. The files are
+# all generated by their tool, one entry per line or block. FROM is the
+# row's source file; a name and version are listed once per file, and once
+# more per source (src) for a package that is not the registry's.
+AWK_ROW='
+function clean(s) { gsub(/["\\]/, "", s); return s }
+# NAME and REST of "name@rest"; a scoped name starts with @
+function split_spec(spec,   i) {
+  if (substr(spec, 1, 1) == "@") { i = index(substr(spec, 2), "@"); if (i) i++ } else i = index(spec, "@")
+  if (!i) { NAME = spec; REST = ""; return }
+  NAME = substr(spec, 1, i - 1); REST = substr(spec, i + 1)
+}
+function row(name, version, resolved, integrity, src,   k) {
+  k = name "@" version (src == "" ? "" : "@" src)
+  if (name == "" || version == "" || (k in seen)) return
+  seen[k] = 1
+  printf "{\"ecosystem\":\"npm\",\"name\":\"%s\",\"version\":\"%s\",\"resolved\":\"%s\",\"integrity\":\"%s\",\"from\":\"%s\"}\n", \
+    clean(name), clean(version), clean(resolved), clean(integrity), clean(FROM)
+}
+# the value of a `"key": "value",`, `key: value` or (Yarn 1) `key "value"` line
+function value(line) { sub(/^[ \t]*"?[A-Za-z]+"?:?[ \t]+/, "", line); sub(/,$/, "", line); gsub(/^"|"$/, "", line); return line }
+'
+# npm: node_modules/.package-lock.json, the "packages" map, 2-space indent.
+# A key is the install path; a "name" field means an alias. Links are workspaces.
+AWK_NPM='
+function flush() {
+  if (path ~ /(^|\/)node_modules\// && !link) {
+    n = name; if (n == "") { n = path; sub(/^.*node_modules\//, "", n) }
+    row(n, version, resolved, integrity)
+  }
+  path = ""; name = ""; version = ""; resolved = ""; integrity = ""; link = 0
+}
+/^  "packages": \{/ { inpk = 1; next }
+inpk && /^  \}/ { flush(); inpk = 0; next }
+inpk && /^    "[^"]*": \{/ { flush(); path = $0; sub(/^    "/, "", path); sub(/": \{.*$/, "", path); next }
+inpk && /^    \}/ { flush(); next }
+inpk && /^      "version": / { version = value($0) }
+inpk && /^      "resolved": / { resolved = value($0) }
+inpk && /^      "integrity": / { integrity = value($0) }
+inpk && /^      "name": / { name = value($0) }
+inpk && /^      "link": true/ { link = 1 }
+'
+# yarn.lock, Yarn 1 or berry: an entry starts with an unindented "spec, spec:"
+# line. Berry names the package in resolution:, which also tells workspaces apart.
+AWK_YARN='
+function flush(   spec) {
+  if (head != "") {
+    if (resolution != "") { split_spec(resolution); if (REST !~ /^(workspace|link|portal):/) row(NAME, version, resolution, integrity) }
+    else if (head != "__metadata") { spec = head; sub(/,.*/, "", spec); gsub(/"/, "", spec); split_spec(spec); row(NAME, version, resolved, integrity) }
+  }
+  head = ""; version = ""; resolved = ""; resolution = ""; integrity = ""
+}
+/^[^# \t].*:[ \t]*$/ { flush(); head = $0; sub(/:[ \t]*$/, "", head); next }
+/^  version:? / { version = value($0) }
+/^  resolved / { resolved = value($0) }
+/^  resolution: / { resolution = value($0) }
+/^  (integrity|checksum):? / { integrity = value($0) }
+END { flush() }
+'
+# Yarn 2+ with node_modules: yarn.lock first (locator -> version, checksum),
+# then node_modules/.yarn-state.yml, one unindented "locator": key per package installed.
+AWK_YARN_STATE='
+function flush() { if (loc != "") { ver[loc] = version; sum[loc] = integrity }; loc = ""; version = ""; integrity = "" }
+FILENAME == ARGV[1] && /^[^# \t].*:[ \t]*$/ { flush(); next }
+FILENAME == ARGV[1] && /^  version: / { version = value($0); next }
+FILENAME == ARGV[1] && /^  resolution: / { loc = value($0); next }
+FILENAME == ARGV[1] && /^  checksum: / { integrity = value($0); next }
+FILENAME == ARGV[1] { next }
+!started { flush(); started = 1 }
+/^[^# \t_].*:[ \t]*$/ {
+  l = $0; sub(/:[ \t]*$/, "", l); gsub(/"/, "", l)
+  # a package with peer dependencies is installed as name@virtual:<hash>#<its locator in yarn.lock>
+  sub(/@virtual:[^#]*#/, "@", l)
+  split_spec(l)
+  if (REST ~ /^(workspace|link|portal):/) next
+  v = (l in ver) ? ver[l] : REST; sub(/^npm:/, "", v)
+  row(NAME, v, l, sum[l])
+}
+'
+# pnpm: .modules.yaml first (its "skipped" list, JSON or YAML), then a lockfile
+# (node_modules/.pnpm/lock.yaml, or pnpm-lock.yaml): "packages:" keys are
+# name@version (pnpm 7 and older: /name/version), with a resolution:
+# {integrity: ..., tarball: ...} line. A package from git or a tarball URL has
+# the URL in its key and its real name and version on name: and version: lines.
+AWK_PNPM='
+function flush() {
+  if (key != "" && !(key in skipped)) {
+    if (tarball != "") res = tarball; else if (repo != "") res = "git+" repo "#" commit; else res = ""
+    split_spec(key); if (pname != "") NAME = pname; if (pver != "") REST = pver
+    # a fork can claim the name and version of the registry package beside it
+    # (VerusCoin/bitcoin-ops and bitcoin-ops, both 1.4.1): each keeps its row
+    row(NAME, REST, res, integrity, (pname != "" || pver != "") ? res : "")
+  }
+  key = ""; integrity = ""; tarball = ""; repo = ""; commit = ""; pname = ""; pver = ""
+}
+function field(line, k,   v) {
+  if (!match(line, k ": [^,}]*")) return ""
+  v = substr(line, RSTART + length(k) + 2, RLENGTH - length(k) - 2); gsub("^[ \"" Q "]+|[ \"" Q "]+$", "", v); return v
+}
+FILENAME == ARGV[1] && /^[ \t]*"?skipped"?:/ { inskip = 1; s = $0; sub(/^[^:]*:/, "", s) }
+FILENAME == ARGV[1] && !/^[ \t]*"?skipped"?:/ { if (inskip && $0 ~ /^[^ \t-]/) inskip = 0; s = $0 }
+FILENAME == ARGV[1] && inskip {
+  if ($0 ~ /\]/) inskip = 0
+  sub(/^[ \t]*-[ \t]+/, "", s); gsub("[][\", \t" Q "]", "", s)
+  if (s != "") skipped[s] = 1
+}
+FILENAME == ARGV[1] { next }
+/^packages:/ { inp = 1; next }
+/^[^ ]/ { flush(); inp = 0; next }
+inp && /^  [^ ].*:[ \t]*$/ {
+  flush(); key = $0; sub(/^  /, "", key); sub(/:[ \t]*$/, "", key); gsub(Q, "", key); sub(/^\//, "", key)
+  # pnpm 7 and older: name/version, peers after an underscore (/@babel/core/7.20.0_react@18.2.0)
+  if (match(key, /^(@[^\/@]+\/)?[^\/@]+\//) && substr(key, RLENGTH + 1) ~ /^[0-9]/) {
+    v = substr(key, RLENGTH + 1); sub(/_.*$/, "", v); key = substr(key, 1, RLENGTH - 1) "@" v
+  }
+  sub(/\(.*$/, "", key); next
+}
+inp && /^    resolution: / { integrity = field($0, "integrity"); tarball = field($0, "tarball"); repo = field($0, "repo"); commit = field($0, "commit") }
+inp && /^    name: / { pname = value($0); gsub(Q, "", pname) }
+inp && /^    version: / { pver = value($0); gsub(Q, "", pver) }
+END { flush() }
+'
+# bun.lock: JSON with trailing commas, one package per line under "packages":
+# "key": ["name@version", <registry or meta>, ..., "sha512-..."].
+AWK_BUN='
+/^  "packages": \{/ { inp = 1; next }
+inp && /^  \}/ { inp = 0; next }
+inp && /^    "[^"]*": \[/ {
+  l = $0; sub(/^    "[^"]*": \[[ ]*"/, "", l); spec = l; sub(/".*$/, "", spec)
+  integrity = ""; rest = l
+  while (match(rest, /"sha(1|256|384|512)-[A-Za-z0-9+\/=]*"/)) { integrity = substr(rest, RSTART + 1, RLENGTH - 2); rest = substr(rest, RSTART + RLENGTH) }
+  split_spec(spec)
+  if (REST ~ /^(workspace|link):/) next
+  row(NAME, REST, (REST ~ /:/ ? REST : ""), integrity)
+}
+'
+# rows of one file into $ENTRIES; $1 = the program, then its input files, $FROM_REL set
+npm_rows() {
+  local prog="$1"; shift
+  LC_ALL=C awk -v FROM="$FROM_REL" -v Q="'" "$AWK_ROW$prog" "$@" >> "$ENTRIES" 2>/dev/null \
+    || echo "[WARN] ws-buildlock: could not read $FROM_REL"
+}
+# is a lockfile after the build the one the checkout commits: true, false, or
+# null when git does not know it (not committed, or not a git checkout)
+same_as_committed() {
+  git -C "$SRC" ls-files --error-unmatch -- "$1" >/dev/null 2>&1 || { printf 'null'; return; }
+  if git -C "$SRC" diff --quiet HEAD -- "$1" 2>/dev/null; then printf 'true'; else printf 'false'; fi
+}
+keep_lock() {
+  mkdir -p "$OUT/lockfiles/$(dirname "$1")"
+  cp "$SRC/$1" "$OUT/lockfiles/$1"
+  LOCKS+=("$1")
+}
+
+# Lockfiles the build itself wrote or kept, copied under their checkout path.
+# Nothing inside node_modules but the package managers' own lists of what
+# they installed: packages ship lockfiles of their own. Nothing inside
+# .pnpm-store either: pnpm puts its store into the checkout when that is a
+# mount of its own, and keeps the packages it fetched from git there, with
+# their lockfiles.
+LOCKS=()
+JS_STATE=()
+if [ -n "$SRC" ]; then
+  while IFS= read -r rel; do
+    dir=$(dirname "$rel"); [ "$dir" = . ] && dir="" || dir="$dir/"
+    case "$rel" in
+      node_modules|*/node_modules)
+        if [ -f "$SRC/$rel/.package-lock.json" ]; then
+          keep_lock "$rel/.package-lock.json"; FROM_REL="$rel/.package-lock.json"
+          npm_rows "$AWK_NPM" "$SRC/$rel/.package-lock.json"
+        fi
+        if [ -f "$SRC/$rel/.yarn-state.yml" ]; then
+          keep_lock "$rel/.yarn-state.yml"; FROM_REL="$rel/.yarn-state.yml"
+          yl="$SRC/${dir}yarn.lock"; [ -f "$yl" ] || yl=/dev/null
+          npm_rows "$AWK_YARN_STATE" "$yl" "$SRC/$rel/.yarn-state.yml"
+        fi
+        if [ -f "$SRC/$rel/.pnpm/lock.yaml" ]; then
+          keep_lock "$rel/.pnpm/lock.yaml"; FROM_REL="$rel/.pnpm/lock.yaml"
+          mods="$SRC/$rel/.modules.yaml"; [ -f "$mods" ] || mods=/dev/null
+          npm_rows "$AWK_PNPM" "$mods" "$SRC/$rel/.pnpm/lock.yaml"
+        fi
+        ;;
+      *yarn.lock|*pnpm-lock.yaml|*bun.lock)
+        keep_lock "$rel"
+        JS_STATE+=("$(printf '{"path":%s,"sameAsCommitted":%s}' "$(json_str "$rel")" "$(same_as_committed "$rel")")")
+        FROM_REL="$rel"
+        case "$rel" in
+          # Yarn 2+ that installed into node_modules has its list there
+          *yarn.lock) [ -f "$SRC/${dir}node_modules/.yarn-state.yml" ] || npm_rows "$AWK_YARN" "$SRC/$rel" ;;
+          # pnpm without its install record (node_modules gone): the lockfile
+          *pnpm-lock.yaml) [ -f "$SRC/${dir}node_modules/.pnpm/lock.yaml" ] || npm_rows "$AWK_PNPM" /dev/null "$SRC/$rel" ;;
+          *bun.lock) npm_rows "$AWK_BUN" "$SRC/$rel" ;;
+        esac
+        ;;
+      *) keep_lock "$rel" ;;
+    esac
+  done < <(cd "$SRC" && find . \( -name .git -o -name build -o -name Pods -o -name .pnpm-store \) -prune \
+             -o -type d -name node_modules -prune -print \
+             -o -type f \( -name pubspec.lock -o -name Cargo.lock -o -name yarn.lock -o -name pnpm-lock.yaml -o -name bun.lock \) -print \
+           | sed 's|^\./||' | LC_ALL=C sort)
+fi
+npm_count=$(grep -c '^{"ecosystem":"npm"' "$ENTRIES")
+
+# Compiled files the repository itself carries (git's index, so build output
+# is not mistaken for them). Same extensions as the source analyser's
+# committed-binaries check; the gradle wrapper jar is the one expected entry.
+committed_count=0
+if [ -n "$SRC" ] && git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1; then
+  while IFS= read -r rel; do
+    [ -f "$SRC/$rel" ] || continue
+    sha256=$(sha256sum "$SRC/$rel" | cut -d' ' -f1)
+    printf '{"ecosystem":"committed","name":%s,"sha256":"%s"}\n' "$(json_str "$rel")" "$sha256" >> "$ENTRIES"
+    committed_count=$((committed_count + 1))
+  done < <(git -C "$SRC" ls-files -z | tr '\0' '\n' \
+             | grep -iE '\.(a|so|dylib|dll|lib|o|obj|aar|jar|apk|aab|ipa|wasm|exe|node|pyd|dex|class|jnilib)$|\.so\.[0-9]' \
+             | LC_ALL=C sort)
+elif [ -n "$SRC" ]; then
+  echo "[WARN] ws-buildlock: $SRC is not a git checkout; committed binaries not listed"
+fi
+
+{
+  printf '{"schema":2,"tool":"ws-buildlock","version":"%s",\n' "$WS_BUILDLOCK_VERSION"
+  printf '"appId":%s,"appVersion":%s,"platform":%s,"commit":%s,\n' \
+    "$(json_opt "$APP_ID")" "$(json_opt "$APP_VERSION")" "$(json_opt "$PLATFORM")" "$(json_opt "$COMMIT")"
+  printf '"generatedAt":"%s",\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf '"lockfiles":['
+  sep=""
+  for l in "${LOCKS[@]}"; do printf '%s%s' "$sep" "$(json_str "$l")"; sep=","; done
+  printf '],\n"jsLockfiles":['
+  sep=""
+  for j in "${JS_STATE[@]}"; do printf '%s%s' "$sep" "$j"; sep=","; done
+  printf '],\n"artifacts":[\n'
+  sed '$!s/$/,/' "$ENTRIES"
+  printf ']}\n'
+} > "$OUT/build-lock.json"
+rm -f "$ENTRIES"
+
+echo "=== ws-buildlock ${WS_BUILDLOCK_VERSION} ==="
+echo "Gradle artifacts the build fetched: ${gradle_count}"
+echo "JavaScript packages: ${npm_count}"
+echo "Binaries committed in the checkout: ${committed_count}"
+for l in "${LOCKS[@]}"; do echo "Lockfile after the build: $l"; done
+if [ "$gradle_count" -eq 0 ] && [ "$npm_count" -eq 0 ] && [ ${#LOCKS[@]} -eq 0 ]; then
+  echo "[WARN] ws-buildlock: nothing recorded; the build's exact dependency versions are unknown"
+fi
+if [ ${#MISSING[@]} -gt 0 ]; then
+  echo "[WARN] ws-buildlock: no ${MISSING[*]} given; the dependency checker will not use this build-lock.json, and the verification form will refuse it"
+fi
+LOCK_SHA256=$(sha256sum "$OUT/build-lock.json" | cut -d' ' -f1)
+echo "=== Upload this file with the verification ==="
+echo "  file:     $(cd "$OUT" && pwd)/build-lock.json"
+echo "  sha256:   $LOCK_SHA256"
+echo "  app:      ${APP_ID:-(none)}"
+echo "  version:  ${APP_VERSION:-(none)}"
+echo "  platform: ${PLATFORM:-(none)}"
+echo "  commit:   ${COMMIT:-(none)}"
+echo "Keep the name build-lock.json when uploading it."
+
+if [ -n "$YAML" ]; then
+  {
+    echo "build_lock:"
+    echo "  tool_version: ${WS_BUILDLOCK_VERSION}"
+    echo "  status: $([ "$gradle_count" -gt 0 ] || [ "$npm_count" -gt 0 ] || [ ${#LOCKS[@]} -gt 0 ] && echo ok || echo empty)"
+    echo "  gradle_artifacts: ${gradle_count}"
+    echo "  committed_binaries: ${committed_count}"
+    echo "  npm_packages: ${npm_count}"
+    echo "  lockfiles: [$(IFS=,; echo "${LOCKS[*]:-}")]"
+    echo "  sha256: ${LOCK_SHA256}"
+  } >> "$YAML"
+fi
+exit 0

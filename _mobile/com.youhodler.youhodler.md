@@ -1,7 +1,6 @@
 ---
-wsId: YouHodler
 title: 'YouHodler: BTC & Crypto Wallet'
-date: 2020-06-20
+date: 2026-10-30
 authors:
 - leo
 website: https://youhodler.com
@@ -19,10 +18,9 @@ android:
   users: 1000000
   appCountry: us
   released: 2019-07-11
-  updated: 2026-05-07
-  version: 8.6.3
-  reviews: 117
-  icon: com.youhodler.youhodler.png
+  updated: 2026-07-28
+  version: 9.0.0
+  reviews: 114
   meta: ok
   verdict: custodial
   developerName: YouHodler
@@ -31,10 +29,9 @@ iphone:
   idd: 1469351696
   appCountry: jp
   released: 2019-07-25
-  updated: 2026-06-17
-  version: 8.6.4
+  updated: 2026-08-25
+  version: 9.0.1
   reviews: 11
-  icon: com.youhodler.youhodler.jpg
   meta: ok
   verdict: custodial
   developerName: YouHodler

@@ -86,62 +86,85 @@ export function ensureProfileStyles() {
   document.head.appendChild(profileStyles);
 }
 
+function attachProfileHoverHandlers(container) {
+  const modal = container.querySelector('.profile-hover-modal');
+  let timeout;
+
+  container.addEventListener('mouseenter', () => {
+    clearTimeout(timeout);
+    modal.style.display = 'block';
+  });
+
+  container.addEventListener('mouseleave', (e) => {
+    const rect = modal.getBoundingClientRect();
+    if (e.clientY >= rect.bottom || e.clientY <= rect.top ||
+        e.clientX >= rect.right || e.clientX <= rect.left) {
+      timeout = setTimeout(() => {
+        if (!modal.matches(':hover')) {
+          modal.style.display = 'none';
+        }
+      }, 300);
+    }
+  });
+
+  modal.addEventListener('mouseenter', () => {
+    clearTimeout(timeout);
+  });
+
+  modal.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+}
+
+// One profile lookup per pubkey for the page's lifetime. The table can be
+// repainted (cache paint, then network paint) while a lookup is in flight, so
+// every render re-queries the DOM instead of holding on to old nodes.
+const profileLookups = new Map();
+
+function lookupProfile(pubkey) {
+  if (!profileLookups.has(pubkey)) {
+    profileLookups.set(pubkey, getNostrProfile(pubkey).catch(error => {
+      console.error(`Error loading profile for ${pubkey}:`, error);
+      return null;
+    }));
+  }
+  return profileLookups.get(pubkey);
+}
+
+function paintProfileElement(profileElement, pubkey, profile, imageUrl, placeholderUrl) {
+  profileElement.innerHTML = buildProfileCircleHtml(pubkey, profile, imageUrl, placeholderUrl);
+  wireProfileCircleInteractions(profileElement);
+  const container = profileElement.querySelector('.profile-circle-container');
+  if (container) {
+    attachProfileHoverHandlers(container);
+  }
+}
+
+/**
+ * Fill every `.profile-<pubkey>` element currently in the document. Safe to call
+ * again after a repaint: elements that already show the resolved profile are
+ * left alone, new ones get it.
+ */
 export function renderProfilePictures(profilePubkeys) {
   ensureProfileStyles();
+  const placeholderUrl = PROFILE_PLACEHOLDER_IMAGE;
+
   profilePubkeys.forEach(async pubkey => {
-    try {
-      const profile = await getNostrProfile(pubkey);
-      if (!profile) {
-        return;
+    document.querySelectorAll(`.profile-${pubkey}`).forEach(profileElement => {
+      if (!profileElement.dataset.profileState) {
+        paintProfileElement(profileElement, pubkey, null, placeholderUrl, placeholderUrl);
+        profileElement.dataset.profileState = 'placeholder';
       }
-      const profileElementsForThisPubkey = document.querySelectorAll(`.profile-${pubkey}`);
+    });
 
-      profileElementsForThisPubkey.forEach(profileElement => {
-        profileElement.innerHTML = `
-          <div class="profile-circle-container" data-name="${getProfileDisplayName(profile, pubkey)}">
-            ${profile.image ? `<img src="${profile.image}" class="profile-circle" onerror="this.style.display='none'"/>` : ''}
-            <div class="profile-hover-modal">
-              <div class="profile-modal-content">
-                ${profile.image ? `<img src="${profile.image}" class="profile-modal-image" onerror="this.style.display='none'"/>` : ''}
-                <br>
-                <span>${getProfileDisplayName(profile, pubkey)}</span>
-                <button class="profile-page-btn" onclick="window.location.href='/verifier/?pubkey=${pubkey}'">Verifier Page</button>
-              </div>
-            </div>
-          </div>
-        `;
+    const profile = await lookupProfile(pubkey);
+    const imageUrl = getProfileImageUrl(profile);
 
-        const container = profileElement.querySelector('.profile-circle-container');
-        const modal = container.querySelector('.profile-hover-modal');
-        let timeout;
-
-        container.addEventListener('mouseenter', () => {
-          clearTimeout(timeout);
-          modal.style.display = 'block';
-        });
-
-        container.addEventListener('mouseleave', (e) => {
-          const rect = modal.getBoundingClientRect();
-          if (e.clientY >= rect.bottom || e.clientY <= rect.top ||
-              e.clientX >= rect.right || e.clientX <= rect.left) {
-            timeout = setTimeout(() => {
-              if (!modal.matches(':hover')) {
-                modal.style.display = 'none';
-              }
-            }, 300);
-          }
-        });
-
-        modal.addEventListener('mouseenter', () => {
-          clearTimeout(timeout);
-        });
-
-        modal.addEventListener('click', (e) => {
-          e.stopPropagation();
-        });
-      });
-    } catch (error) {
-      console.error(`Error loading profile for ${pubkey}:`, error);
-    }
+    document.querySelectorAll(`.profile-${pubkey}`).forEach(profileElement => {
+      if (profileElement.dataset.profileState !== 'loaded') {
+        paintProfileElement(profileElement, pubkey, profile, imageUrl, placeholderUrl);
+        profileElement.dataset.profileState = 'loaded';
+      }
+    });
   });
 }

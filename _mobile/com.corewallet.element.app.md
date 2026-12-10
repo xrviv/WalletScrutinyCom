@@ -1,10 +1,9 @@
 ---
-wsId: elementWallet
 title: 'Element Wallet: Chat & Pay'
-date: 2026-04-13
+date: 2026-10-30
 authors:
 - danny
-website: https://www.elementwallet.com/
+website: https://web.archive.org/web/20251213193631/https://www.elementwallet.com/
 redirect_from:
 - /android/com.corewallet.element.app/
 - /iphone/Element-com.elementwallet.app/
@@ -15,9 +14,8 @@ android:
   released: 2024-06-05
   updated: 2025-04-02
   version: 1.13.0
-  reviews: 319
-  icon: com.corewallet.element.app.jpg
-  meta: stale
+  reviews: 328
+  meta: defunct
   verdict: nosource
   developerName: Element Wallet Inc
 iphone:
@@ -27,13 +25,16 @@ iphone:
   released: 2024-03-22
   updated: 2025-04-03
   version: 1.13.0
-  reviews: 170
-  icon: Element-com.elementwallet.app.jpg
-  meta: stale
+  reviews: 177
+  meta: defunct
   verdict: nosource
   developerName: Core Wallet Inc
 
 ---
+
+**⚠️ Warning:** Element Wallet has shut down. Its website no longer loads, and the team told users to [back up their seed phrase and import it into another Core-compatible wallet by Thursday, January 22, 2026](https://x.com/elementwallet), when its temporary access window ended. Do not keep funds in this app.
+
+**Update 2026-10-30:** Element Wallet closed in January 2026 (see the warning above), so we mark both apps as defunct even though they are still listed in the stores.
 
 ## Android
 
@@ -53,4 +54,4 @@ We did **not find any claims regarding source-availability**.
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

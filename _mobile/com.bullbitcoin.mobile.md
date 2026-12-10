@@ -1,6 +1,7 @@
 ---
 title: BULL
-date: 2025-01-13
+bitcoinOrgId: bull
+date: 2026-10-30
 authors:
 - danny
 website: http://bullbitcoin.com
@@ -22,18 +23,32 @@ features:
 - segwit
 redirect_from:
 - /android/com.bullbitcoin.mobile/
+- /iphone/com.bullbitcoin.app/
 android:
   appId: com.bullbitcoin.mobile
   users: 10000
   appCountry: us
   released: 2023-10-31
-  updated: 2026-06-10
-  version: 6.10.1
-  reviews: 7
-  icon: com.bullbitcoin.mobile.png
+  updated: 2026-09-01
+  version: 6.13.0
+  reviews: 8
+  alternativeStores:
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Bull Bitcoin
+  repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
+iphone:
+  appId: com.bullbitcoin.app
+  idd: '6743380972'
+  appCountry: us
+  released: 2025-09-29
+  updated: 2026-10-12
+  version: 6.14.0
+  reviews: 21
+  meta: ok
+  verdict: sourceavailable
+  developerName: Satoshi Portal Inc
   repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
 
 ---

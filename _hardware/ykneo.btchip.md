@@ -17,11 +17,10 @@ shop:
 country: FR
 price: 
 repository: https://github.com/mably/btchipJC
-icon: ykneo.btchip.png
 bugbounty: 
 meta: defunct
 verdict: sourceavailable
-date: 2026-02-27
+date: 2026-10-30
 signer: 
 twitter: 
 social:

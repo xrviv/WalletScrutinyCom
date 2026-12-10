@@ -1,12 +1,11 @@
 ---
-wsId: tapbitCrypto
 title: Tapbit - Buy Bitcoin & Crypto
-date: 2023-07-01
+date: 2026-10-30
 authors:
 - danny
+website: https://www.tapbit.com
 twitter: tapbitglobal
 social:
-- https://www.tapbit.com
 - https://www.linkedin.com/company/tapbit
 - https://www.facebook.com/Tapbitglobal
 - https://www.reddit.com/user/tapbit
@@ -19,10 +18,9 @@ android:
   users: 100000
   appCountry: us
   released: 2022-09-20
-  updated: 2026-06-08
-  version: 4.3.8
-  reviews: 33
-  icon: com.tapbit.android.png
+  updated: 2026-08-25
+  version: 4.4.3
+  reviews: 32
   meta: ok
   verdict: custodial
   developerName: Tapbit LLC
@@ -31,10 +29,9 @@ iphone:
   idd: '1610497530'
   appCountry: us
   released: 2022-03-01
-  updated: 2026-06-05
-  version: 4.3.8
+  updated: 2026-08-23
+  version: 4.4.3
   reviews: 52
-  icon: com.billance.cn.jpg
   meta: ok
   verdict: custodial
   developerName: Tapbit LLC
@@ -61,4 +58,4 @@ Platform Security - 24h compensation for users’ losses which is caused by plat
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

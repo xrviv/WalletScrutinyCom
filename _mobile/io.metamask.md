@@ -1,11 +1,10 @@
 ---
-wsId: metamask
 title: 'MetaMask: Trade Crypto'
-date: 2025-12-16
+date: 2026-10-30
 authors:
 - leo
 - danny
-website: https://support.metamask.io/
+website: https://support.metamask.io
 twitter: MetaMask
 social:
 - https://discord.com/invite/consensys
@@ -24,10 +23,11 @@ android:
   users: 10000000
   appCountry: us
   released: 2020-09-01
-  updated: 2026-06-12
-  version: 7.81.0
-  reviews: 6649
-  icon: io.metamask.png
+  updated: 2026-09-29
+  version: 8.12.0
+  reviews: 6755
+  alternativeStores:
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: MetaMask Web3 Wallet
@@ -37,10 +37,9 @@ iphone:
   idd: 1438144202
   appCountry: us
   released: 2020-09-03
-  updated: 2026-06-15
-  version: 7.81.0
-  reviews: 75312
-  icon: io.metamask.MetaMask.jpg
+  updated: 2026-09-29
+  version: 8.13.0
+  reviews: 76477
   meta: ok
   verdict: sourceavailable
   developerName: MetaMask
@@ -73,4 +72,4 @@ This app is **now ready for verification**.
 {% include featureEvidence.html feature="tradeAlts" source="[Website](https://metamask.io/)" quote="Swaps Safely exchange any token" %}
 {% include featureEvidence.html feature="buyWithCC" source="[Website](https://metamask.io/)" quote="Buy Turn cash to crypto" %}
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

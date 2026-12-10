@@ -1,7 +1,6 @@
 ---
-wsId: maxwallet
 title: MaxWallet
-date: 2026-01-14
+date: 2026-10-30
 authors:
 - danny
 website: https://maxwallet.cc/contact-us
@@ -15,9 +14,8 @@ android:
   appId: com.maxwallet.cc
   users: 10000
   appCountry: us
-  updated: 2026-06-03
-  version: 1.2.4
-  icon: com.maxwallet.cc.png
+  updated: 2026-09-28
+  version: 1.6.0
   meta: ok
   verdict: nosource
   developerName: MaxWallet
@@ -26,10 +24,9 @@ iphone:
   idd: '6670610349'
   appCountry: ru
   released: 2025-01-06
-  updated: 2026-05-25
-  version: 1.2.4(3)
-  reviews: 95
-  icon: com.maxwallet.cc.jpg
+  updated: 2026-09-24
+  version: 1.6.0 (2)
+  reviews: 96
   meta: ok
   verdict: nosource
   developerName: MS PROFIT LTD
@@ -50,4 +47,4 @@ We installed and tested MaxWallet on Android. The app provides a seed phrase on 
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

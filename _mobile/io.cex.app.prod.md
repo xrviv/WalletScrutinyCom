@@ -1,7 +1,6 @@
 ---
-wsId: cex
 title: 'CEX.IO: Trade & Buy Crypto'
-date: 2021-04-16
+date: 2026-10-30
 authors:
 - kiwilamb
 - leo
@@ -22,10 +21,9 @@ android:
   users: 5000000
   appCountry: us
   released: 2015-12-22
-  updated: 2026-06-18
-  version: 12.44.2
-  reviews: 10971
-  icon: io.cex.app.prod.png
+  updated: 2026-09-10
+  version: 12.53.3
+  reviews: 10929
   meta: ok
   verdict: custodial
   developerName: CEX.IO
@@ -34,10 +32,9 @@ iphone:
   idd: 1047225016
   appCountry: us
   released: 2015-12-22
-  updated: 2026-06-02
-  version: 12.45.0
-  reviews: 12923
-  icon: io.cex.app.jpg
+  updated: 2026-09-30
+  version: 12.55.2
+  reviews: 12856
   meta: ok
   verdict: custodial
   developerName: CEX.IO LTD

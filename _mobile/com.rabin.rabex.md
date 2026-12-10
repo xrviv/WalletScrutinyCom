@@ -1,6 +1,6 @@
 ---
 title: رابکس ، خرید ارز دیجیتال
-date: 2023-08-08
+date: 2026-10-30
 authors:
 - danny
 website: https://rabex.ir
@@ -16,10 +16,9 @@ android:
   users: 10000
   appCountry: us
   released: 2023-02-19
-  updated: 2026-05-26
-  version: 2.8.0-Rabex
+  updated: 2026-09-15
+  version: 2.10.0-Rabex
   reviews: 10
-  icon: com.rabin.rabex.png
   meta: ok
   verdict: custodial
   developerName: Rabex Team

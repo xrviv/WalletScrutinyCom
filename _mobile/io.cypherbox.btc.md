@@ -1,6 +1,6 @@
 ---
 title: Cypher Box
-date: 2026-02-02
+date: 2026-10-30
 authors:
 - danny
 website: https://cypherbox.io
@@ -14,13 +14,12 @@ android:
   users: 100
   appCountry: us
   released: 2025-01-17
-  updated: 2026-03-29
-  version: 0.0.8
-  icon: io.cypherbox.btc.png
+  updated: 2026-09-26
+  version: 0.1.12
   meta: fewusers
   verdict: wip
   developerName: Cypher Box LLC
-  repository: https://github.com/Bamskki/Cypher-Box
+  repository: https://github.com/CypherBoxLLC/Cypher-Box
 
 ---
 

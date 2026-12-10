@@ -1,7 +1,6 @@
 ---
-wsId: myntBitcoin
 title: 'Mynt: Bitcoin, ETH, SOL e mais'
-date: 2026-01-15
+date: 2026-10-30
 authors:
 - danny
 twitter: myntcrypto
@@ -14,13 +13,12 @@ redirect_from:
 - /iphone/br.com.mynt/
 android:
   appId: br.com.mynt
-  users: 500000
+  users: 1000000
   appCountry: us
   released: 2022-06-21
-  updated: 2026-06-16
-  version: 1.109.3
+  updated: 2026-10-06
+  version: 1.117.1
   reviews: 5
-  icon: br.com.mynt.png
   meta: ok
   verdict: custodial
   developerName: MYNT TECNOLOGIA LTDA
@@ -29,10 +27,9 @@ iphone:
   idd: '1592181444'
   appCountry: br
   released: 2022-06-19
-  updated: 2026-06-17
-  version: 1.109.3
-  reviews: 1896
-  icon: br.com.mynt.jpg
+  updated: 2026-10-07
+  version: 1.117.1
+  reviews: 1916
   meta: ok
   verdict: custodial
   developerName: MYNT TECNOLOGIA LTDA
@@ -58,4 +55,4 @@ The [Terms](https://www.mynt.com.br/assets/documents/Mynt%20-%20Termos.pdf) stat
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

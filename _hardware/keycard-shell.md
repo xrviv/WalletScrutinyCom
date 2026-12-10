@@ -5,8 +5,8 @@ authors:
 - danny
 released: 2025-10-14
 discontinued: 
-updated: 2026-05-11
-version: 1.3.0
+updated: 2026-09-15
+version: 1.4.0
 binaries: 
 dimensions: 
 weight: 
@@ -17,16 +17,19 @@ shop:
 country: 
 price: 
 repository: https://github.com/keycard-tech/keycard-shell
-icon: keycard-shell.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2026-01-20
+date: 2026-10-30
 signer: 
 twitter: Keycard_
 social:
 - https://discord.com/invite/uJAXk7jFhZ
-builds: 
+builds:
+- arch: arm
+  types:
+    firmware:
+    - shellos-*.bin
 features:
 - airGapped
 - camera

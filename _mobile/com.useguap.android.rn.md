@@ -1,7 +1,6 @@
 ---
-wsId: guapBitcoinWallet
-title: Guap - Bitcoin Wallet
-date: 2026-05-02
+title: Guap - Stablecoin Wallet
+date: 2026-10-30
 authors:
 - danny
 website: https://useguap.com
@@ -11,12 +10,11 @@ redirect_from:
 - /iphone/com.useguap.ios.rn/
 android:
   appId: com.useguap.android.rn
-  users: 1000
+  users: 10000
   appCountry: us
   released: 2025-12-05
-  updated: 2026-06-02
-  version: 0.9.3
-  icon: com.useguap.android.rn.png
+  updated: 2026-09-18
+  version: 1.0.3
   meta: ok
   verdict: custodial
   developerName: Future Money Labs
@@ -25,10 +23,9 @@ iphone:
   idd: '6744361725'
   appCountry: us
   released: 2025-12-08
-  updated: 2026-06-02
-  version: 0.9.3
-  reviews: 2
-  icon: com.useguap.ios.rn.jpg
+  updated: 2026-09-22
+  version: 1.0.3
+  reviews: 7
   meta: ok
   verdict: custodial
   developerName: Future Money Labs
@@ -63,4 +60,4 @@ No public source repository was found for the Android app via Google Play, the G
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

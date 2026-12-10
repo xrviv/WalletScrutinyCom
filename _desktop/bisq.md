@@ -5,18 +5,17 @@ authors:
 - danny
 released: 2016-04-09
 discontinued: 
-updated: 2026-06-19
-version: 1.10.2
+updated: 2026-10-01
+version: 1.10.9
 binaries: 
 provider: 
 providerWebsite: 
 website: https://bisq.network
 repository: https://github.com/bisq-network/bisq
-icon: bisq.png
 bugbounty: 
 meta: ok
 verdict: sourceavailable
-date: 2025-08-25
+date: 2026-10-30
 twitter: bisq_network
 social: 
 builds:
@@ -26,6 +25,10 @@ builds:
     - Bisq-64bit-*.deb
     rpm:
     - Bisq-64bit-*.rpm
+- arch: x86_64-windows
+  types:
+    exe:
+    - Bisq-64bit-*.exe
 features:
 - TOR
 - foss

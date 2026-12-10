@@ -1,0 +1,44 @@
+server {
+    server_name old.walletscrutiny.com;
+    root /var/www/old.walletscrutiny.com;
+    index index.html;
+    listen 443 ssl;
+    http2 on;
+    server_tokens off;
+    brotli_static on;
+
+    access_log /var/log/nginx/access_walletscrutiny_old.log;
+
+    # source analysis export (external/source_analysis), rsynced here by the build server
+    location /api/source-analysis/ {
+        alias /srv/source-analysis/;
+        # a client that does not accept br gets gzip, not the plain file (3 MB for the largest app file)
+        gzip_types application/json;
+        add_header Cache-Control "no-cache";
+    }
+
+    # dependency rebuilder results (external/dep_rebuilder), rsynced here by the build server;
+    # the source analysis reads rebuilds.json from here
+    location /api/dep-rebuilder/ {
+        alias /srv/dep-rebuilder/;
+        add_header Cache-Control "no-cache";
+    }
+
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+    }
+
+    ssl_certificate /etc/letsencrypt/live/old.walletscrutiny.com/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/old.walletscrutiny.com/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+    add_header  Strict-Transport-Security "max-age=31536000; includeSubDomains; preload;";
+}
+
+server {
+    server_name old.walletscrutiny.com;
+    listen 80;
+    return 301 https://$host$request_uri;
+}

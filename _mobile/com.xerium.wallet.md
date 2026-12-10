@@ -1,6 +1,6 @@
 ---
 title: Xerium
-date: 2024-02-05
+date: 2026-10-30
 authors:
 - danny
 website: https://xerium.info#deadLink
@@ -15,7 +15,6 @@ android:
   released: 2021-03-04
   updated: 2021-03-04
   version: '1.0'
-  icon: com.xerium.wallet.png
   meta: removed
   verdict: nosendreceive
   developerName: Xeriumtech

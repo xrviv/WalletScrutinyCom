@@ -1,7 +1,6 @@
 ---
-wsId: babbApp
 title: BABB
-date: 2026-03-03
+date: 2026-10-30
 authors:
 - danny
 website: https://getbabb.com/
@@ -24,7 +23,6 @@ android:
   updated: 2026-04-09
   version: 2.6.2
   reviews: 49
-  icon: com.babb.app.png
   meta: ok
   verdict: custodial
   developerName: BABB
@@ -35,8 +33,7 @@ iphone:
   released: 2020-04-14
   updated: 2026-04-13
   version: 2.5.4
-  reviews: 85
-  icon: com.babbltd.babb-ios.jpg
+  reviews: 86
   meta: ok
   verdict: custodial
   developerName: BABB Ltd
@@ -71,4 +68,4 @@ iphone:
 
 ## iPhone
 
-{% include copyFromAndroid.html %}
+The Android analysis above applies to the iPhone app too.

@@ -17,11 +17,10 @@ shop:
 country: CZ
 price: 
 repository: 
-icon: bitnotes.png
 bugbounty: 
 meta: ok
 verdict: vapor
-date: 2022-04-29
+date: 2026-10-30
 signer: 
 twitter: bitnotesorg
 social:

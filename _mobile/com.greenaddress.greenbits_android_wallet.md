@@ -1,7 +1,7 @@
 ---
-wsId: GreenBitcoinWallet
-title: Blockstream BTC Wallet (Green)
-date: 2020-12-19
+title: Blockstream Bitcoin Wallet
+bitcoinOrgId: green
+date: 2026-10-30
 authors:
 - leo
 - danny
@@ -31,13 +31,13 @@ android:
   users: 100000
   appCountry: us
   released: 2015-01-01
-  updated: 2026-06-04
-  version: 5.5.0
-  reviews: 150
-  icon: com.greenaddress.greenbits_android_wallet.jpg
+  updated: 2026-09-24
+  version: 5.6.1
+  reviews: 151
   signer: 32f9cc00b13fbeace51e2fb51df482044e42ad34a9bd912f179fedb16a42970e
   alternativeStores:
   - fdroid
+  - zapstore
   meta: ok
   verdict: sourceavailable
   developerName: Blockstream Inc
@@ -47,10 +47,9 @@ iphone:
   idd: 1402243590
   appCountry: us
   released: 2019-03-22
-  updated: 2026-06-17
-  version: 5.5.1
-  reviews: 1173
-  icon: io.blockstream.green.jpg
+  updated: 2026-09-28
+  version: 5.7.0
+  reviews: 1242
   meta: ok
   verdict: sourceavailable
   developerName: Blockstream
@@ -59,6 +58,8 @@ iphone:
 ---
 
 ## Android
+
+**Update 2026-10-30:** Green is now called the "Blockstream App" ([README](https://github.com/Blockstream/green_android)).
 
 *Legacy verification [here](https://gitlab.com/walletscrutiny/walletScrutinyCom/-/blob/249f5fed576720a6d4fb53215614327ab2ec8b38/_android/com.greenaddress.greenbits_android_wallet.md)*
 

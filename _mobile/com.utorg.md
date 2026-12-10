@@ -1,6 +1,6 @@
 ---
-title: 'Utorg: Crypto Wallet App'
-date: 2025-12-24
+title: 'Utapp: Crypto Wallet & Card'
+date: 2026-10-30
 authors:
 - danny
 twitter: utorgcom
@@ -10,12 +10,11 @@ redirect_from:
 - /android/com.utorg/
 android:
   appId: com.utorg
-  users: 10000
+  users: 50000
   appCountry: us
   released: 2023-06-02
-  updated: 2026-06-16
-  version: 2.92.1
-  icon: com.utorg.png
+  updated: 2026-10-06
+  version: 3.4.1
   meta: ok
   verdict: nosource
   developerName: UTORG LABS HOLDING LTD
