@@ -1,0 +1,87 @@
+# Verification Coverage Board: daily build, published to GitHub Pages.
+# Lives on master because GitHub starts scheduled runs only from the default branch.
+# Scripts, notes and run state live on the `board` branch (see its README.md).
+name: Verification Coverage Board
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 09:00 PHT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-board
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write     # commit state/last-run.json to the board branch
+    env:
+      TZ: Asia/Manila
+      NAK_VERSION: v0.23.0
+      NAK_SHA256: 4ed5491b00c7f10cf590c599f5b2295e72cdbfefa167a6be7ca4a0b88b359ffe
+    steps:
+      - name: Check out the board branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: board
+          path: board
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: pip install --quiet -r board/scripts/requirements.txt
+
+      - name: Install nak
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/nak" \
+            "https://github.com/fiatjaf/nak/releases/download/$NAK_VERSION/nak-$NAK_VERSION-linux-amd64"
+          echo "$NAK_SHA256  $RUNNER_TEMP/bin/nak" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/nak"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Get WalletScrutiny app pages (GitLab master)
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse \
+            https://gitlab.com/walletscrutiny/walletScrutinyCom.git ws
+          git -C ws sparse-checkout set --no-cone /_mobile/ /_desktop/ /_hardware/ \
+            /src/nostr-constants.mjs /external/build_server/nostr-constants.mjs
+
+      - name: Build the board
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: board/scripts/run_board.sh ws work
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: work/site
+
+      - name: Save run state on the board branch
+        run: |
+          cd board
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/last-run.json
+          git diff --cached --quiet || git commit --quiet -m "Board run $(date +%F)"
+          git push --quiet origin HEAD:board
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

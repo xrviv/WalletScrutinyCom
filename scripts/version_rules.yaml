@@ -1,0 +1,40 @@
+# Upstream version rules for board_versions.py, keyed by the WS page file name.
+#
+# Apps not listed use the default: GitHub `releases/latest` of the page's `repository:`,
+# falling back to the newest version-looking tag when the repo has no releases.
+#
+# kinds
+#   tags      newest tag; options:
+#               repo     owner/name, overrides the page's repository
+#               prefix   only tags starting with this; it is removed
+#               extract  regex with one group, applied to the tag name; the group is the version
+#               regex    the (prefix-stripped / extracted) version must fully match this
+#   releases  newest release whose *name* starts with `name_prefix` (prefix removed)
+#   trezor    newest firmware .bin in trezor/data firmware/<model>/
+#
+# Ported 2026-11-14 from walletScrutinyCom scripts/refreshDesktop.mjs and refreshHardware.mjs
+# (those scripts are not run; only their per-app rules were copied here).
+
+desktop:
+  electrum.md:            {kind: tags, regex: '\d+\.\d+\.\d+(b\d+)?'}
+  btcsuite.btcwallet.md:  {kind: tags, regex: 'v\d+\.\d+\.\d+'}
+  desk.stackwallet.md:    {kind: releases, name_prefix: 'Stack Wallet v'}
+  ledger.live.md:         {kind: tags, prefix: '@ledgerhq/live-desktop@'}
+  bitcoinkeeper.md:       {kind: tags, prefix: 'keeper-desktop-v'}
+  blockstreamgreen.md:    {kind: tags, prefix: 'release_'}
+  caravan.md:             {kind: tags, prefix: 'caravan-v'}
+  lilywallet.md:          {kind: tags, prefix: 'lily-wallet-v'}
+
+hardware:
+  # Coldcard tags look like 2025-09-30T1238-v5.4.4; Mk4 and Mk5 share the v5 line
+  coldcardMk4.md:  {kind: tags, repo: Coldcard/firmware, extract: '-v(\d+\.\d+\.\d+[A-Z]*)', regex: '5\.\d+\.\d+'}
+  coldcardMk5.md:  {kind: tags, repo: Coldcard/firmware, extract: '-v(\d+\.\d+\.\d+[A-Z]*)', regex: '5\.\d+\.\d+'}
+  coldcardQ1.md:   {kind: tags, repo: Coldcard/firmware, extract: '-v(\d+\.\d+\.\d+[A-Z]*)', regex: '1\.\d+\.\d+Q'}
+  blockstreamjade.md:     {kind: tags, repo: Blockstream/Jade, regex: '\d+\.\d+\.\d+'}
+  blockstreamjadeplus.md: {kind: tags, repo: Blockstream/Jade, regex: '\d+\.\d+\.\d+'}
+  blockstreamjadecore.md: {kind: tags, repo: Blockstream/Jade, regex: '\d+\.\d+\.\d+'}
+  # the WS page tracks the bitcoin-only edition (v4.21.0-btc next to v4.21.0)
+  onekey.pro.md:   {kind: tags, repo: OneKeyHQ/firmware-pro, regex: 'v?\d+\.\d+\.\d+-btc'}
+  trezorSafe3.md:  {kind: trezor, model: t2b1}
+  trezorSafe5.md:  {kind: trezor, model: t3t1}
+  trezorSafe7.md:  {kind: trezor, model: t3w1}
