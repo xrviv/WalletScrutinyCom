@@ -3,7 +3,8 @@
 A daily page that shows which WalletScrutiny wallets have a verification for their current version.
 
 - **Page:** https://xrviv.github.io/WalletScrutinyCom/
-- **When:** every day at 09:00 PHT (01:00 UTC). GitHub may start it up to an hour late.
+- **When:** every day at 00:00 and 12:00 PHT (16:00 and 04:00 UTC). GitHub often starts it hours late
+  (5 to 6 hours late on 2026-12-19 to 12-22).
 - **How:** GitHub Actions, workflow `.github/workflows/verification-board.yml` on this fork's
   `master` branch (scheduled runs only start from the default branch). A copy is in
   `master-workflow/`; keep the two equal.
