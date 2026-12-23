@@ -1,16 +1,16 @@
 {
- "built": "2026-12-23T11:38:53+08:00",
- "ws_commit": "4b09fe42382db8d04ab9b4bf3ca8c7da4e2307cb",
- "ws_events": 2575,
- "events": 11620,
+ "built": "2026-12-23T19:14:13+08:00",
+ "ws_commit": "0458e81488321c55f9011f8134c507cbd97c0c70",
+ "ws_events": 2583,
+ "events": 11630,
  "verifiers": 20,
  "relays": {
-  "wss://nos.lol": 4410,
-  "wss://nostr.mom": 355,
+  "wss://nos.lol": 4419,
+  "wss://nostr.mom": 363,
   "wss://purplepag.es": 0,
-  "wss://relay.ditto.pub": 8292,
-  "wss://relay.nostr.info": 2568,
-  "wss://relay.primal.net": 5852
+  "wss://relay.ditto.pub": 8302,
+  "wss://relay.nostr.info": 2576,
+  "wss://relay.primal.net": 5862
  },
  "version_lookups_failed": 13,
  "newer_upstream": 78
