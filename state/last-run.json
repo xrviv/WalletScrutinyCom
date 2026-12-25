@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T16:38:12+08:00",
+ "built": "2026-12-25T17:33:26+08:00",
  "ws_commit": "ede70edf168544597518a7b50182f94a3527e349",
  "ws_events": 2612,
  "events": 11671,
@@ -13,5 +13,5 @@
   "wss://relay.primal.net": 5900
  },
  "version_lookups_failed": 13,
- "newer_upstream": 79
+ "newer_upstream": 80
 }
