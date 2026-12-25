@@ -104,6 +104,20 @@ def verdict_status(events):
     return "reproducible" if all(good) else "mixed" if any(good) else "failed"
 
 
+def current_results(events):
+    """(counting, replaced) results for one version: for the same file (`x` tag, sha256), only
+    the newest result counts, whoever published it. A result stays while it is the newest for
+    at least one of its files; a result that names no file always counts."""
+    newest = {}
+    for e in events:
+        for h in e["hashes"]:
+            if h not in newest or (e["created_at"], e["id"]) > (newest[h]["created_at"], newest[h]["id"]):
+                newest[h] = e
+    keep = {e["id"] for e in newest.values()}
+    counting = [e for e in events if not e["hashes"] or e["id"] in keep]
+    return counting, [e for e in events if e["hashes"] and e["id"] not in keep]
+
+
 def front_matter(p):
     t = p.read_text(encoding="utf-8", errors="replace")
     if not t.startswith("---"):
@@ -300,7 +314,8 @@ def load_nostr(path):
                                app=slug(t["i"]), appId=t["i"], platform=t.get("platform") or "",
                                version=t["version"], status=t.get("status") or "",
                                who=who(e["pubkey"]),
-                               pubkey=e["pubkey"], created_at=e["created_at"], id=e["id"])
+                               pubkey=e["pubkey"], created_at=e["created_at"], id=e["id"],
+                               hashes={x[1].lower() for x in e["tags"] if x[0] == "x" and len(x) > 1})
     idx = {}
     counted = [v for v in latest.values() if v["cat"] and v["status"] in NOSTR_VERDICTS]
     for v in counted:
@@ -510,7 +525,8 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
                     latest=r["latest"], versionFrom=r["versionFrom"],
                     resultDate=r["resultDate"], resultId=r["resultId"], page=r["page"],
                     nReports=len(r["reportVersions"]), nNostr=r.get("nNostr", 0),
-                    currentBy=r.get("currentBy", []), noBuild=(r["builds"] == 0))
+                    currentBy=r.get("currentBy", []), nReplaced=r["nReplaced"],
+                    noBuild=(r["builds"] == 0))
                for r in rows]
 
     fuzzy_rows = "\n".join(
@@ -810,9 +826,11 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
     <span class="mono">v</span> prefix and trailing <span class="mono">.0</span> components.
     Nostr verifications are kind-30301 events with an app ID, a version and a verdict of
     reproducible, not_reproducible or ftbfs (newest per verifier and target); desktop events are
-    matched by their OS platform. The status is about the current version:
-    <b>reproducible</b> = every verdict is reproducible; <b>mixed</b> = verifiers, files or runs
-    disagree; <b>failed</b> = only not_reproducible or ftbfs; <b>stale</b> = only older versions were
+    matched by their OS platform. The status is about the current version.
+    For the same file (same sha256), only the newest result counts, whoever published it; "older
+    results replaced" says how many no longer count, and they stay in the full list.
+    <b>reproducible</b> = every verdict is reproducible; <b>mixed</b> = the files of this version
+    have different verdicts; <b>failed</b> = only not_reproducible or ftbfs; <b>stale</b> = only older versions were
     verified; <b>unverified</b> = no verification at all. The names under the status say who found what,
     and each one opens its report on walletscrutiny.com; [2], [3] are further results with the same
     verdict by the same verifier, such as another file or edition. Click an app ID to
@@ -901,7 +919,7 @@ function render() {{
     <td class="ver">${{esc(d.version || "—")}}${{d.bumped ? `<span class="name">our page: ${{esc(d.bumpFrom)}}</span>` : ""}}${{d.versionFrom ? `<span class="name">${{esc(d.versionFrom)}}</span>` : ""}}</td>
     <td class="ver">${{esc(d.latest || "—")}}${{d.fuzzy ? '<span class="tag">fuzzy</span>' : ""}}</td>
     <td class="ver">${{d.nNostr || "—"}}</td>
-    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy.length ? '<span class="name">' + byLinks(d) + '</span>' : ""}}</td>
+    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy.length ? '<span class="name">' + byLinks(d) + '</span>' : ""}}${{d.nReplaced ? `<span class="name">${{d.nReplaced}} older result${{d.nReplaced > 1 ? "s" : ""}} replaced</span>` : ""}}</td>
     <td class="ver">${{rep(d.page, d.resultId, esc(d.resultDate || "—"))}}</td>
   </tr>`).join("");
   empty.hidden = out.length > 0;
@@ -1042,6 +1060,8 @@ def main():
             elif not re.match(r"v?\d", r["version"]) or ver_key(newest)[0] > ver_key(r["version"])[0]:
                 r["version"], cur = newest, at(norm_ver(newest))
                 r["versionFrom"] = "from verifications"
+        cur, replaced = current_results(cur)
+        r["nReplaced"] = len(replaced)
         # date of the newest result behind the status; for a stale app, of its newest verified version
         dated = cur or at(norm_ver(newest)) or evs
         newest_result = max(dated, key=lambda e: e["created_at"]) if dated else None
