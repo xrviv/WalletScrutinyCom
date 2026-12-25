@@ -300,7 +300,7 @@ def load_nostr(path):
                                app=slug(t["i"]), appId=t["i"], platform=t.get("platform") or "",
                                version=t["version"], status=t.get("status") or "",
                                who=who(e["pubkey"]),
-                               pubkey=e["pubkey"], created_at=e["created_at"])
+                               pubkey=e["pubkey"], created_at=e["created_at"], id=e["id"])
     idx = {}
     counted = [v for v in latest.values() if v["cat"] and v["status"] in NOSTR_VERDICTS]
     for v in counted:
@@ -343,6 +343,20 @@ def collect_rows(repo):
                              builds=len(b) if isinstance(b, list) else 0,
                              repo=fm.get("repository") or ""))
     return rows
+
+
+def wallet_pages(repo):
+    """{(category, slug(appId)): "mobile/com.example"}: the wallets that have a page on the
+    site, so a report link never points at a missing page. The address is folder + file name."""
+    pages = {}
+    for folder, cat in (("_mobile", "android"), ("_desktop", "desktop"), ("_hardware", "hardware")):
+        for p in (repo / folder).glob("*.md"):
+            fm = front_matter(p)
+            blk = (fm or {}).get("android") if cat == "android" else fm
+            if isinstance(blk, dict):
+                app = str(blk.get("appId") or p.stem)
+                pages[(cat, slug(app))] = f"{folder[1:]}/{p.stem}"
+    return pages
 
 
 def git_version_bumps(repo):
@@ -486,7 +500,7 @@ def render_regressions(regs):
 
 
 def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_flat=(), regs=(),
-                source="refresh.sh -g", lookup_failed=()):
+                source="refresh.sh -g", lookup_failed=(), pages={}):
     total = len(rows)
     tot_b = sum(s["bumped"] for s in stats)
 
@@ -494,9 +508,9 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
                     status=r["status"], bumped=r["bumped"], bumpFrom=r["bumpFrom"],
                     bumpTo=r["bumpTo"], fuzzy=r["fuzzy"],
                     latest=r["latest"], versionFrom=r["versionFrom"],
-                    resultDate=r["resultDate"],
+                    resultDate=r["resultDate"], resultId=r["resultId"], page=r["page"],
                     nReports=len(r["reportVersions"]), nNostr=r.get("nNostr", 0),
-                    currentBy=", ".join(r.get("currentBy", [])), noBuild=(r["builds"] == 0))
+                    currentBy=r.get("currentBy", []), noBuild=(r["builds"] == 0))
                for r in rows]
 
     fuzzy_rows = "\n".join(
@@ -517,9 +531,10 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
 
     tz = __import__("datetime").timezone.utc
     day = lambda ts: __import__("datetime").datetime.fromtimestamp(ts, tz).strftime("%Y-%m-%d")
-    # compact rows: [date, platform, appId, version, status, verifier, pubkey]
+    # compact rows: [date, platform, appId, version, status, verifier, pubkey, event id, page]
     ver_payload = [[day(v["created_at"]), v["platform"], v["appId"], v["version"], v["status"],
-                    v["who"], v["pubkey"]] for v in nostr_flat]
+                    v["who"], v["pubkey"], v["id"], pages.get((v["cat"], v["app"]), "")]
+                   for v in nostr_flat]
 
     reg_open, reg_rec = render_regressions(regs)
 
@@ -673,6 +688,9 @@ td.cat {{ font-family:ui-monospace,Menlo,monospace; font-size:11.5px; text-trans
           letter-spacing:.08em; color:var(--muted); white-space:nowrap; }}
 tbody tr:hover td {{ background:var(--surface-2); }}
 a.applink {{ color:inherit; text-decoration:none; border-bottom:1px dotted var(--muted); }}
+a.rep {{ color:inherit; text-decoration:underline; text-decoration-color:var(--line);
+         text-underline-offset:3px; }}
+a.rep:hover {{ color:var(--accent); text-decoration-color:var(--accent); }}
 a.applink:hover {{ color:var(--accent); border-bottom-color:var(--accent); }}
 .pill.mixed {{ background:var(--accent-soft); color:var(--accent); }}
 .pill:not(.verified):not(.stale):not(.none):not(.mixed) {{ background:var(--surface-2); color:var(--ink-2); }}
@@ -795,7 +813,10 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
     matched by their OS platform. The status is about the current version:
     <b>reproducible</b> = every verdict is reproducible; <b>mixed</b> = verifiers, files or runs
     disagree; <b>failed</b> = only not_reproducible or ftbfs; <b>stale</b> = only older versions were
-    verified; <b>unverified</b> = no verification at all. The names under the status say who found what.
+    verified; <b>unverified</b> = no verification at all. The names under the status say who found what,
+    and each one opens its report on walletscrutiny.com; [2], [3] are further results with the same
+    verdict by the same verifier, such as another file or edition. Click an app ID to
+    list all its results.
     "Result date" is the day (UTC) the newest of those results was published; for a stale app, the
     newest result for its latest verified version.
   </footer>
@@ -809,6 +830,13 @@ const STATUSES = ["reproducible","mixed","failed","stale","unverified"];
 const CLS = {{"reproducible":"verified","mixed":"mixed","failed":"none","stale":"stale","unverified":"unv"}};
 const SEG = [["reproducible","v"],["mixed","m"],["failed","g"],["stale","s"],["none","u"]];
 const SEGNAME = {{"none":"unverified"}};
+const WS = "https://walletscrutiny.com/";
+// link to one result's report on its wallet page; plain text when the wallet has no page
+const rep = (page, id, html) => page && id
+  ? `<a class="rep" href="${{WS}}${{esc(page)}}/#verificationId=${{esc(id)}}" target="_blank" rel="noopener">${{html}}</a>` : html;
+const byLinks = d => d.currentBy.map(([label, ids]) => rep(d.page, ids[0], esc(label))
+  + ids.slice(1, 5).map((id, i) => " " + rep(d.page, id, "[" + (i + 2) + "]")).join("")
+  + (ids.length > 5 ? ` +${{ids.length - 5}} more` : "")).join(", ");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}})[c]);
 
 document.getElementById("strip").innerHTML = STATS.map(s => {{
@@ -873,8 +901,8 @@ function render() {{
     <td class="ver">${{esc(d.version || "—")}}${{d.bumped ? `<span class="name">our page: ${{esc(d.bumpFrom)}}</span>` : ""}}${{d.versionFrom ? `<span class="name">${{esc(d.versionFrom)}}</span>` : ""}}</td>
     <td class="ver">${{esc(d.latest || "—")}}${{d.fuzzy ? '<span class="tag">fuzzy</span>' : ""}}</td>
     <td class="ver">${{d.nNostr || "—"}}</td>
-    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy ? '<span class="name">' + esc(d.currentBy) + '</span>' : ""}}</td>
-    <td class="ver">${{esc(d.resultDate || "—")}}</td>
+    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy.length ? '<span class="name">' + byLinks(d) + '</span>' : ""}}</td>
+    <td class="ver">${{rep(d.page, d.resultId, esc(d.resultDate || "—"))}}</td>
   </tr>`).join("");
   empty.hidden = out.length > 0;
   count.textContent = out.length + " of " + DATA.length;
@@ -922,7 +950,7 @@ function vrender() {{
     <td class="cat">${{esc(v[1] || "—")}}</td>
     <td class="id">${{esc(v[2])}}</td>
     <td class="ver">${{esc(v[3])}}</td>
-    <td><span class="pill ${{VCLS[v[4]] || ""}}">${{esc(v[4] || "—")}}</span></td>
+    <td>${{rep(v[8], v[7], `<span class="pill ${{VCLS[v[4]] || ""}}">${{esc(v[4] || "—")}}</span>`)}}</td>
     <td class="id" title="${{esc(v[6])}}">${{esc(v[5])}}</td>
   </tr>`).join("");
   vempty.hidden = out.length > 0;
@@ -969,6 +997,7 @@ def main():
         nostr_idx, nostr_all, nostr_ver, nostr_flat = load_nostr(Path(args.nostr).expanduser())
         nostr_age = Path(args.nostr).expanduser().stat().st_mtime
     rows = collect_rows(repo)
+    pages = wallet_pages(repo)
     lookup_failed, source = [], "refresh.sh -g"
     if args.versions:
         # standalone mode (2026-11-14): versions come from board_versions.py, not refresh.sh
@@ -1015,15 +1044,21 @@ def main():
                 r["versionFrom"] = "from verifications"
         # date of the newest result behind the status; for a stale app, of its newest verified version
         dated = cur or at(norm_ver(newest)) or evs
-        r["resultDate"] = (datetime.datetime.fromtimestamp(max(e["created_at"] for e in dated),
+        newest_result = max(dated, key=lambda e: e["created_at"]) if dated else None
+        r["resultDate"] = (datetime.datetime.fromtimestamp(newest_result["created_at"],
                                                            datetime.timezone.utc).strftime("%Y-%m-%d")
-                           if dated else "")
+                           if newest_result else "")
+        r["resultId"] = newest_result["id"] if newest_result else ""
+        r["page"] = pages.get((r["cat"], slug(r["appId"])), "")
+        # "verdict (verifier, edition)" -> report ids, newest first
+        by = {}
+        for e in sorted(cur, key=lambda e: -e["created_at"]):
+            edition = split_variant(e["version"])[1]
+            by.setdefault(f"{e['status']} ({e['who']}{', ' + edition if edition else ''})", []).append(e["id"])
         have_report = bool(nv and any(norm_ver(v) == nv for v in vers))
         r.update(nostrVersions=nvers, allVersions=allv, latest=newest, nNostr=len(evs),
-                 currentBy=sorted({f"{e['status']} ({e['who']}"
-                                   + (f", {split_variant(e['version'])[1]}" if split_variant(e['version'])[1] else "")
-                                   + ")" for e in cur})
-                           + (["report on disk"] if have_report else []))
+                 currentBy=sorted(by.items())
+                           + ([("report on disk", [])] if have_report else []))
         r["status"] = ("unverified" if not allv
                        else verdict_status(cur) if cur
                        else "verified" if have_report
@@ -1052,7 +1087,7 @@ def main():
                   f"{datetime.datetime.fromtimestamp(nostr_age).strftime('%Y-%m-%d %H:%M')})")
     regs = [] if args.no_nostr else find_regressions(Path(args.nostr).expanduser())
     page.write_text(render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note, nostr_flat, regs,
-                                source=source, lookup_failed=lookup_failed),
+                                source=source, lookup_failed=lookup_failed, pages=pages),
                     encoding="utf-8")
 
     # ---- console summary ----
