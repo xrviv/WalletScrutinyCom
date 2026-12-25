@@ -86,6 +86,24 @@ def split_variant(v):
     return (parts[0], parts[1].strip()) if len(parts) == 2 else (str(v), "")
 
 
+# test builds: "13.2.6-rc1", "0.17.9-beta", Coldcard edge "6.6.1X" / "6.6.1QX"
+PRERELEASE = re.compile(r"\d[-. ]?(?:rc|beta|alpha|pre|dev|[ab](?=\d))\d*(?![a-z])|\dQ?X$", re.I)
+
+
+def newest_release(versions):
+    """Highest version among verification labels, without edition names ("3.21.0-Universal"
+    -> "3.21.0"). Test builds count only when there is nothing else."""
+    named = [v for v in versions if re.match(r"\s*v?\d", v)]
+    pool = [v for v in named if not PRERELEASE.search(v)] or named or list(versions)
+    return split_variant(max(pool, key=lambda v: ver_key(split_variant(v)[0])))[0] if pool else ""
+
+
+def verdict_status(events):
+    """One word for all verdicts on one version: reproducible, mixed or failed."""
+    good = [e["status"] == "reproducible" for e in events]
+    return "reproducible" if all(good) else "mixed" if any(good) else "failed"
+
+
 def front_matter(p):
     t = p.read_text(encoding="utf-8", errors="replace")
     if not t.startswith("---"):
@@ -475,7 +493,8 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
     payload = [dict(cat=r["cat"], title=r["title"], appId=r["appId"], version=r["version"],
                     status=r["status"], bumped=r["bumped"], bumpFrom=r["bumpFrom"],
                     bumpTo=r["bumpTo"], fuzzy=r["fuzzy"],
-                    latest=(r["allVersions"][-1] if r["allVersions"] else ""),
+                    latest=r["latest"], versionFrom=r["versionFrom"],
+                    resultDate=r["resultDate"],
                     nReports=len(r["reportVersions"]), nNostr=r.get("nNostr", 0),
                     currentBy=", ".join(r.get("currentBy", [])), noBuild=(r["builds"] == 0))
                for r in rows]
@@ -490,7 +509,7 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
     lookup_note = "" if not lookup_failed else (
         '<div class="note"><h3>Version lookup failed</h3>'
         f'<p>{len(lookup_failed)} entries: the upstream version could not be read, so the board '
-        'uses the version on the WalletScrutiny page.</p><ul>'
+        'uses the version on the WalletScrutiny page, or the newest verified one if that is higher.</p><ul>'
         + "\n".join(f'<li><span class="mono">{esc(r["appId"])}</span> '
                     f'<span class="dim">{esc(r["cat"])} &middot; {esc(r["error"])}</span></li>'
                     for r in sorted(lookup_failed, key=lambda x: (x["cat"], x["appId"])))
@@ -583,10 +602,12 @@ h1 {{ font-family:ui-serif,"Iowan Old Style","Source Serif 4",Georgia,serif;
 .bar {{ display:flex; height:7px; border-radius:4px; overflow:hidden; background:var(--surface-2); }}
 .bar i {{ display:block; }}
 .bar .v {{ background:var(--ok); }} .bar .s {{ background:var(--warn); }} .bar .g {{ background:var(--gap); }}
+.bar .m {{ background:var(--accent); }} .bar .u {{ background:var(--line); }}
 .legend {{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--ink-2); }}
 .legend span {{ display:inline-flex; align-items:center; gap:5px; }}
 .dot {{ width:7px; height:7px; border-radius:50%; flex:none; }}
 .dot.v {{ background:var(--ok); }} .dot.s {{ background:var(--warn); }} .dot.g {{ background:var(--gap); }}
+.dot.m {{ background:var(--accent); }} .dot.u {{ background:var(--muted); }}
 .legend .num {{ font-family:ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums;
                 font-weight:600; color:var(--ink); }}
 section {{ display:flex; flex-direction:column; gap:14px; }}
@@ -653,7 +674,8 @@ td.cat {{ font-family:ui-monospace,Menlo,monospace; font-size:11.5px; text-trans
 tbody tr:hover td {{ background:var(--surface-2); }}
 a.applink {{ color:inherit; text-decoration:none; border-bottom:1px dotted var(--muted); }}
 a.applink:hover {{ color:var(--accent); border-bottom-color:var(--accent); }}
-.pill:not(.verified):not(.stale):not(.none) {{ background:var(--surface-2); color:var(--ink-2); }}
+.pill.mixed {{ background:var(--accent-soft); color:var(--accent); }}
+.pill:not(.verified):not(.stale):not(.none):not(.mixed) {{ background:var(--surface-2); color:var(--ink-2); }}
 .empty {{ padding:34px; text-align:center; color:var(--muted); }}
 .notes {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }}
 .note {{ background:var(--surface); border:1px solid var(--line); border-radius:10px;
@@ -683,8 +705,9 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
   <div class="strip" id="strip"></div>
 
   <section>
-    <h2>Bumped today, not yet verified</h2>
-    <p class="sub">A newer version is out upstream and no verification exists for it yet.</p>
+    <h2>Newer than our page, not yet verified</h2>
+    <p class="sub">A newer version than on the WalletScrutiny page is out, and nobody has
+      verified it yet. The version on the left is the one on our page.</p>
     <div class="band" id="band"></div>
   </section>
 
@@ -721,7 +744,7 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
     <div class="tablewrap">
       <table>
         <thead><tr><th>Platform</th><th>App</th><th>Current</th><th>Latest verified</th>
-          <th>Nostr</th><th>Status</th></tr></thead>
+          <th>Nostr</th><th>Status</th><th>Result date</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty" id="empty" hidden>No entries match those filters.</div>
@@ -769,8 +792,12 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
     <span class="mono">v</span> prefix and trailing <span class="mono">.0</span> components.
     Nostr verifications are kind-30301 events with an app ID, a version and a verdict of
     reproducible, not_reproducible or ftbfs (newest per verifier and target); desktop events are
-    matched by their OS platform. "Verified" means at least one verification of the current version
-    exists, whatever its verdict; the names under the status say which.
+    matched by their OS platform. The status is about the current version:
+    <b>reproducible</b> = every verdict is reproducible; <b>mixed</b> = verifiers, files or runs
+    disagree; <b>failed</b> = only not_reproducible or ftbfs; <b>stale</b> = only older versions were
+    verified; <b>unverified</b> = no verification at all. The names under the status say who found what.
+    "Result date" is the day (UTC) the newest of those results was published; for a stale app, the
+    newest result for its latest verified version.
   </footer>
 </div>
 
@@ -778,8 +805,10 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
 const DATA = {DATA};
 const STATS = {STATS};
 const VERS = {VERS};
-const STATUSES = ["verified","stale","unverified"];
-const CLS = {{"verified":"verified","stale":"stale","unverified":"none"}};
+const STATUSES = ["reproducible","mixed","failed","stale","unverified"];
+const CLS = {{"reproducible":"verified","mixed":"mixed","failed":"none","stale":"stale","unverified":"unv"}};
+const SEG = [["reproducible","v"],["mixed","m"],["failed","g"],["stale","s"],["none","u"]];
+const SEGNAME = {{"none":"unverified"}};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}})[c]);
 
 document.getElementById("strip").innerHTML = STATS.map(s => {{
@@ -787,19 +816,15 @@ document.getElementById("strip").innerHTML = STATS.map(s => {{
   return `<div class="stat">
     <div class="stat-top"><span class="stat-name">${{esc(s.label)}}</span>
       <span class="stat-n">${{s.n}}</span></div>
-    <div class="bar" role="img" aria-label="${{s.verified}} verified, ${{s.stale}} stale, ${{s.none}} unverified">
-      <i class="v" style="width:${{pct(s.verified)}}"></i>
-      <i class="s" style="width:${{pct(s.stale)}}"></i>
-      <i class="g" style="width:${{pct(s.none)}}"></i></div>
+    <div class="bar" role="img" aria-label="${{SEG.map(([k]) => s[k] + " " + (SEGNAME[k] || k)).join(", ")}}">
+      ${{SEG.map(([k, c]) => `<i class="${{c}}" style="width:${{pct(s[k])}}"></i>`).join("")}}</div>
     <div class="legend">
-      <span><i class="dot v"></i><span class="num">${{s.verified}}</span> verified</span>
-      <span><i class="dot s"></i><span class="num">${{s.stale}}</span> stale</span>
-      <span><i class="dot g"></i><span class="num">${{s.none}}</span> none</span></div>
-    <div class="legend"><span><span class="num">${{s.bumped}}</span> bumped today</span></div>
+      ${{SEG.map(([k, c]) => `<span><i class="dot ${{c}}"></i><span class="num">${{s[k]}}</span> ${{SEGNAME[k] || k}}</span>`).join("")}}</div>
+    <div class="legend"><span><span class="num">${{s.bumped}}</span> newer than our page</span></div>
   </div>`;
 }}).join("");
 
-const acts = DATA.filter(d => d.bumped && d.status !== "verified")
+const acts = DATA.filter(d => d.bumped && ["stale","unverified"].includes(d.status))
   .sort((a, b) => a.cat.localeCompare(b.cat) || a.appId.localeCompare(b.appId));
 document.getElementById("band").innerHTML = acts.length ? acts.map(d => `<div class="act">
   <span class="cat">${{esc(d.cat)}}</span>
@@ -807,7 +832,7 @@ document.getElementById("band").innerHTML = acts.length ? acts.map(d => `<div cl
   <span class="jump">${{esc(d.bumpFrom)}}<span class="arrow">&rarr;</span><b>${{esc(d.bumpTo)}}</b></span>
   <span class="have">${{d.latest ? "have " + esc(d.latest) : "no verifications"}}</span>
   <span><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span></span>
-</div>`).join("") : '<div class="act"><span class="have">No version bumps in this refresh.</span></div>';
+</div>`).join("") : '<div class="act"><span class="have">Every newer version has a verification.</span></div>';
 
 let q = "", cats = new Set(), sts = new Set(), bumpedOnly = false;
 const catchips = document.getElementById("catchips");
@@ -816,7 +841,7 @@ catchips.innerHTML = STATS.map(s =>
   `<button class="chip" type="button" aria-pressed="false" data-cat="${{s.key}}">${{esc(s.label)}}</button>`).join("");
 statuschips.innerHTML = STATUSES.map(v =>
   `<button class="chip" type="button" aria-pressed="false" data-st="${{esc(v)}}">${{esc(v)}}</button>`).join("")
-  + `<button class="chip" type="button" aria-pressed="false" id="bumpedonly">bumped today</button>`;
+  + `<button class="chip" type="button" aria-pressed="false" id="bumpedonly">newer than our page</button>`;
 
 catchips.addEventListener("click", e => {{
   const b = e.target.closest("[data-cat]"); if (!b) return;
@@ -845,10 +870,11 @@ function render() {{
   tbody.innerHTML = out.map(d => `<tr>
     <td class="cat">${{esc(d.cat)}}</td>
     <td class="id"><a href="#allvers" class="applink" data-app="${{esc(d.appId)}}">${{esc(d.appId)}}</a><span class="name">${{esc(d.title || "")}}</span></td>
-    <td class="ver">${{esc(d.version || "—")}}${{d.bumped ? '<span class="tag hot">bumped</span>' : ""}}</td>
+    <td class="ver">${{esc(d.version || "—")}}${{d.bumped ? `<span class="name">our page: ${{esc(d.bumpFrom)}}</span>` : ""}}${{d.versionFrom ? `<span class="name">${{esc(d.versionFrom)}}</span>` : ""}}</td>
     <td class="ver">${{esc(d.latest || "—")}}${{d.fuzzy ? '<span class="tag">fuzzy</span>' : ""}}</td>
     <td class="ver">${{d.nNostr || "—"}}</td>
     <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy ? '<span class="name">' + esc(d.currentBy) + '</span>' : ""}}</td>
+    <td class="ver">${{esc(d.resultDate || "—")}}</td>
   </tr>`).join("");
   empty.hidden = out.length > 0;
   count.textContent = out.length + " of " + DATA.length;
@@ -973,15 +999,34 @@ def main():
         # hardware events append the device variant: "9.27.1 - BTC", "26.08.0 - m5stickv",
         # also without spaces: "7.14.3-BTC only", "3.21.0-Universal" (2026-12-18)
         base = lambda v: split_variant(v)[0]
-        cur = [e for e in evs if nv and norm_ver(base(e["version"])) == nv]
+        at = lambda v: [e for e in evs if v and norm_ver(base(e["version"])) == v]
+        cur = at(nv)
+        newest = newest_release(nvers)
+        r["versionFrom"] = ""
+        if not cur and nvers:
+            # our page can name one edition ("4.21.0-btc"); the verifications use the plain version
+            plain = norm_ver(split_variant(r["version"])[0])
+            if plain != nv and at(plain):
+                r["version"], cur = split_variant(r["version"])[0], at(plain)
+            # no usable version ("VARY", blank), or older than one already verified: the lookup
+            # is behind (Schildbach 10.25 after it left Google Play), so use the verified version
+            elif not re.match(r"v?\d", r["version"]) or ver_key(newest)[0] > ver_key(r["version"])[0]:
+                r["version"], cur = newest, at(norm_ver(newest))
+                r["versionFrom"] = "from verifications"
+        # date of the newest result behind the status; for a stale app, of its newest verified version
+        dated = cur or at(norm_ver(newest)) or evs
+        r["resultDate"] = (datetime.datetime.fromtimestamp(max(e["created_at"] for e in dated),
+                                                           datetime.timezone.utc).strftime("%Y-%m-%d")
+                           if dated else "")
         have_report = bool(nv and any(norm_ver(v) == nv for v in vers))
-        r.update(nostrVersions=nvers, allVersions=allv, nNostr=len(evs),
+        r.update(nostrVersions=nvers, allVersions=allv, latest=newest, nNostr=len(evs),
                  currentBy=sorted({f"{e['status']} ({e['who']}"
                                    + (f", {split_variant(e['version'])[1]}" if split_variant(e['version'])[1] else "")
                                    + ")" for e in cur})
                            + (["report on disk"] if have_report else []))
         r["status"] = ("unverified" if not allv
-                       else "verified" if (have_report or cur)
+                       else verdict_status(cur) if cur
+                       else "verified" if have_report
                        else "stale")
         b = bumped.get((r["cat"], r["file"])) if args.versions else bumped.get(r["file"])
         r["bumped"] = bool(b)
@@ -992,7 +1037,8 @@ def main():
     for key, label in CATS:
         sub = [r for r in rows if r["cat"] == key]
         c = Counter(r["status"] for r in sub)
-        stats.append(dict(key=key, label=label, n=len(sub), verified=c["verified"],
+        stats.append(dict(key=key, label=label, n=len(sub), reproducible=c["reproducible"],
+                          mixed=c["mixed"], failed=c["failed"],
                           stale=c["stale"], none=c["unverified"],
                           bumped=sum(1 for r in sub if r["bumped"])))
 
@@ -1014,8 +1060,9 @@ def main():
     if not args.no_nostr:
         print(f"nostr: {nostr_all} kind-30301 events fetched, {nostr_ver} WS verifications counted")
     for s in stats:
-        print(f"  {s['label']:9s} n={s['n']:4d}  verified={s['verified']:4d} "
-              f"stale={s['stale']:4d} none={s['none']:4d}  bumped={s['bumped']}")
+        print(f"  {s['label']:9s} n={s['n']:4d}  reproducible={s['reproducible']:3d} "
+              f"mixed={s['mixed']:3d} failed={s['failed']:3d} "
+              f"stale={s['stale']:4d} none={s['none']:4d}  newer={s['bumped']}")
 
     open_regs = [r for r in regs if r["open"]]
     if regs:
@@ -1024,9 +1071,9 @@ def main():
             print(f"  {r['cat']:8s} {r['appId']:40s} last repro {r['lastGood']['version']} -> "
                   f"failed {', '.join(f['version'] for f in r['failed'])}")
 
-    acts = sorted([r for r in rows if r["bumped"] and r["status"] != "verified"],
+    acts = sorted([r for r in rows if r["bumped"] and r["status"] in ("stale", "unverified")],
                   key=lambda x: (x["cat"], x["appId"]))
-    print(f"\nBUMPED TODAY & NOT VERIFIED ({len(acts)}):")
+    print(f"\nNEWER THAN THE WS PAGE & NOT VERIFIED ({len(acts)}):")
     for r in acts:
         have = r["allVersions"][-1] if r["allVersions"] else "-"
         print(f"  {r['cat']:8s} {r['appId']:42s} {r['bumpFrom']} -> {r['bumpTo']}  (have {have})")
