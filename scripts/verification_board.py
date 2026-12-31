@@ -526,7 +526,7 @@ def render_html(rows, stats, fuzzy_notes, nobuild, branch, nostr_note="", nostr_
                     resultDate=r["resultDate"], resultId=r["resultId"], page=r["page"],
                     nReports=len(r["reportVersions"]), nNostr=r.get("nNostr", 0),
                     currentBy=r.get("currentBy", []), nReplaced=r["nReplaced"],
-                    noBuild=(r["builds"] == 0))
+                    noBuild=(r["builds"] == 0), noFiles=r.get("noFiles", False))
                for r in rows]
 
     fuzzy_rows = "\n".join(
@@ -831,7 +831,8 @@ footer {{ border-top:1px solid var(--line); padding-top:18px; color:var(--muted)
     results replaced" says how many no longer count, and they stay in the full list.
     <b>reproducible</b> = every verdict is reproducible; <b>mixed</b> = the files of this version
     have different verdicts; <b>failed</b> = only not_reproducible or ftbfs; <b>stale</b> = only older versions were
-    verified; <b>unverified</b> = no verification at all. The names under the status say who found what,
+    verified; <b>unverified</b> = no verification at all; <b>no file to test</b> = upstream publishes
+    source only, so there is nothing to compare a build with. The names under the status say who found what,
     and each one opens its report on walletscrutiny.com; [2], [3] are further results with the same
     verdict by the same verifier, such as another file or edition. Click an app ID to
     list all its results.
@@ -870,7 +871,7 @@ document.getElementById("strip").innerHTML = STATS.map(s => {{
   </div>`;
 }}).join("");
 
-const acts = DATA.filter(d => d.bumped && ["stale","unverified"].includes(d.status))
+const acts = DATA.filter(d => d.bumped && !d.noFiles && ["stale","unverified"].includes(d.status))
   .sort((a, b) => a.cat.localeCompare(b.cat) || a.appId.localeCompare(b.appId));
 document.getElementById("band").innerHTML = acts.length ? acts.map(d => `<div class="act">
   <span class="cat">${{esc(d.cat)}}</span>
@@ -919,7 +920,7 @@ function render() {{
     <td class="ver">${{esc(d.version || "—")}}${{d.bumped ? `<span class="name">our page: ${{esc(d.bumpFrom)}}</span>` : ""}}${{d.versionFrom ? `<span class="name">${{esc(d.versionFrom)}}</span>` : ""}}</td>
     <td class="ver">${{esc(d.latest || "—")}}${{d.fuzzy ? '<span class="tag">fuzzy</span>' : ""}}</td>
     <td class="ver">${{d.nNostr || "—"}}</td>
-    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy.length ? '<span class="name">' + byLinks(d) + '</span>' : ""}}${{d.nReplaced ? `<span class="name">${{d.nReplaced}} older result${{d.nReplaced > 1 ? "s" : ""}} replaced</span>` : ""}}</td>
+    <td><span class="pill ${{CLS[d.status]}}">${{esc(d.status)}}</span>${{d.noFiles ? '<span class="tag">no file to test</span>' : d.noBuild ? '<span class="tag">no build target</span>' : ""}}${{d.currentBy.length ? '<span class="name">' + byLinks(d) + '</span>' : ""}}${{d.nReplaced ? `<span class="name">${{d.nReplaced}} older result${{d.nReplaced > 1 ? "s" : ""}} replaced</span>` : ""}}</td>
     <td class="ver">${{rep(d.page, d.resultId, esc(d.resultDate || "—"))}}</td>
   </tr>`).join("");
   empty.hidden = out.length > 0;
@@ -1028,6 +1029,7 @@ def main():
             a = latest.get((r["cat"], r["file"]))
             if not a:
                 continue
+            r["noFiles"] = bool(a.get("no_files"))
             if a["error"]:
                 lookup_failed.append(dict(r, error=a["error"]))
             if a["differs"]:
@@ -1126,7 +1128,8 @@ def main():
             print(f"  {r['cat']:8s} {r['appId']:40s} last repro {r['lastGood']['version']} -> "
                   f"failed {', '.join(f['version'] for f in r['failed'])}")
 
-    acts = sorted([r for r in rows if r["bumped"] and r["status"] in ("stale", "unverified")],
+    acts = sorted([r for r in rows if r["bumped"] and not r.get("noFiles")
+                   and r["status"] in ("stale", "unverified")],
                   key=lambda x: (x["cat"], x["appId"]))
     print(f"\nNEWER THAN THE WS PAGE & NOT VERIFIED ({len(acts)}):")
     for r in acts:

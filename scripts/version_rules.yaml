@@ -12,12 +12,16 @@
 #   releases  newest release whose *name* starts with `name_prefix` (prefix removed)
 #   trezor    newest firmware .bin in trezor/data firmware/<model>/
 #
+# source_only: true   upstream publishes source only. Each run checks the current version's GitHub
+#                     release; while it has no files, the board says "no file to test" and leaves
+#                     the app out of the "newer" list. The note goes away once files are published.
+#
 # Ported 2026-11-14 from walletScrutinyCom scripts/refreshDesktop.mjs and refreshHardware.mjs
 # (those scripts are not run; only their per-app rules were copied here).
 
 desktop:
   electrum.md:            {kind: tags, regex: '\d+\.\d+\.\d+(b\d+)?'}
-  btcsuite.btcwallet.md:  {kind: tags, regex: 'v\d+\.\d+\.\d+'}
+  btcsuite.btcwallet.md:  {kind: tags, regex: 'v\d+\.\d+\.\d+', source_only: true}
   desk.stackwallet.md:    {kind: releases, name_prefix: 'Stack Wallet v'}
   ledger.live.md:         {kind: tags, prefix: '@ledgerhq/live-desktop@'}
   bitcoinkeeper.md:       {kind: tags, prefix: 'keeper-desktop-v'}

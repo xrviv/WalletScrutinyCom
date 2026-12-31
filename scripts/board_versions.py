@@ -129,6 +129,17 @@ def newest(cands):
     return v, cands[v]
 
 
+def has_no_files(gh, repo, version):
+    """True if the GitHub release of this version has no uploaded files, or there is no release."""
+    for tag in dict.fromkeys((f"v{version.removeprefix('v')}", version.removeprefix("v"))):
+        r = gh.get(f"/repos/{repo}/releases/tags/{tag}")
+        if r.status_code == 200:
+            return not r.json().get("assets")
+        if r.status_code != 404:
+            raise RuntimeError(f"HTTP {r.status_code} on releases/tags/{tag}")
+    return True
+
+
 def gh_latest(gh, row, rule):
     """Return (version, source url, when). `when` says how to date the release, looked up only
     if needed: ("date", "YYYY-MM-DD") | ("commit", repo, sha) | ("path", repo, file path)."""
@@ -319,6 +330,9 @@ def main():
                     if released and released < updated:
                         rec["ignored"] = f"{rec['latest']} released {released}, page updated {updated}"
                         rec["latest"] = rec["ws_version"]
+                if rule.get("source_only") and rec["latest"]:
+                    rec["no_files"] = has_no_files(gh, rule.get("repo") or repo_path(row["repo"]),
+                                                   rec["latest"])
         except Exception as e:  # noqa: BLE001 - one app must not stop the run
             rec["error"] = str(e)[:300]
         rec["differs"] = bool(rec["latest"]) and norm_ver(rec["latest"]) != norm_ver(rec["ws_version"])
